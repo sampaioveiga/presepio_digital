@@ -1,0 +1,211 @@
+{
+  "_nota": "Fase 2 — céu vivo. Cada bloco tem 'ativo' para o ligar/desligar em separado. Tempos em minutos do ciclo (hoje 15) ou em segundos quando o nome acaba em 'Seg'. Depois de editar, F5. Ver docs/CONFIG.md.",
+  "estrelas": {
+    "ativo": true,
+    "margemCasota": 0.06,
+    "_margemCasota": "Não há estrelas sobre a casota, com esta margem (fração da largura da casota).",
+    "raioLivreEstrela": 2.2,
+    "_raioLivreEstrela": "Círculo sem estrelas à volta da Estrela de Belém, em múltiplos do tamanho dela.",
+    "camadas": [
+      {
+        "nome": "fundo",
+        "quantidade": 230,
+        "raio": [
+          0.5,
+          1.0
+        ],
+        "brilho": [
+          0.25,
+          0.55
+        ],
+        "cintilarSeg": [
+          0.6,
+          1.6
+        ],
+        "cintilacao": 0.6
+      },
+      {
+        "nome": "meio",
+        "quantidade": 60,
+        "raio": [
+          1.0,
+          1.7
+        ],
+        "brilho": [
+          0.5,
+          0.8
+        ],
+        "cintilarSeg": [
+          2.0,
+          4.0
+        ],
+        "cintilacao": 0.4
+      },
+      {
+        "nome": "frente",
+        "quantidade": 14,
+        "raio": [
+          1.8,
+          2.8
+        ],
+        "brilho": [
+          0.85,
+          1.0
+        ],
+        "cintilarSeg": [
+          5.0,
+          9.0
+        ],
+        "cintilacao": 0.25
+      }
+    ],
+    "_camadas": "raio em píxeis a 720 linhas; brilho 0-1; cintilarSeg = período típico do cintilar; cintilacao = quanto o brilho varia (0-1). A ordem de aparecimento no início do ciclo é frente → meio → fundo.",
+    "cores": [
+      "#dfe8ff",
+      "#fff1dc",
+      "#c9d8ff",
+      "#ffe9b0"
+    ],
+    "_cores": "Tons possíveis de cada estrela: branco frio, branco quente, azulado, amarelado.",
+    "intensidadeCor": 0.35,
+    "_intensidadeCor": "Quanto o tom se mistura com a cor base do tema (0 = todas iguais; 0.35 = muito subtil).",
+    "halo": 0.45,
+    "_halo": "Brilho do halo largo das estrelas da frente (0 = sem halo).",
+    "cruz": 0.35,
+    "_cruz": "Brilho dos raios em cruz das estrelas da frente (0 = sem cruz)."
+  },
+  "rotacao": {
+    "ativo": true,
+    "grausMax": 1.5,
+    "_grausMax": "O campo de estrelas roda até este ângulo e volta, ao longo do ciclo (no fim está na posição inicial).",
+    "centro": [
+      0.5,
+      -0.9
+    ],
+    "_centro": "Ponto à volta do qual roda, em frações da imagem (x, y). y negativo = acima da imagem."
+  },
+  "estrelaBelem": {
+    "raiosRotativos": {
+      "ativo": true,
+      "quantidade": 6,
+      "comprimento": 5.5,
+      "largura": 0.05,
+      "brilho": 0.35,
+      "voltasPorCiclo": 1
+    },
+    "_raiosRotativos": "Raios longos e finos que rodam devagar à volta do núcleo. comprimento/largura em tamanhos da estrela. voltasPorCiclo: 1 = rodam o espaço entre dois raios num ciclo (muito lento; 2 = o dobro).",
+    "cauda": {
+      "ativo": true,
+      "comprimento": 0.45,
+      "largura": 0.6,
+      "brilho": 0.5,
+      "particulas": 48,
+      "vidaSeg": [
+        5,
+        9
+      ],
+      "brilhoParticulas": 0.8
+    },
+    "_cauda": "Cauda de cometa na direção da casota. comprimento = fração da distância estrela→casota; largura em tamanhos da estrela; partículas finas a cair ao longo da cauda.",
+    "feixe": {
+      "ativo": true,
+      "intensidade": 0.38,
+      "larguraBase": 0.55,
+      "larguraTopo": 0.06
+    },
+    "_feixe": "Cone de luz da estrela até ao telhado da casota real. larguraBase/Topo em larguras da casota. A força ao longo do tempo vem da pista 'feixe' da linha do tempo.",
+    "reforco": 0.6,
+    "_reforco": "Quanto a pista 'reforcoEstrela' (anunciação, chegada dos Reis) aumenta o brilho da estrela."
+  },
+  "lua": {
+    "ativo": true,
+    "fase": "crescente",
+    "_fase": "'cheia', 'crescente' ou 'minguante'.",
+    "iluminada": 0.35,
+    "_iluminada": "Para crescente/minguante: fração do disco iluminada (0.1 = fio fino, 0.5 = quarto).",
+    "tamanho": 0.035,
+    "_tamanho": "Raio da lua em frações da altura da imagem.",
+    "inicioMin": 0.4,
+    "fimMin": 14.4,
+    "fadeMin": 0.8,
+    "_tempos": "Nasce (em fade) no inicioMin à direita, faz o arco e põe-se no fimMin à esquerda (assim não se cruza com o anjo, que está à esquerda entre os minutos 3 e 8.5). Na emenda do ciclo está invisível.",
+    "arco": {
+      "xInicio": 0.96,
+      "xFim": 0.04,
+      "yBaixo": 0.4,
+      "yAlto": 0.07
+    },
+    "_arco": "Percurso em frações da imagem: x de partida/chegada; y nas pontas (baixo) e no meio (alto).",
+    "atenuarPertoEstrela": 0.6,
+    "_atenuarPertoEstrela": "Quanto a lua escurece ao passar perto da Estrela de Belém (para não competir)."
+  },
+  "nuvens": {
+    "ativo": true,
+    "formas": 6,
+    "_formas": "Quantas formas base são geradas ao arrancar (com a semente).",
+    "camadas": [
+      {
+        "quantidade": 1,
+        "voltasPorCiclo": 1,
+        "escala": 0.9,
+        "opacidade": 0.45,
+        "altura": [
+          0.06,
+          0.18
+        ]
+      },
+      {
+        "quantidade": 1,
+        "voltasPorCiclo": 2,
+        "escala": 1.1,
+        "opacidade": 0.5,
+        "altura": [
+          0.14,
+          0.28
+        ]
+      },
+      {
+        "quantidade": 1,
+        "voltasPorCiclo": 3,
+        "escala": 1.3,
+        "opacidade": 0.4,
+        "altura": [
+          0.04,
+          0.24
+        ]
+      }
+    ],
+    "_camadas": "De trás para a frente. voltasPorCiclo = quantas vezes atravessa o ecrã por ciclo (inteiro: sem salto na emenda; mais = mais rápida). escala = largura relativa (1 = 28 % da largura da imagem). altura = faixa vertical, em frações da imagem (nunca desce abaixo do topo da casota).",
+    "bordaIluminada": 0.7,
+    "_bordaIluminada": "Força da borda iluminada quando a nuvem passa perto da lua ou da Estrela de Belém.",
+    "alcanceLuz": 0.32,
+    "_alcanceLuz": "Distância (frações da largura da imagem) a que a lua/estrela ainda iluminam a borda."
+  },
+  "estrelasCadentes": {
+    "ativo": true,
+    "_ativo": "A frequência está em eventos.json (estrelaCadente): em média uma a cada intervaloSeg / probabilidade segundos.",
+    "comprimento": [
+      0.1,
+      0.22
+    ],
+    "_comprimento": "Comprimento do rasto, em frações da largura da imagem.",
+    "duracaoSeg": [
+      0.8,
+      1.6
+    ],
+    "angulo": [
+      12,
+      38
+    ],
+    "_angulo": "Graus abaixo da horizontal.",
+    "espessura": 1.5,
+    "brilho": 0.9
+  },
+  "chuva": {
+    "ativo": true,
+    "minuto": 13.2,
+    "duracaoSeg": 30,
+    "quantidade": 12,
+    "_nota": "Chuva de estrelas uma vez por ciclo: 'quantidade' estrelas cadentes ao longo de 'duracaoSeg', a partir do 'minuto', todas vindas da mesma zona do céu."
+  }
+}

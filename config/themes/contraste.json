@@ -129,5 +129,17 @@
     "cor": "#9aa6c0",
     "brilho": 0.8,
     "nevoa": 0.35
-  }
+  },
+  "nuvens": {
+    "cor": "#242c40",
+    "opacidade": 1.0,
+    "corBorda": "#e0e8ff"
+  },
+  "lua": {
+    "cor": "#ffffff",
+    "corSombra": "#2a3044",
+    "corHalo": "#c6d3f0",
+    "brilho": 0.8
+  },
+  "_nuvens": "Nuvens: cor do corpo (translúcido; tapa as estrelas por trás), opacidade (multiplica a de ceu.json) e corBorda (borda iluminada perto da lua/estrela)."
 }

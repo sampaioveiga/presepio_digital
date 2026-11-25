@@ -89,12 +89,10 @@
   },
   "brilhoLargo": {
     "ativo": true,
-    "_ativo": "Segundo halo largo e muito suave nas fontes de luz e nas estrelas mais fortes (funciona melhor num projetor fraco do que detalhe fino).",
+    "_ativo": "Segundo halo largo e muito suave nas fontes de luz quentes (estrela, manjedoura, lanternas, anjo). As estrelas do céu têm o seu halo em ceu.json.",
     "intensidade": 0.35,
     "raio": 2.4,
-    "_raio": "Raio do halo largo em múltiplos do halo normal.",
-    "estrelasFortes": 16,
-    "_estrelasFortes": "Quantas estrelas (as maiores) ganham halo."
+    "_raio": "Raio do halo largo em múltiplos do halo normal."
   },
   "luzNasFiguras": {
     "ativo": true,

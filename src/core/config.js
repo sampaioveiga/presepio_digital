@@ -27,11 +27,12 @@ export async function loadConfig() {
   const settings = await loadJSON('config/settings.json');
   const themeNames = Array.isArray(settings.temas) && settings.temas.length ? settings.temas : ['noite'];
 
-  const [timeline, scene, events, vida, themeList] = await Promise.all([
+  const [timeline, scene, events, vida, ceu, themeList] = await Promise.all([
     loadJSON('config/timeline.json'),
     loadJSON('config/scene.json'),
     loadJSON('config/eventos.json'),
     loadJSON('config/vida.json'),
+    loadJSON('config/ceu.json'),
     Promise.all(themeNames.map((n) => loadJSON(`config/themes/${n}.json`))),
   ]);
 
@@ -47,5 +48,5 @@ export async function loadConfig() {
   const themes = {};
   themeNames.forEach((n, i) => (themes[n] = themeList[i]));
 
-  return { settings, timeline, scene, events, vida, calibration, themes, themeNames, warnings };
+  return { settings, timeline, scene, events, vida, ceu, calibration, themes, themeNames, warnings };
 }

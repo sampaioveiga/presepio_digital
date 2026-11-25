@@ -38,7 +38,9 @@ o programa ignora-as.
 
 | Pista | O que controla |
 |---|---|
-| `estrelas` | fração de estrelas visíveis (as estrelas aparecem uma a uma) |
+| `estrelas` | fração de estrelas visíveis: aparecem por camadas (frente, meio, fundo) |
+| `feixe` | força do feixe da Estrela de Belém até ao telhado |
+| `reforcoEstrela` | reforço do brilho da estrela nos momentos-chave |
 | `estrelaBelem` | intensidade da Estrela de Belém |
 | `luzManjedoura` | brilho à volta do Menino |
 | `anjo` | presença do anjo (0 = invisível, 1 = presente; aparece e desaparece suavemente) |
@@ -55,9 +57,8 @@ casota mudar de sítio ou de tamanho, tudo a acompanha.
 - `altura`: altura da figura em frações da altura da casota.
 - `espelhar`: vira a figura horizontalmente.
 
-Outras chaves: `horizonte` (linha do chão), `estrelas` (quantidade, tamanhos,
-velocidade de cintilação, margem livre à volta da casota) e `estrelaBelem`
-(posição e tamanho).
+Outras chaves: `horizonte` (linha do chão) e `estrelaBelem` (posição e
+tamanho). As estrelas do céu estão em `ceu.json`.
 
 | Bloco | O que tem |
 |---|---|
@@ -85,6 +86,34 @@ velocidade de cintilação, margem livre à volta da casota) e `estrelaBelem`
 - O espaço livre ao lado da casota depende da calibração. Se uma figura
   ficar cortada pela borda, aproximar o seu `x` de 0 (esquerda) ou de 1
   (direita), ou reduzir a `altura`.
+
+## `ceu.json`: céu vivo (fase 2)
+
+Cada elemento tem `ativo` para o ligar/desligar em separado. Os mais úteis
+para afinar na parede:
+
+| Bloco | Parâmetros principais | O que faz |
+|---|---|---|
+| `estrelas` | `camadas` (quantidade, raio, brilho, cintilarSeg, cintilacao por camada), `cores`, `intensidadeCor`, `halo`, `cruz`, `margemCasota`, `raioLivreEstrela` | três camadas de estrelas com tons subtis; as da frente com halo e cruz. Sempre as mesmas posições (semente) |
+| `rotacao` | `grausMax` (1.5), `centro` | o campo de estrelas roda devagar e volta à posição inicial no fim do ciclo |
+| `estrelaBelem.raiosRotativos` | `quantidade`, `comprimento`, `brilho`, `voltasPorCiclo` | raios longos e finos a rodar à volta do núcleo |
+| `estrelaBelem.cauda` | `comprimento`, `largura`, `brilho`, `particulas`, `vidaSeg` | cauda de cometa para a casota, com partículas a cair |
+| `estrelaBelem.feixe` | `intensidade` (0.38), `larguraBase`, `larguraTopo` | cone de luz até ao telhado real (força ao longo do tempo: pista `feixe`) |
+| `estrelaBelem.reforco` | 0.6 | quanto a pista `reforcoEstrela` aumenta o brilho nos momentos-chave |
+| `lua` | `fase` (cheia/crescente/minguante), `iluminada`, `tamanho`, `inicioMin`/`fimMin`/`fadeMin`, `arco`, `atenuarPertoEstrela` | nasce à direita, faz um arco e põe-se à esquerda; invisível na emenda |
+| `nuvens` | `camadas` (quantidade, voltasPorCiclo, escala, opacidade, altura), `bordaIluminada`, `alcanceLuz` | véus translúcidos que tapam as estrelas e acendem a borda perto da lua/estrela |
+| `estrelasCadentes` | `comprimento`, `duracaoSeg`, `angulo`, `espessura`, `brilho` | variação das avulsas (a frequência está em `eventos.json` → `estrelaCadente`) |
+| `chuva` | `minuto` (13.2), `duracaoSeg` (30), `quantidade` (12) | chuva de estrelas uma vez por ciclo |
+
+Pistas novas em `timeline.json`: `feixe` (força do feixe) e `reforcoEstrela`
+(anunciação ~minuto 3.8 e chegada dos Reis ~10.6). A pista `estrelas` faz as
+camadas aparecerem por ordem: frente, meio, fundo.
+
+Nos temas: `nuvens` (`cor`, `opacidade`, `corBorda`) e `lua` (`cor`,
+`corSombra`, `corHalo`, `brilho`).
+
+Para medir o custo de cada elemento: `?semceu=nuvens`, `?semceu=estrelas`,
+`?semceu=feixe,cauda`, `?semceu=tudo` (junto com `?medir`).
 
 ## `vida.json`: movimento, profundidade e luz (fase 1)
 

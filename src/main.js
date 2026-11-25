@@ -14,7 +14,9 @@ import { clamp } from './core/math.js';
 import { Timeline } from './core/timeline.js';
 import { Angel } from './render/angel.js';
 import { BethlehemStar } from './render/bethlehem-star.js';
+import { Clouds } from './render/clouds.js';
 import { HolyFamily } from './render/holy-family.js';
+import { Moon } from './render/moon.js';
 import { NightBirds } from './render/night-birds.js';
 import { Procession } from './render/procession.js';
 import { ShootingStar } from './render/shooting-star.js';
@@ -64,16 +66,26 @@ async function start() {
   if (params.has('semvida')) vida.on = false;
   // ?sem=luzNasFiguras,brilhoLargo desliga efeitos individuais (para medir).
   for (const name of (params.get('sem') || '').split(',')) if (cfg.vida[name]) cfg.vida[name].ativo = false;
+  // ?semceu=nuvens,lua,feixe,… desliga elementos do céu (ceu.json), para medir.
+  for (const name of (params.get('semceu') || '').split(',')) {
+    if (name === 'tudo') {
+      for (const k of ['estrelas', 'lua', 'nuvens', 'estrelasCadentes', 'chuva', 'rotacao']) if (cfg.ceu[k]) cfg.ceu[k].ativo = false;
+      for (const k of ['feixe', 'cauda', 'raiosRotativos']) if (cfg.ceu.estrelaBelem?.[k]) cfg.ceu.estrelaBelem[k].ativo = false;
+    } else if (cfg.ceu[name]) cfg.ceu[name].ativo = false;
+    else if (cfg.ceu.estrelaBelem?.[name]) cfg.ceu.estrelaBelem[name].ativo = false;
+  }
   const layout = new Layout(W, H, cfg.scene);
-  const sky = new Sky(W, H, cfg.scene, seed, cycleSeconds, vida);
-  const shooting = new ShootingStar(events);
-  const star = new BethlehemStar(cfg.scene, vida, seed, cycleSeconds);
+  const sky = new Sky(W, H, cfg.scene, seed, cycleSeconds, vida, cfg.ceu);
+  const shooting = new ShootingStar(events, cfg.ceu, seed, cycleSeconds);
+  const star = new BethlehemStar(cfg.scene, vida, seed, cycleSeconds, cfg.ceu);
+  const moon = new Moon(cfg.ceu, vida);
+  const clouds = new Clouds(cfg.ceu, vida, seed, cycleSeconds);
   const angel = new Angel(cfg.scene, vida, seed, cycleSeconds);
   const shepherds = new Procession(cfg.scene.pastores, timeline, events, cycleSeconds, vida, seed);
   const magi = new Procession(cfg.scene.magos, timeline, events, cycleSeconds, vida, seed + 1);
   const family = new HolyFamily(cfg.scene, events, vida, seed, cycleSeconds);
   const birds = new NightBirds(cfg.scene, events, vida, seed, cycleSeconds);
-  const themed = [sky, shooting, star, angel, shepherds, magi, family, birds];
+  const themed = [sky, shooting, star, moon, clouds, angel, shepherds, magi, family, birds];
 
   // ---------- temas ----------
   // Um tema por ciclo (1-2-3-4-1…), com transição suave na emenda.
@@ -184,10 +196,18 @@ async function start() {
     // Camadas, de trás para a frente.
     sky.drawBackground(ctx, layout);
     const starsVisible = timeline.value('estrelas', minute);
+    // Céu (Fase 2): a estrela e a lua calculam a posição primeiro, porque o
+    // campo de estrelas e as nuvens dependem delas.
+    star.update(t, timeline.value('estrelaBelem', minute), timeline.value('reforcoEstrela', minute), layout);
+    sky.setExclusion(star.x, star.y, star.s * Number(cfg.ceu.estrelas?.raioLivreEstrela ?? 2.2));
+    moon.update(t, layout, star);
     sky.drawStars(ctx, t, starsVisible, layout);
-    shooting.draw(ctx, t, starsVisible, layout);
+    moon.draw(ctx, layout);
+    clouds.draw(ctx, t, layout, moon, star);
+    shooting.draw(ctx, t, starsVisible, layout, star);
     birds.drawSky(ctx, t, layout, starsVisible);
-    star.draw(ctx, t, timeline.value('estrelaBelem', minute), layout);
+    star.drawBack(ctx, t, timeline.value('feixe', minute), layout);
+    star.drawCore(ctx, t);
     angel.draw(ctx, t, timeline.value('anjo', minute), layout);
     shepherds.draw(ctx, t, layout);
     magi.draw(ctx, t, layout);
@@ -221,7 +241,7 @@ async function start() {
   if (params.has('medir')) setTimeout(() => bench.start(vida.on ? 'vida ligada' : 'vida desligada'), 3000);
 
   // Acesso pela consola do browser, útil para testes.
-  window.presepio = { clock, timeline, layout, calibration, applyTheme, rotation, events, vida, bench };
+  window.presepio = { moon, clouds, star, clock, timeline, layout, calibration, applyTheme, rotation, events, vida, bench };
 }
 
 start();
