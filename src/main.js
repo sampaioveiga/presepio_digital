@@ -19,7 +19,7 @@ import { Clouds } from './render/clouds.js';
 import { HolyFamily } from './render/holy-family.js';
 import { Hills } from './render/hills.js';
 import { Village } from './render/village.js';
-import { VillageFigures, rectMask } from './render/villagers.js';
+import { VillageFigures } from './render/villagers.js';
 import { ShepherdDirector } from './render/shepherds.js';
 import { MagiDirector } from './render/magi.js';
 import { Fireflies } from './render/fireflies.js';
@@ -83,6 +83,8 @@ async function start() {
   if (params.has('semvida')) vida.on = false;
   // ?sem=luzNasFiguras,brilhoLargo desliga efeitos individuais (para medir).
   for (const name of (params.get('sem') || '').split(',')) if (cfg.vida[name]) cfg.vida[name].ativo = false;
+  // ?semaldeia desliga a aldeia toda (para medir/comparar).
+  if (params.has('semaldeia')) cfg.aldeia.ativo = false;
   // ?semceu=nuvens,lua,feixe,… desliga elementos do céu (ceu.json), para medir.
   for (const name of (params.get('semceu') || '').split(',')) {
     if (name === 'tudo') {
@@ -104,6 +106,8 @@ async function start() {
   const shepherds = new Procession(cfg.scene.pastores, timeline, events, cycleSeconds, vida, seed);
   const magi = new Procession(cfg.scene.magos, timeline, events, cycleSeconds, vida, seed + 1);
   const firstCamel = magi.members.find((m) => m.kind === 'camelo') || null;
+  // Máscara da casota (calibração): recorta o que passa por trás dela.
+  const casotaMask = { clipOutside: (c, l) => l.clipOutside(c) };
   const family = new HolyFamily(cfg.scene, events, vida, seed, cycleSeconds);
   // Os pastores seguem a narrativa (colinas, anunciação, fogueira, retirada).
   const shepherdDirector = new ShepherdDirector(narrative, cfg.scene, cfg.narrativa, vida, events, seed, cycleSeconds);
@@ -134,7 +138,10 @@ async function start() {
     W,
     H,
     data: cfg.calibration,
-    onChange: (casota) => layout.setCasota(casota),
+    onChange: (casota, mask, openings) => {
+      layout.setCasota(casota);
+      layout.setMask(mask, openings);
+    },
     toast: (msg, ms) => toast.show(msg, ms),
   });
 
@@ -249,7 +256,7 @@ async function start() {
     if (village.on) {
       // Posição atual da caravana (para os aldeões a seguirem com o olhar).
       villagers.magiX = firstCamel ? firstCamel.px : undefined;
-      villagers.draw(ctx, t, layout, rectMask);
+      villagers.draw(ctx, t, layout, casotaMask);
     }
     hills.draw(ctx, layout);
     village.drawFront(ctx, t, layout, hills);
@@ -263,8 +270,9 @@ async function start() {
     magi.draw(ctx, t, layout);
     const luzM = timeline.value('luzManjedoura', minute);
     family.draw(ctx, t, luzM + (Number(cfg.narrativa.efeitosReis?.luzClimax ?? 1.25) - luzM) * climax, layout);
+    family.drawSpill(ctx, layout, cfg.aldeia.luzDerrama);
     fireflies.draw(ctx, t, layout);
-    birds.drawOwl(ctx, t, layout);
+    birds.drawOwl(ctx, t, layout, casotaMask);
 
     if (brightness < 1) {
       ctx.globalAlpha = 1 - brightness;

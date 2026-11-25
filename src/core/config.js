@@ -21,6 +21,9 @@ async function loadJSON(path) {
 export const DEFAULT_CALIBRATION = {
   cantos: [[0, 0], [1, 0], [1, 1], [0, 1]],
   casota: { x: 0.4, y: 0.42, w: 0.2, h: 0.4 },
+  // Máscara e aberturas em unidades da casota (0..1 dentro do retângulo).
+  mascara: [[0, 1], [0, 0.3], [0.5, 0], [1, 0.3], [1, 1]],
+  aberturas: [{ id: 'porta', pontos: [[0.4, 1], [0.4, 0.55], [0.6, 0.55], [0.6, 1]] }],
 };
 
 export async function loadConfig() {

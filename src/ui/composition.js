@@ -165,24 +165,21 @@ export class CompositionView {
     // ---- proposta da aldeia ----
     for (const z of this.cfg.zonas || []) rect(z.x, z.y, z.w, z.h, COLORS[z.plano] || '#ccc', z.rotulo, z.plano === 'livre');
     for (const p of Object.values(this.cfg.percursos || {})) path(p.pontos, COLORS.percurso, p.rotulo);
-    // Máscara e aberturas de exemplo.
-    const cas = this.cfg.casota || {};
-    if (cas.mascaraExemplo) {
+    // Máscara e aberturas reais (da calibração; editam-se com C e depois M).
+    if (L.maskPx && L.maskPx.length) {
       ctx.strokeStyle = '#00e5ff';
-      ctx.setLineDash([10, 4]);
-      ctx.beginPath();
-      cas.mascaraExemplo.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))));
-      ctx.stroke();
-      ctx.setLineDash([]);
-      label('máscara (exemplo; afina-se na calibração)', L.cx + 4, L.cy + 4, '#00e5ff');
+      ctx.lineWidth = 3;
+      ctx.stroke(L.maskPath);
+      ctx.lineWidth = 2;
+      label('máscara da casota', L.roofX + 8, L.roofY + 4, '#00e5ff');
     }
-    for (const a of cas.aberturasExemplo || []) {
+    for (const o of L.openPx || []) {
       ctx.strokeStyle = '#ffcf7a';
       ctx.beginPath();
-      a.pontos.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))));
+      o.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
       ctx.closePath();
       ctx.stroke();
-      label(`abertura: ${a.id} (luz derrama)`, X(a.pontos[1][0]), Y(a.pontos[1][1]) - fs - 4, '#ffcf7a');
+      label(`abertura: ${o.id}`, o.cx - 20, o.cy - fs / 2, '#ffcf7a');
     }
 
     // Legenda.

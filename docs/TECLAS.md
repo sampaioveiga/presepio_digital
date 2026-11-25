@@ -11,6 +11,7 @@
 | `→` / `←` | avançar / recuar 1 minuto (com Shift: 5 minutos) |
 | `T` | passar já ao tema seguinte (noite → crepúsculo → madrugada → contraste); a rotação automática continua a partir dele |
 | `E` | forçar já o evento aleatório seguinte da lista (cada toque passa ao próximo tipo; o nome aparece numa mensagem) |
+| `K` | mostrar/esconder a vista de composição (zonas da aldeia, percursos, máscara da casota) |
 | `L` | mostrar/esconder a vista do ciclo inteiro: momentos e eventos agendados, silêncios > 60 s a vermelho |
 | `V` | ligar/desligar **todos** os efeitos de "vida" (fase 1), para comparar antes/depois na parede |
 | `B` | medir o desempenho durante 10 s (FPS e tempo de desenho por frame); o resultado aparece numa mensagem e no debug |
@@ -29,6 +30,10 @@
 | `S` | **gravar** em `config/calibration.json` |
 | `R` | repor a última calibração gravada |
 | `Shift+R` | repor a calibração de fábrica (ecrã inteiro, casota ao centro) |
+| `M` | mudar o que se edita: casota → **máscara** (contorno real da casota) → **aberturas** (porta/janelas por onde sai a luz) |
+| `A` | (máscara/aberturas) acrescentar um ponto a seguir ao selecionado |
+| `Delete` | (máscara/aberturas) apagar o ponto selecionado (uma abertura com menos de 3 pontos desaparece) |
+| `N` | (aberturas) criar uma abertura nova |
 | `H` | esconder ou mostrar o painel de ajuda |
 | `C` ou `Esc` | sair (avisa se houver alterações por gravar) |
 
@@ -37,7 +42,12 @@
    com a zona útil da parede e as linhas da grelha ficarem direitas.
 2. Arrastar e redimensionar o retângulo amarelo até coincidir com a casota
    real. Afinar com Tab e as setas.
-3. `S` para gravar. Deve aparecer "Calibração gravada…".
+3. `M` para editar a **máscara**: arrastar os pontos ciano até seguirem o
+   contorno real da casota (telhado incluído). O ponto mais alto é onde
+   termina o feixe da estrela; o que passa por trás fica escondido.
+4. `M` outra vez para as **aberturas**: arrastar os pontos laranja para a
+   porta/janelas reais (N cria outra). Por aí sai a luz da manjedoura.
+5. `S` para gravar. Deve aparecer "Calibração gravada…".
 4. Se não for possível gravar (por exemplo, com o overlay do sistema de
    ficheiros ativo), o browser descarrega um `calibration.json`. Copiar
    esse ficheiro para `config/`.

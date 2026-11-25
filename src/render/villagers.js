@@ -8,7 +8,7 @@
 //   aguadeiro  vai à fonte com o cântaro e volta;
 //   moleiro    da azenha para as casas com um saco de farinha às costas;
 //   viajante   atravessa a paisagem ao longe com a lanterna a balançar, e
-//              passa POR TRÁS da casota (fica escondido por ela);
+//              passa POR TRÁS da casota (escondido pela máscara da calibração);
 //   galinhas   pormenor mínimo junto ao forno (sempre lá, a debicar).
 //
 // Profundidade: cada figura pertence a um plano (fundo/meio), com tamanho e
@@ -277,14 +277,3 @@ export class VillageFigures {
     ctx.globalCompositeOperation = 'source-over';
   }
 }
-
-// Máscara simples da casota (entrega 4 troca-a pelo polígono da calibração):
-// recorta tudo EXCETO o retângulo da casota.
-export const rectMask = {
-  clipOutside(ctx, layout) {
-    ctx.beginPath();
-    ctx.rect(0, 0, layout.W, layout.H);
-    ctx.rect(layout.cx, layout.cy, layout.cw, layout.ch);
-    ctx.clip('evenodd');
-  },
-};

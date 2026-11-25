@@ -143,8 +143,8 @@ export class BethlehemStar {
     const I = this.I;
     if (I <= 0.001) return;
     const x = this.x, y = this.y, s = this.s;
-    // Alvo: centro do topo da casota real.
-    const tx = layout.px(0.5), ty = layout.cy;
+    // Alvo: o ponto mais alto do telhado real (máscara da calibração).
+    const tx = layout.roofX ?? layout.px(0.5), ty = layout.roofY ?? layout.cy;
     let dx = tx - x, dy = ty - y;
     const dist = Math.hypot(dx, dy);
     if (dist < s * 2) return;

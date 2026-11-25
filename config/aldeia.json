@@ -247,54 +247,6 @@
     }
   },
   "_percursos": "Pontos de passagem [x, y] em unidades da casota. A profundidade de cada ponto vem do plano da zona por onde passa.",
-  "casota": {
-    "_nota": "Proposta para a interação com a casota real (definida no modo de calibração e gravada em calibration.json): máscara poligonal + aberturas.",
-    "mascaraExemplo": [
-      [
-        0,
-        1
-      ],
-      [
-        0,
-        0.25
-      ],
-      [
-        0.5,
-        0
-      ],
-      [
-        1,
-        0.25
-      ],
-      [
-        1,
-        1
-      ]
-    ],
-    "aberturasExemplo": [
-      {
-        "id": "porta",
-        "pontos": [
-          [
-            0.4,
-            1
-          ],
-          [
-            0.4,
-            0.55
-          ],
-          [
-            0.6,
-            0.55
-          ],
-          [
-            0.6,
-            1
-          ]
-        ]
-      }
-    ]
-  },
   "figuras": {
     "padeira": {
       "ativo": true,
@@ -346,5 +298,11 @@
       ],
       "_nota": "Aldeões que saem à porta na anunciação (olham para o céu) e quando os Reis passam (seguem-nos com o olhar)."
     }
+  },
+  "luzDerrama": {
+    "ativo": true,
+    "intensidade": 0.3,
+    "alcance": 1.6,
+    "_nota": "Luz quente que sai pelas aberturas da casota (definidas na calibração: C, depois M duas vezes) para a parede à volta. intensidade acompanha a manjedoura; alcance em tamanhos da abertura."
   }
 }

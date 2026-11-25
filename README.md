@@ -27,6 +27,8 @@ escuta em `127.0.0.1` e não faz pedidos para fora.
 | `?semvida` | arranca com os efeitos de vida desligados (como a tecla V) |
 | `?sem=luzNasFiguras,parallax` | desliga só esses efeitos de `vida.json` |
 | `?semceu=nuvens,lua` | desliga só esses elementos do céu (`ceu.json`); `?semceu=tudo` desliga o céu novo todo |
+| `?composicao` | abre a vista de composição (como a tecla K) |
+| `?semaldeia` | arranca sem a aldeia (para comparar/medir) |
 | `?agenda` | abre a vista do ciclo (como a tecla L) |
 | `?medir` | mede o desempenho 10 s depois de arrancar (útil no Pi, sem teclado) |
 
@@ -50,7 +52,7 @@ src/render/               camadas: céu (estrelas, lua, nuvens, estrelas cadente
                           procissões (pastores, cão, Magos, camelos), casota
                           (família e animais), aves noturnas (coruja, bando),
                           colinas, realizadores dos pastores (fogueira) e dos
-                          Reis (presentes), pirilampos
+                          Reis (presentes), pirilampos, aldeia (paisagem e figuras)
 src/figures/              figuras em path SVG, por partes (família, animais, visitantes)
 src/ui/                   calibração (homografia), debug, mensagens
 server/serve.py           servidor local (só biblioteca standard do Python)

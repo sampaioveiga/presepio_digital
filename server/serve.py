@@ -56,6 +56,20 @@ def validate_calibration(data):
     casota = data.get("casota")
     if not isinstance(casota, dict) or not all(_is_num(casota.get(k)) for k in ("x", "y", "w", "h")):
         return "'casota' tem de ter x, y, w, h numéricos"
+
+    def is_pt(p):
+        return isinstance(p, list) and len(p) == 2 and all(_is_num(v) for v in p)
+
+    mask = data.get("mascara")
+    if mask is not None and not (isinstance(mask, list) and len(mask) >= 3 and all(is_pt(p) for p in mask)):
+        return "'mascara' tem de ser uma lista de pelo menos 3 pontos [x, y]"
+    openings = data.get("aberturas")
+    if openings is not None:
+        if not isinstance(openings, list):
+            return "'aberturas' tem de ser uma lista"
+        for o in openings:
+            if not (isinstance(o, dict) and isinstance(o.get("pontos"), list) and len(o["pontos"]) >= 3 and all(is_pt(p) for p in o["pontos"])):
+                return "cada abertura tem de ter 'pontos' com pelo menos 3 pontos [x, y]"
     return None
 
 

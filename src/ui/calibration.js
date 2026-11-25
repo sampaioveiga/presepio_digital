@@ -4,6 +4,10 @@
 //   cena recebe um `matrix3d` calculado por homografia.
 // - Um retângulo arrastável (na cena) marca a casota real; todas as figuras
 //   se posicionam em relação a ele.
+// - M alterna o que se edita: casota → máscara (polígono que recorta as
+//   figuras que passam por trás e marca o telhado) → aberturas (porta/janela
+//   por onde sai a luz da manjedoura). Pontos arrastáveis; A acrescenta um
+//   ponto, Delete apaga, N cria uma abertura nova. Tudo em unidades da casota.
 // - S grava em config/calibration.json através do servidor local; se não for
 //   possível (overlay ativo, servidor sem escrita), descarrega o JSON.
 
@@ -38,6 +42,15 @@ function sanitize(data) {
   if (c && ok(c.x) && ok(c.y) && ok(c.w) && ok(c.h) && c.w > 0 && c.h > 0) {
     d.casota = { x: c.x, y: c.y, w: c.w, h: c.h };
   }
+  const isPt = (p) => Array.isArray(p) && p.length === 2 && ok(p[0]) && ok(p[1]);
+  if (Array.isArray(data?.mascara) && data.mascara.length >= 3 && data.mascara.every(isPt)) {
+    d.mascara = data.mascara.map((p) => [p[0], p[1]]);
+  }
+  if (Array.isArray(data?.aberturas)) {
+    d.aberturas = data.aberturas
+      .filter((o) => o && Array.isArray(o.pontos) && o.pontos.length >= 3 && o.pontos.every(isPt))
+      .map((o, i) => ({ id: String(o.id || `abertura${i + 1}`), pontos: o.pontos.map((p) => [p[0], p[1]]) }));
+  }
   return d;
 }
 
@@ -59,6 +72,8 @@ export class Calibration {
     this.drag = null;
     this.dirty = false;
     this.showHelp = true;
+    this.mode = 'casota'; // casota | mascara | aberturas
+    this.pt = 0; // ponto selecionado (máscara) ou índice global (aberturas)
 
     window.addEventListener('resize', () => this.applyTransform());
     overlay.addEventListener('pointerdown', (e) => this._down(e));
@@ -72,7 +87,42 @@ export class Calibration {
   _load(d) {
     this.corners = d.cantos.map((c) => [c[0], c[1]]);
     this.casota = { ...d.casota };
-    this.onChange(this.casota);
+    this.mask = d.mascara.map((p) => p.slice());
+    this.openings = d.aberturas.map((o) => ({ id: o.id, pontos: o.pontos.map((p) => p.slice()) }));
+    this._emit();
+  }
+
+  _emit() {
+    this.onChange(this.casota, this.mask, this.openings);
+  }
+
+  // ---------- máscara e aberturas (unidades da casota ↔ píxeis) ----------
+
+  _uToPx([u, v]) {
+    const { L, T, R, B } = this._casotaPx();
+    return [L + u * (R - L), T + v * (B - T)];
+  }
+
+  _pxToU(px, py) {
+    const { L, T, R, B } = this._casotaPx();
+    return [r4((px - L) / (R - L)), r4((py - T) / (B - T))];
+  }
+
+  // Lista de pontos editáveis no modo atual: [{ list, i }].
+  _editPoints() {
+    if (this.mode === 'mascara') return this.mask.map((_, i) => ({ list: this.mask, i }));
+    if (this.mode === 'aberturas') {
+      const out = [];
+      this.openings.forEach((o, oi) => o.pontos.forEach((_, i) => out.push({ list: o.pontos, i, oi })));
+      return out;
+    }
+    return [];
+  }
+
+  _pointsChanged() {
+    this.dirty = true;
+    this._emit();
+    this._updateHelp();
   }
 
   // ---------- transformação ----------
@@ -146,6 +196,22 @@ export class Calibration {
     const sx = e.clientX, sy = e.clientY;
     let hit = null;
 
+    // 0) pontos da máscara / aberturas (no modo respetivo)
+    if (this.mode !== 'casota') {
+      const pts = this._editPoints();
+      for (let k = 0; k < pts.length; k++) {
+        const [x, y] = this._uToPx(pts[k].list[pts[k].i]);
+        const [hx, hy] = this.toScreen(x, y);
+        if (Math.hypot(sx - hx, sy - hy) < HANDLE_HIT) {
+          this.pt = k;
+          this.drag = { kind: 'ponto', k };
+          this.overlay.setPointerCapture(e.pointerId);
+          this._updateHelp();
+          return;
+        }
+      }
+    }
+
     // 1) cantos da projeção (no ecrã)
     for (let i = 0; i < 4; i++) {
       const cx = this.corners[i][0] * this.vw, cy = this.corners[i][1] * this.vh;
@@ -184,6 +250,14 @@ export class Calibration {
   _move(e) {
     if (!this.active || !this.drag) return;
     const d = this.drag;
+    if (d.kind === 'ponto') {
+      const p = this._editPoints()[d.k];
+      if (!p) return;
+      const [px, py] = this.toScene(e.clientX, e.clientY);
+      p.list[p.i] = this._pxToU(px, py);
+      this._pointsChanged();
+      return;
+    }
     if (d.kind === 'canto') {
       this._setCorner(d.i, [e.clientX / this.vw, e.clientY / this.vh]);
       return;
@@ -230,11 +304,19 @@ export class Calibration {
 
   _casotaChanged() {
     this.dirty = true;
-    this.onChange(this.casota);
+    this._emit();
     this._updateHelp();
   }
 
   _nudge(dx, dy) {
+    if (this.mode !== 'casota') {
+      const e = this._editPoints()[this.pt];
+      if (!e) return;
+      const [x, y] = this._uToPx(e.list[e.i]);
+      e.list[e.i] = this._pxToU(x + dx, y + dy);
+      this._pointsChanged();
+      return;
+    }
     const s = SELECTABLE[this.sel];
     if (s.kind === 'canto') {
       const [x, y] = this.corners[s.i];
@@ -255,6 +337,47 @@ export class Calibration {
   handleKey(e) {
     if (!this.active) return false;
     const step = e.shiftKey ? 10 : 1;
+    if (e.key === 'm' || e.key === 'M') {
+      this.mode = this.mode === 'casota' ? 'mascara' : this.mode === 'mascara' ? 'aberturas' : 'casota';
+      this.pt = 0;
+      this.toast(`A editar: ${{ casota: 'casota e cantos', mascara: 'máscara da casota', aberturas: 'aberturas (luz)' }[this.mode]}`);
+      this._updateHelp();
+      return true;
+    }
+    if (this.mode !== 'casota') {
+      const pts = this._editPoints();
+      const cur = pts[this.pt];
+      switch (e.key) {
+        case 'Tab':
+          if (pts.length) this.pt = (this.pt + (e.shiftKey ? pts.length - 1 : 1)) % pts.length;
+          this._updateHelp();
+          return true;
+        case 'a': case 'A':
+          if (cur) {
+            const nx = cur.list[(cur.i + 1) % cur.list.length];
+            const p0 = cur.list[cur.i];
+            cur.list.splice(cur.i + 1, 0, [r4((p0[0] + nx[0]) / 2), r4((p0[1] + nx[1]) / 2)]);
+            this.pt++;
+            this._pointsChanged();
+          }
+          return true;
+        case 'Delete': case 'Backspace':
+          if (cur) {
+            if (cur.list.length > 3) cur.list.splice(cur.i, 1);
+            else if (this.mode === 'aberturas') this.openings.splice(cur.oi, 1);
+            this.pt = Math.max(0, this.pt - 1);
+            this._pointsChanged();
+          }
+          return true;
+        case 'n': case 'N':
+          if (this.mode === 'aberturas') {
+            this.openings.push({ id: `abertura${this.openings.length + 1}`, pontos: [[0.42, 0.42], [0.58, 0.42], [0.58, 0.58], [0.42, 0.58]] });
+            this.pt = this._editPoints().length - 4;
+            this._pointsChanged();
+          }
+          return true;
+      }
+    }
     switch (e.key) {
       case 'Tab':
         this.sel = (this.sel + (e.shiftKey ? SELECTABLE.length - 1 : 1)) % SELECTABLE.length;
@@ -301,6 +424,10 @@ export class Calibration {
       _cantos: 'Cantos da imagem no ecrã (superior esq., superior dir., inferior dir., inferior esq.), em frações da janela.',
       casota: { x: r4(this.casota.x), y: r4(this.casota.y), w: r4(this.casota.w), h: r4(this.casota.h) },
       _casota: 'Retângulo da casota em frações da imagem (x, y = canto superior esquerdo; w, h = largura e altura).',
+      mascara: this.mask.map(([x, y]) => [r4(x), r4(y)]),
+      _mascara: 'Contorno real da casota (polígono), em unidades da casota (0..1). Esconde as figuras que passam por trás; o ponto mais alto é onde acaba o feixe da estrela.',
+      aberturas: this.openings.map((o) => ({ id: o.id, pontos: o.pontos.map(([x, y]) => [r4(x), r4(y)]) })),
+      _aberturas: 'Porta/janelas da casota (polígonos, unidades da casota): por aqui sai a luz da manjedoura para a parede.',
     };
   }
 
@@ -346,13 +473,21 @@ export class Calibration {
     }
     el.hidden = false;
     const s = SELECTABLE[this.sel];
+    const modeLine = {
+      casota: 'A editar: CASOTA e cantos (M: máscara)',
+      mascara: 'A editar: MÁSCARA (M: aberturas) · A: +ponto · Delete: −ponto',
+      aberturas: 'A editar: ABERTURAS (M: casota) · N: nova · A: +ponto · Delete: −ponto',
+    }[this.mode];
+    const selLine = this.mode === 'casota' ? s.label : `ponto ${this.pt + 1} de ${this._editPoints().length}`;
     el.textContent =
       'CALIBRAÇÃO\n' +
       'Círculos: cantos da projeção · Retângulo amarelo: casota\n' +
+      'Ciano: máscara · Laranja: aberturas\n' +
+      modeLine + '\n' +
       'Tab: selecionar · Setas: afinar (Shift ×10)\n' +
       'S: gravar · R: repor gravada · Shift+R: repor de fábrica\n' +
       'H: esconder ajuda · C ou Esc: sair\n\n' +
-      `Selecionado: ${s.label}\n` +
+      `Selecionado: ${selLine}\n` +
       (this.dirty ? '● Alterações por gravar' : '✓ Gravado');
   }
 
@@ -463,6 +598,43 @@ export class Calibration {
     ctx.textBaseline = 'top';
     ctx.fillText('CASOTA', (L + R) / 2, T + 8 * lw);
 
+    this.drawMask(ctx, lw, true);
     ctx.restore();
+  }
+
+  // Máscara (ciano) e aberturas (laranja) com as pegas. Também usado pela
+  // vista de composição (K), sem pegas.
+  drawMask(ctx, lw = 1, handles = false) {
+    const sel = handles && this.mode !== 'casota' ? this._editPoints()[this.pt] : null;
+    const poly = (list, color, closed) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3 * lw;
+      ctx.beginPath();
+      list.forEach((p, i) => {
+        const [x, y] = this._uToPx(p);
+        if (i) ctx.lineTo(x, y);
+        else ctx.moveTo(x, y);
+      });
+      if (closed) ctx.closePath();
+      ctx.stroke();
+    };
+    poly(this.mask, '#00e5ff', true);
+    for (const o of this.openings) poly(o.pontos, '#ffb347', true);
+    if (!handles) return;
+    const hs = 8 * lw;
+    const dot = (list, color, editing) => {
+      list.forEach((p, i) => {
+        const [x, y] = this._uToPx(p);
+        const isSel = sel && sel.list === list && sel.i === i;
+        ctx.fillStyle = isSel ? '#ff3030' : color;
+        ctx.globalAlpha = editing ? 1 : 0.45;
+        ctx.beginPath();
+        ctx.arc(x, y, isSel ? hs * 1.3 : hs, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    };
+    dot(this.mask, '#00e5ff', this.mode === 'mascara');
+    for (const o of this.openings) dot(o.pontos, '#ffb347', this.mode === 'aberturas');
   }
 }

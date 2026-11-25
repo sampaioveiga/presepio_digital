@@ -92,8 +92,10 @@ export class NightBirds {
       const a = Math.min(1, away);
       const e = a * a * (3 - 2 * a);
       const dir = this.evFly.r1 < 0.5 ? 1 : -1;
+      // Primeiro mergulha por trás do telhado (fica escondida pela máscara
+      // da casota), depois sobe para longe.
       x += dir * layout.W * 0.28 * e;
-      y -= layout.H * 0.22 * Math.sin(e * Math.PI * 0.5) + h * 0.3 * Math.sin(e * Math.PI);
+      y += h * 1.1 * Math.sin(Math.PI * Math.min(1, e * 2.2)) - layout.H * 0.22 * e * e;
       alpha = 1 - clamp((away - 0.8) / 0.2, 0, 1);
       if (away > 0.02) {
         // Asas abertas a bater; corpo inclinado no sentido do voo.
@@ -105,9 +107,15 @@ export class NightBirds {
       }
     } else P._corpo.rot = 0;
     if (alpha <= 0.01) return;
+    const flying = kf >= 0 && this._mask;
+    if (flying) {
+      ctx.save();
+      this._mask.clipOutside(ctx, layout);
+    }
     ctx.globalAlpha = alpha;
     drawFigure(ctx, this.owl, this.style, x, y, h, false, P);
     ctx.globalAlpha = 1;
+    if (flying) ctx.restore();
   }
 
   _drawFlock(ctx, t, layout, skyVisible) {
@@ -150,7 +158,8 @@ export class NightBirds {
     this._drawFlock(ctx, t, layout, skyVisible);
   }
 
-  drawOwl(ctx, t, layout) {
+  drawOwl(ctx, t, layout, mask) {
+    this._mask = mask;
     this._drawOwl(ctx, t, layout);
   }
 }

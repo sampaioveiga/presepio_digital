@@ -201,6 +201,43 @@ Campos de cada evento: `ativo`, `mediaSeg` (intervalo médio),
 Para verificar: tecla **L** (ou `?agenda`) mostra o ciclo inteiro com todos os
 eventos e os silêncios > 60 s a vermelho; tecla **E** força eventos.
 
+## `aldeia.json`: a aldeia (fase 4)
+
+Composição (tecla **K** mostra tudo por cima da cena): a aldeia fica nas
+laterais, nos planos de fundo e do meio; a zona central fica livre.
+
+| Onde | O quê |
+|---|---|
+| direita, fundo | colina da aldeia, casario (chaminés com fumo, janelas), forno |
+| direita, meio | fonte, rio com reflexos, ponte de pedra, azenha |
+| esquerda, fundo | colina do moinho, moinho de vento, castanheiro |
+| esquerda, meio | oliveiras na encosta dos pastores |
+
+- `ativo`: liga/desliga a aldeia toda; `transmontano`: granito, xisto e
+  castanheiros mais marcados.
+- `elementos`: flag e parâmetros de cada um (`moinho.velas`, `casario.casas`,
+  `janelas.brilho`/`limiar`/`sequenciaSeg`, `fumo.opacidade`,
+  `azenha.voltaSeg`, `forno`, `fonte`, `rio`, `ponte`, `arvores`).
+- `vento`: `rajadaSeg`, `voltaVelasSeg`, `variacao` (moinho e árvores).
+- `zonas`: retângulos de cada elemento (unidades da casota) e `plano`
+  (`fundo`/`meio`: tamanho e perspetiva atmosférica).
+- `percursos`: pontos de passagem de cada figura.
+- `figuras`: `padeira`, `lavadeira`, `aguadeiro`, `moleiro`, `viajante`
+  (percurso, plano, altura, modo `ida`/`idaVolta`/`fixo`), `galinhas`,
+  `portas` (aldeões que saem à porta na anunciação e seguem os Reis).
+  Frequência e duração de cada uma em `eventos.json` (zonas `aldeia`/`longe`).
+- `luzDerrama`: luz da manjedoura que sai pelas aberturas da casota.
+
+A aldeia reage à narrativa: na anunciação as janelas acendem-se uma a uma e
+aparecem aldeões à porta a olhar para o céu; a caravana dos Reis chega pela
+ponte (`scene.json` → `magos.longe`) e os aldeões seguem-na com o olhar.
+
+Cores: bloco `aldeia` em cada tema (paredes, telhados, granito, xisto, pedra,
+colinas, árvores, água, reflexos, janelas, fumo) e papéis de cor das figuras
+(`saia_aldeia1/2`, `blusa_aldeia1/2`, `lenco_aldeia1/2`, `avental`, `calcas`,
+`tunica_aldeia1/2/3`, `capa_viajante`, `barrete`, `trouxa`, `cantaro`,
+`saco`, `pao`, `galinha`, `crista`).
+
 ## `themes/*.json`: temas
 
 | Chave | Significado |
@@ -250,3 +287,8 @@ acrescentar o nome à lista `temas` em `settings.json`.
 - `cantos`: os 4 cantos da imagem no ecrã (frações da janela), pela ordem
   sup. esq., sup. dir., inf. dir., inf. esq.
 - `casota`: retângulo `x, y, w, h` em frações da imagem.
+- `mascara`: contorno real da casota (polígono, unidades da casota). Esconde
+  o que passa por trás (viajante, coruja a voar) e o ponto mais alto é onde
+  acaba o feixe da estrela.
+- `aberturas`: porta/janelas (polígonos), por onde sai a luz da manjedoura.
+  Ambos se editam no modo de calibração com a tecla M.

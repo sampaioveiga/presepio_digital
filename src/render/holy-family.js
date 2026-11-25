@@ -243,6 +243,25 @@ export class HolyFamily {
     this._offFor = layout.version;
   }
 
+  // Luz que derrama pelas aberturas da casota (porta/janelas da calibração)
+  // para a parede à volta: só FORA da máscara, com o tremeluzir da manjedoura.
+  drawSpill(ctx, layout, cfg) {
+    const c = cfg || {};
+    if (c.ativo === false || !layout.openPx || !layout.openPx.length) return;
+    const I = (this.lastI || 0) * Number(c.intensidade ?? 0.45);
+    if (I <= 0.005) return;
+    ctx.save();
+    layout.clipOutside(ctx);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.min(1, I);
+    const k = Number(c.alcance ?? 2.2);
+    for (const o of layout.openPx) {
+      const R = Math.max(8, o.size * k);
+      ctx.drawImage(this.glow, o.cx - R, o.cy - R, R * 2, R * 2);
+    }
+    ctx.restore();
+  }
+
   _drawGlow(target) {
     const { I, R, x, y } = this._glow;
     const v = this.vida;
@@ -276,6 +295,7 @@ export class HolyFamily {
     const boost = km >= 0 ? 1 + 0.45 * gesture(km, 0.3, 0.35, 0) : 1;
     const I = glowIntensity * Number(this.glowCfg.brilho ?? 1) * fl * boost;
     const R = layout.size(this.glowCfg.raio ?? 0.5);
+    this.lastI = I; // (para a luz que sai pelas aberturas da casota)
 
     const gl = this._glow;
     gl.I = I;
