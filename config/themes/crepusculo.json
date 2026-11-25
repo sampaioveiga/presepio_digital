@@ -1,0 +1,49 @@
+{
+  "_nota": "Tema CREPÚSCULO: céu em degradê com silhuetas escuras recortadas. Cores em #RRGGBB.",
+  "nome": "Crepúsculo",
+
+  "ceu": {
+    "tipo": "degrade",
+    "cores": [[0, "#02040d"], [0.5, "#081634"], [0.8, "#18346a"], [1, "#35609e"]],
+    "_cores": "Lista de [posição, cor]: 0 = topo da imagem, 1 = horizonte."
+  },
+  "chao": { "cor": "#03050b" },
+
+  "estrelas": {
+    "cor": "#ffffff",
+    "brilho": 0.85,
+    "cintilacao": 0.4,
+    "desvanecerHorizonte": 0.85
+  },
+
+  "estrelaBelem": {
+    "cor": "#fffbe8",
+    "corHalo": "#ffe2a0",
+    "brilho": 1.0,
+    "raioHalo": 3.0
+  },
+
+  "figuras": {
+    "brilho": 1.0,
+    "aureolas": true,
+    "contorno": { "cor": "#000000", "largura": 0 },
+    "cores": {
+      "manto_maria": "#070a14",
+      "veste_maria": "#090c16",
+      "veste_jose": "#080b13",
+      "manto_jose": "#0a0d17",
+      "pele": "#0b0e18",
+      "cabelo": "#070910",
+      "madeira": "#06080e",
+      "palha": "#0c0f19",
+      "panos": "#0e121d",
+      "aureola": "#d9b866"
+    }
+  },
+
+  "luzManjedoura": {
+    "cor": "#ffbf60",
+    "brilho": 0.7,
+    "raio": 0.5
+  }
+}

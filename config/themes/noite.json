@@ -1,0 +1,50 @@
+{
+  "_nota": "Tema NOITE: fundo preto puro com elementos luminosos. Cores em #RRGGBB. 'brilho' = 0.0 a 1.0 (pode passar de 1 em halos).",
+  "nome": "Noite",
+
+  "ceu": { "tipo": "solido", "cor": "#000000" },
+  "chao": { "cor": "#000000" },
+
+  "estrelas": {
+    "cor": "#fff4dc",
+    "brilho": 1.0,
+    "cintilacao": 0.45,
+    "_cintilacao": "0 = estrelas fixas, 1 = cintilação máxima.",
+    "desvanecerHorizonte": 0.2,
+    "_desvanecerHorizonte": "Quanto as estrelas perdem brilho junto ao horizonte (0 a 1)."
+  },
+
+  "estrelaBelem": {
+    "cor": "#fff6d0",
+    "corHalo": "#ffcf6e",
+    "brilho": 1.0,
+    "raioHalo": 3.2,
+    "_raioHalo": "Raio do halo em múltiplos do tamanho da estrela."
+  },
+
+  "figuras": {
+    "brilho": 0.9,
+    "aureolas": true,
+    "contorno": { "cor": "#000000", "largura": 2.5 },
+    "_contorno": "Linha escura entre partes das figuras (em unidades da figura; 0 = sem contorno).",
+    "cores": {
+      "manto_maria": "#4f82d0",
+      "veste_maria": "#e9dcc4",
+      "veste_jose": "#a8703e",
+      "manto_jose": "#7a5232",
+      "pele": "#f2cf9c",
+      "cabelo": "#8a6a4a",
+      "madeira": "#8c5a2c",
+      "palha": "#e6bb55",
+      "panos": "#fff3da",
+      "aureola": "#ffd978"
+    }
+  },
+
+  "luzManjedoura": {
+    "cor": "#ffc76a",
+    "brilho": 0.85,
+    "raio": 0.55,
+    "_raio": "Raio do brilho em frações da altura da casota."
+  }
+}

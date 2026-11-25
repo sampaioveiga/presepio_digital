@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Presépio Digital</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/presepio.css">
+</head>
+<body>
+  <canvas id="cena"></canvas>
+  <canvas id="overlay"></canvas>
+
+  <pre id="ajuda" class="painel" hidden></pre>
+  <pre id="debug" class="painel" hidden></pre>
+  <div id="toast" hidden></div>
+  <div id="saltar" class="painel" hidden>
+    <label>Saltar para o minuto (ex.: 22 ou 22:30) <input type="text" inputmode="decimal" autocomplete="off"></label>
+  </div>
+  <pre id="erro" hidden></pre>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

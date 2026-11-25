@@ -1,0 +1,178 @@
+// Presépio Digital — arranque e ciclo de desenho.
+//
+// Tudo o que se vê é função do tempo do ciclo (0–3600 s): o fim coincide com
+// o início, saltar para um minuto é instantâneo e não há estado acumulado
+// (bom para correr dias seguidos sem degradar).
+
+import { Clock } from './core/clock.js';
+import { loadConfig } from './core/config.js';
+import { Layout } from './core/layout.js';
+import { clamp } from './core/math.js';
+import { Timeline } from './core/timeline.js';
+import { BethlehemStar } from './render/bethlehem-star.js';
+import { HolyFamily } from './render/holy-family.js';
+import { Sky } from './render/sky.js';
+import { Calibration } from './ui/calibration.js';
+import { DebugOverlay, JumpBox, Toast, showError } from './ui/hud.js';
+
+const $ = (id) => document.getElementById(id);
+
+async function start() {
+  const toast = new Toast($('toast'));
+
+  let cfg;
+  try {
+    cfg = await loadConfig();
+  } catch (e) {
+    showError($('erro'), e.message);
+    console.error(e);
+    return;
+  }
+  for (const w of cfg.warnings) toast.show(w, 6000);
+
+  const params = new URLSearchParams(location.search);
+  const { settings } = cfg;
+  const W = Math.round(settings.resolucao?.largura || 1280);
+  const H = Math.round(settings.resolucao?.altura || 720);
+
+  // ---------- canvas da cena ----------
+  const canvas = $('cena');
+  canvas.width = W;
+  canvas.height = H;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d', { alpha: false });
+
+  // ---------- motor ----------
+  const timeline = new Timeline(cfg.timeline);
+  if (timeline.warnings.length) toast.show('Avisos na linha do tempo — ver consola (F12).', 5000);
+  const cycleSeconds = timeline.duration * 60;
+  const startMinute = Number(params.get('minuto') ?? settings.minutoInicial ?? 0);
+  const clock = new Clock(cycleSeconds, startMinute * 60);
+  const fastSpeed = Number(settings.velocidadeRapida) || 24;
+
+  const layout = new Layout(W, H, cfg.scene);
+  const sky = new Sky(W, H, cfg.scene, Number(settings.semente) || 1, cycleSeconds);
+  const star = new BethlehemStar(cfg.scene);
+  const family = new HolyFamily(cfg.scene);
+  const themed = [sky, star, family];
+
+  // ---------- temas ----------
+  let themeName = params.get('tema') || settings.tema || cfg.themeNames[0];
+  if (!cfg.themes[themeName]) themeName = cfg.themeNames[0];
+  const applyTheme = (name) => {
+    themeName = name;
+    for (const r of themed) r.setTheme(cfg.themes[name]);
+  };
+  applyTheme(themeName);
+
+  // ---------- calibração ----------
+  const calibration = new Calibration({
+    canvas,
+    overlay: $('overlay'),
+    help: $('ajuda'),
+    W,
+    H,
+    data: cfg.calibration,
+    onChange: (casota) => layout.setCasota(casota),
+    toast: (msg, ms) => toast.show(msg, ms),
+  });
+
+  if (params.has('calibrar')) calibration.enter();
+
+  // ---------- pré-visualização ----------
+  const debug = new DebugOverlay($('debug'), params.has('debug') || !!settings.debugAoArrancar);
+  const jumpTo = (minute) => {
+    clock.jump(minute * 60);
+    toast.show(`Minuto ${minute.toFixed(minute % 1 ? 2 : 0)} — ${timeline.phaseAt(clock.minute).name}`);
+  };
+  const jumpBox = new JumpBox($('saltar'), jumpTo);
+
+  window.addEventListener('keydown', (e) => {
+    if (jumpBox.open) return;
+    if (calibration.handleKey(e)) {
+      e.preventDefault();
+      return;
+    }
+    const k = e.key;
+    if (k === 'c' || k === 'C') {
+      calibration.toggle();
+    } else if (k === 'd' || k === 'D') {
+      debug.toggle();
+    } else if (k === 'f' || k === 'F') {
+      clock.speed = clock.speed === 1 ? fastSpeed : 1;
+      toast.show(clock.speed === 1 ? 'Velocidade normal' : `Modo acelerado ×${fastSpeed}`);
+    } else if (k === 'g' || k === 'G') {
+      jumpBox.show();
+    } else if (k === 't' || k === 'T') {
+      const i = cfg.themeNames.indexOf(themeName);
+      applyTheme(cfg.themeNames[(i + 1) % cfg.themeNames.length]);
+      toast.show(`Tema: ${cfg.themes[themeName].nome || themeName}`);
+    } else if (k === 'ArrowRight' || k === 'ArrowLeft') {
+      const step = (e.shiftKey ? 5 : 1) * (k === 'ArrowRight' ? 1 : -1);
+      jumpTo((((Math.floor(clock.minute) + step) % timeline.duration) + timeline.duration) % timeline.duration);
+    } else if (k >= '0' && k <= '9') {
+      // 1..n = início de cada fase; 0 = minuto 0
+      const n = Number(k);
+      if (n === 0) jumpTo(0);
+      else if (timeline.phases[n - 1]) jumpTo(timeline.phases[n - 1].start);
+      else return;
+    } else {
+      return;
+    }
+    e.preventDefault();
+  });
+
+  // ---------- ciclo de desenho ----------
+  const brightness = clamp(Number(settings.brilhoGlobal ?? 1), 0, 1);
+  const fpsMax = Number(settings.fpsMaximo) || 0;
+  const minInterval = fpsMax > 0 ? 1000 / fpsMax : 0;
+  let lastDraw = -Infinity;
+  const trackNames = [...timeline.tracks.keys()];
+  const trackValues = trackNames.map((n) => [n, 0]); // reutilizado (sem alocar por frame)
+  const debugInfo = { t: 0, phase: '', theme: '', speed: 1, tracks: trackValues };
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    // Limite de FPS (com tolerância de 1 ms para o vsync).
+    if (now - lastDraw < minInterval - 1) return;
+    lastDraw = now;
+
+    clock.tick(now);
+    const t = clock.t;
+    const minute = t / 60;
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+
+    // Camadas, de trás para a frente.
+    sky.drawBackground(ctx, layout);
+    sky.drawStars(ctx, t, timeline.value('estrelas', minute), layout);
+    star.draw(ctx, t, timeline.value('estrelaBelem', minute), layout);
+    family.draw(ctx, t, timeline.value('luzManjedoura', minute), layout);
+
+    if (brightness < 1) {
+      ctx.globalAlpha = 1 - brightness;
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+    }
+
+    calibration.drawScene(ctx, layout);
+
+    if (debug.visible) {
+      debugInfo.t = t;
+      debugInfo.phase = timeline.phaseAt(minute).name;
+      debugInfo.theme = themeName;
+      debugInfo.speed = clock.speed;
+      for (const tv of trackValues) tv[1] = timeline.value(tv[0], minute);
+    }
+    debug.frame(now, debugInfo);
+  }
+  requestAnimationFrame(frame);
+
+  // Acesso pela consola do browser, útil para testes.
+  window.presepio = { clock, timeline, layout, calibration, applyTheme };
+}
+
+start();
