@@ -14,7 +14,8 @@ let W_PAIRAR = 0;
 let W_BRACO = 0;
 
 export class Angel {
-  constructor(scene, vida, seed, cycleSeconds) {
+  constructor(scene, vida, seed, cycleSeconds, narrative) {
+    this.nar = narrative;
     W_ASAS = loopFrequency(4, cycleSeconds);
     W_PAIRAR = loopFrequency(7.5, cycleSeconds);
     W_BRACO = loopFrequency(10, cycleSeconds);
@@ -31,6 +32,41 @@ export class Angel {
     this.wBraco = new Wobble(seed + 603, 10, cycleSeconds, o);
     this.wCabeca = new Wobble(seed + 604, 12, cycleSeconds, o);
     this.wRespira = new Wobble(seed + 605, 4.6, cycleSeconds, { warp: 0.6, ampMod: 0.25 });
+    // Coro (Fase 3): anjos mais pequenos que se juntam durante a anunciação.
+    this.choir = (this.cfg.coro || []).map((c, i) => ({
+      dx: Number(c.dx ?? 0),
+      dy: Number(c.dy ?? 0),
+      scale: Number(c.escala ?? 0.7),
+      delay: Number(c.atrasoSeg ?? 4 * (i + 1)),
+      flip: !!c.espelhar,
+      buffer: new FadeBuffer(),
+      wAsas: new Wobble(seed + 620 + i * 7, 3.6 + 0.5 * i, cycleSeconds, { warp: 0.8, ampMod: 0.2 }),
+      wPairar: new Wobble(seed + 621 + i * 7, 6.5 + i, cycleSeconds, o),
+      pose: { _corpo: r(), asa_frente: r(), asa_tras: r(), braco: r(), cabeca: r() },
+    }));
+  }
+
+  // Presença de cada anjo do coro: junta-se na ação, sai na saída.
+  _choirPresence(c, t) {
+    const m = this.nar && this.nar.get('anunciacao');
+    if (!m) return 0;
+    const a = m.actStart + c.delay;
+    if (t < a) return 0;
+    const k = Math.min(1, (t - a) / 5);
+    let v = k * k * (3 - 2 * k);
+    if (t >= m.actEnd) {
+      const o = Math.min(1, (t - m.actEnd) / Math.max(1, m.sai * 0.8));
+      v *= 1 - o * o * (3 - 2 * o);
+    }
+    return t >= m.end ? 0 : v;
+  }
+
+  // Explosão suave de luz quando o anjo aparece (sobe e desce devagar).
+  _burst(t) {
+    const m = this.nar && this.nar.get('anunciacao');
+    if (!m || t < m.start || t > m.actStart + 8) return 0;
+    const k = (t - m.start) / (m.ent + 8);
+    return Math.sin(Math.PI * Math.min(1, Math.max(0, k))) ** 2;
   }
 
   setTheme(theme) {
@@ -85,6 +121,37 @@ export class Angel {
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
+    }
+
+    // Explosão suave de luz (larga, sem flash).
+    const burst = this._burst(t) * Number(this.cfg.explosao ?? 0.55);
+    if (burst > 0.003) {
+      const RB = h * (1.6 + 1.2 * burst);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.min(1, burst);
+      ctx.drawImage(this.glow, x - RB, y - h * 0.5 - RB, RB * 2, RB * 2);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    // Coro, por trás do anjo principal.
+    for (const c of this.choir) {
+      const pr = this._choirPresence(c, t);
+      if (pr <= 0.002) continue;
+      const ch = h * c.scale;
+      const cx = x + c.dx * h;
+      const cy = y + c.dy * h + (org ? c.wPairar.at(t) : 0) * ch * 0.03;
+      const fl = org ? c.wAsas.at(t) : Math.sin(W_ASAS * t + c.delay);
+      c.pose.asa_frente.rot = -0.14 * fl;
+      c.pose.asa_tras.rot = -0.1 * fl;
+      c.pose.braco.rot = 0.4 + 0.05 * fl; // braço mais baixo (a cantar)
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.min(1, pr * I * 0.7);
+      const RC = ch * Number(this.glowCfg.raio ?? 0.9);
+      ctx.drawImage(this.glow, cx - RC, cy - ch * 0.5 - RC, RC * 2, RC * 2);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      c.buffer.draw(ctx, this.fig, this.style, cx, cy, ch, c.flip, c.pose, pr, ch * 1.3, ch * 1.25);
     }
 
     // Caixa à volta do anjo (asas incluídas), em píxeis.

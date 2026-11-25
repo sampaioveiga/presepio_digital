@@ -49,11 +49,36 @@
     "_intensidade": "Multiplica os movimentos lentos (cabeças, cauda, orelhas). 0 = figuras paradas."
   },
   "anjo": {
-    "x": -0.25,
-    "y": -0.12,
-    "altura": 0.5,
+    "x": -0.62,
+    "y": -0.28,
+    "altura": 0.48,
     "espelhar": false,
-    "_nota": "x, y = posição dos pés (a pairar). Presença controlada pela pista 'anjo' da linha do tempo."
+    "_nota": "x, y = posição dos pés (a pairar), sobre as colinas. Presença: momento 'anunciacao' da narrativa.",
+    "explosao": 0.55,
+    "_explosao": "Força da explosão suave de luz quando o anjo aparece (sobe e desce em vários segundos).",
+    "coro": [
+      {
+        "dx": -0.75,
+        "dy": 0.12,
+        "escala": 0.66,
+        "atrasoSeg": 3
+      },
+      {
+        "dx": 0.75,
+        "dy": 0.08,
+        "escala": 0.62,
+        "atrasoSeg": 7,
+        "espelhar": true
+      },
+      {
+        "dx": 1.4,
+        "dy": -0.3,
+        "escala": 0.52,
+        "atrasoSeg": 11,
+        "espelhar": true
+      }
+    ],
+    "_coro": "Anjos do coro: posição relativa ao anjo principal (em alturas dele), escala, e quando se juntam (segundos depois do início da ação)."
   },
   "pastores": {
     "_nota": "Entram pelo 'lado' do ecrã, andam até às posições x indicadas e voltam a sair. 'atraso' (0 a 0.9) faz uma figura chegar mais tarde e sair mais cedo. Figuras: pastor1 (cajado), pastor2 (lanterna), pastor3 (com cordeiro), ovelha, cao.",
@@ -63,57 +88,65 @@
     "membros": [
       {
         "figura": "ovelha",
-        "x": -0.15,
+        "x": -0.12,
         "y": 1.0,
         "altura": 0.17,
         "atraso": 0.0
       },
       {
         "figura": "cao",
-        "x": -0.3,
+        "x": -0.24,
         "y": 1.012,
         "altura": 0.15,
         "atraso": 0.0
       },
       {
         "figura": "pastor1",
-        "x": -0.38,
+        "x": -0.36,
         "y": 0.99,
         "altura": 0.6,
         "atraso": 0.03
       },
       {
-        "figura": "ovelha",
-        "x": -0.55,
-        "y": 1.0,
-        "altura": 0.15,
-        "atraso": 0.06
-      },
-      {
         "figura": "pastor3",
-        "x": -0.66,
+        "x": -0.68,
         "y": 0.975,
         "altura": 0.56,
         "atraso": 0.09
       },
       {
         "figura": "ovelha",
-        "x": -0.78,
-        "y": 0.995,
-        "altura": 0.16,
+        "x": -0.81,
+        "y": 1.0,
+        "altura": 0.15,
         "atraso": 0.1
       },
       {
         "figura": "pastor2",
-        "x": -0.92,
+        "x": -0.94,
         "y": 0.99,
         "altura": 0.55,
         "atraso": 0.14
+      },
+      {
+        "figura": "ovelha",
+        "x": -1.05,
+        "y": 0.995,
+        "altura": 0.16,
+        "atraso": 0.16
       }
     ],
     "_espaco": "Com a calibração atual há cerca de 1.1 larguras de casota livres à esquerda; se ficarem cortados, aproximar os x de 0.",
     "corridaCao": 0.25,
-    "_corridaCao": "Distância das corridas ocasionais do cão (evento caoCorre), em larguras da casota."
+    "_corridaCao": "Distância das corridas ocasionais do cão (evento caoCorre), em larguras da casota.",
+    "origem": "colinas",
+    "_origem": "'colinas': o grupo começa (e acaba) encolhido nas colinas à esquerda; 'fora': entra pelo lado do ecrã.",
+    "colinas": {
+      "x": -0.78,
+      "escala": 0.48,
+      "espalhar": 0.75,
+      "_nota": "Posição do grupo nas colinas (x em larguras da casota), tamanho lá (escala) e quanto se espalham (espalhar)."
+    }
   },
   "magos": {
     "_nota": "Os três Reis Magos, a entrar pela direita, com dois camelos atrás (y menor = mais atrás). Para tirar um camelo, apagar a linha dele.",
@@ -170,5 +203,17 @@
     "tamanho": 0.018,
     "mostrar": true,
     "_tamanho": "Envergadura de cada pássaro, em frações da altura da imagem. Frequência em eventos.json (bandoAves)."
+  },
+  "fogueira": {
+    "x": -0.52,
+    "y": 1.005,
+    "tamanho": 0.2,
+    "_nota": "Posição da fogueira (entre os pastores) e tamanho (fração da altura da casota). Efeitos em narrativa.json → efeitos."
+  },
+  "colinas": {
+    "ativo": true,
+    "altura": 0.26,
+    "margemCasota": 0.05,
+    "_nota": "Colinas ao fundo à esquerda: altura máxima (fração da altura da casota); nunca passam da casota (margem)."
   }
 }

@@ -154,5 +154,19 @@
     "corHalo": "#b6c9f0",
     "brilho": 0.65
   },
-  "_nuvens": "Nuvens: cor do corpo (translúcido; tapa as estrelas por trás), opacidade (multiplica a de ceu.json) e corBorda (borda iluminada perto da lua/estrela)."
+  "_nuvens": "Nuvens: cor do corpo (translúcido; tapa as estrelas por trás), opacidade (multiplica a de ceu.json) e corBorda (borda iluminada perto da lua/estrela).",
+  "colinas": {
+    "cor": "#050a18",
+    "corTopo": "#0e1a38",
+    "corCrista": "#4a64a0",
+    "brilhoCrista": 0.35
+  },
+  "fogueira": {
+    "corChama": "#ffa040",
+    "corNucleo": "#fff0c0",
+    "corLuz": "#ff9a40",
+    "corFaulha": "#ffc060",
+    "corFumo": "#8a96b4",
+    "corNotas": "#ffe9b0"
+  }
 }

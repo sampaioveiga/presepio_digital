@@ -17,6 +17,8 @@ import { Angel } from './render/angel.js';
 import { BethlehemStar } from './render/bethlehem-star.js';
 import { Clouds } from './render/clouds.js';
 import { HolyFamily } from './render/holy-family.js';
+import { Hills } from './render/hills.js';
+import { ShepherdDirector } from './render/shepherds.js';
 import { Moon } from './render/moon.js';
 import { NightBirds } from './render/night-birds.js';
 import { Procession } from './render/procession.js';
@@ -90,12 +92,17 @@ async function start() {
   const star = new BethlehemStar(cfg.scene, vida, seed, cycleSeconds, cfg.ceu);
   const moon = new Moon(cfg.ceu, vida);
   const clouds = new Clouds(cfg.ceu, vida, seed, cycleSeconds);
-  const angel = new Angel(cfg.scene, vida, seed, cycleSeconds);
+  const angel = new Angel(cfg.scene, vida, seed, cycleSeconds, narrative);
+  const hills = new Hills(cfg.scene, vida, seed);
   const shepherds = new Procession(cfg.scene.pastores, timeline, events, cycleSeconds, vida, seed);
   const magi = new Procession(cfg.scene.magos, timeline, events, cycleSeconds, vida, seed + 1);
   const family = new HolyFamily(cfg.scene, events, vida, seed, cycleSeconds);
+  // Os pastores seguem a narrativa (colinas, anunciação, fogueira, retirada).
+  const shepherdDirector = new ShepherdDirector(narrative, cfg.scene, cfg.narrativa, vida, events, seed, cycleSeconds);
+  shepherds.director = shepherdDirector;
+  shepherds.hills = hills;
   const birds = new NightBirds(cfg.scene, events, vida, seed, cycleSeconds);
-  const themed = [sky, shooting, star, moon, clouds, angel, shepherds, magi, family, birds];
+  const themed = [sky, shooting, star, moon, clouds, hills, angel, shepherds, shepherdDirector, magi, family, birds];
 
   // ---------- temas ----------
   // Um tema por ciclo (1-2-3-4-1…), com transição suave na emenda.
@@ -222,6 +229,7 @@ async function start() {
     clouds.draw(ctx, t, layout, moon, star);
     shooting.draw(ctx, t, starsVisible, layout, star);
     birds.drawSky(ctx, t, layout, starsVisible);
+    hills.draw(ctx, layout);
     star.drawBack(ctx, t, timeline.value('feixe', minute), layout);
     star.drawCore(ctx, t);
     angel.draw(ctx, t, timeline.value('anjo', minute), layout);

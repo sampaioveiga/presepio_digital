@@ -35,6 +35,7 @@ export function buildFigure(def) {
     name: def.name,
     height: def.height,
     luz: def.luz || null,
+    flauta: def.flauta || null,
     parts: def.parts.map((p) => ({
       id: p.id,
       key: p.group || p.id,

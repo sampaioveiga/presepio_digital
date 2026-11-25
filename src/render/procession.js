@@ -92,6 +92,9 @@ export class Procession {
     this.order = [...this.members];
     this._shiftFor = -1;
     this.shift = 0;
+    this.director = null; // definido pela narrativa (pastores, Reis)
+    this.hills = null;
+    this.groupX = this.members.length ? this.members.reduce((a, m) => a + m.x, 0) / this.members.length : 0;
     this.fogStyles = [];
   }
 
@@ -147,9 +150,14 @@ export class Procession {
   // Amplitude do passo (0 parado, 1 a andar) de um membro no instante tt.
   _amp(m, tt) {
     const mm = tt / 60;
-    const a = this._progress(this.timeline.value(this.track, mm + DM), m.delay);
-    const b = this._progress(this.timeline.value(this.track, mm - DM), m.delay);
+    const a = this._progress(this._pv(mm + DM), m.delay);
+    const b = this._progress(this._pv(mm - DM), m.delay);
     return clamp(Math.abs(a - b) / (2 * DM) / 0.04, 0, 1);
+  }
+
+  // Progresso do grupo no minuto mm: do "realizador" (narrativa) ou da pista.
+  _pv(mm) {
+    return this.director ? this.director.progress(mm * 60) : this.timeline.value(this.track, mm);
   }
 
   // Fase do passo; com variação, o ritmo deriva um pouco.
@@ -161,10 +169,13 @@ export class Procession {
     if (!this.members.length) return;
     const v = this.vida;
     const minute = t / 60;
-    const p = this.timeline.value(this.track, minute);
-    const pPrev = this.timeline.value(this.track, minute - DM);
-    const pNext = this.timeline.value(this.track, minute + DM);
-    if (p <= 0 && pPrev <= 0 && pNext <= 0) return;
+    const p = this._pv(minute);
+    const pPrev = this._pv(minute - DM);
+    const pNext = this._pv(minute + DM);
+    // Com realizador, é ele quem diz se o grupo está em cena (e com que opacidade).
+    const alpha = this.director ? this.director.presence(t) : 1;
+    if (alpha <= 0.002) return;
+    if (!this.director && p <= 0 && pPrev <= 0 && pNext <= 0) return;
     if (this._shiftFor !== layout.version) this._computeShift(layout);
 
     const organic = v.is('variacao');
@@ -187,7 +198,7 @@ export class Procession {
     for (const m of this.members) {
       const q = this._progress(p, m.delay);
       const amp = this._amp(m, t);
-      m.visible = q > 0 || amp > 0;
+      m.visible = this.director ? true : q > 0 || amp > 0;
       if (!m.visible) continue;
 
       // Ao longe anda-se "mais devagar" (perspetiva): x segue u = 1-(1-q)^k.
@@ -198,8 +209,19 @@ export class Procession {
       m.hp = hp;
       const raise = depthOn ? (1 - m.depth) * Number(D.elevacaoLonge ?? 0.1) * layout.ch : 0;
       const plx = plxOn ? lerp(fLonge, fCasota, m.depth) : 0;
-      m.px = layout.px(m.x) + dir * (1 - u) * this.shift + v.camX * plx;
-      m.py = layout.py(m.y) - raise + v.camY * plx;
+      if (this.hills && this.cfg.origem === 'colinas') {
+        // Origem nas colinas: o grupo, encolhido, está sobre a crista.
+        const C = this.cfg.colinas || {};
+        const far = Number(C.escala ?? 0.5);
+        const fx = layout.px(Number(C.x ?? -0.75) + (m.x - this.groupX) * far * Number(C.espalhar ?? 0.8));
+        const fy = this.hills.surfaceY(fx, layout) + layout.ch * 0.004;
+        m.px = lerp(fx, layout.px(m.x), u) + v.camX * plx;
+        m.py = lerp(fy, layout.py(m.y), u) + v.camY * plx;
+        m.hp = layout.size(m.h) * (depthOn ? lerp(far, 1, m.depth) : 1);
+      } else {
+        m.px = layout.px(m.x) + dir * (1 - u) * this.shift + v.camX * plx;
+        m.py = layout.py(m.y) - raise + v.camY * plx;
+      }
       // Quem vem da esquerda olha para a direita (sem espelhar), e vice-versa.
       m.flip = this.fromRight !== leaving;
 
@@ -227,6 +249,7 @@ export class Procession {
       // Corpo: sobe e desce a cada passo e inclina ligeiramente.
       const P = m.pose;
       const body = P._corpo;
+      body.sy = 1;
       if (walkOn) {
         body.dy = -amp * Math.abs(step) * Number(A.balanco ?? 0.022) * heavy * m.fig.height;
         body.rot = amp * Number(A.rotacaoTronco ?? 0.035) * Math.sin(phase + 0.6) * (m.kind === 'ovelha' ? 0.5 : 1);
@@ -301,14 +324,47 @@ export class Procession {
       }
     }
 
+    // O realizador ajusta poses (dormir, acordar, fogueira…).
+    if (this.director) for (const m of this.members) if (m.visible) this.director.apply(m, t, layout, this);
+
     // De trás para a frente: primeiro os mais longe, depois por y.
     insertionSort(this.order, byDepth);
+    const target = this.director && this.director.target ? this.director.target(ctx, t, layout) : ctx;
+    target.globalAlpha = alpha;
     for (const m of this.order) {
       if (!m.visible) continue;
       const style = depthOn ? this.fogStyles[Math.round(m.depth * (FOG_LEVELS - 1))] : this.style;
-      if (m.fig.luz) this._drawLight(ctx, t, m, v);
-      drawFigure(ctx, m.fig, style, m.px, m.py, m.hp, m.flip, m.pose);
+      if (m.fig.luz) this._drawLight(target, t, m, v, alpha);
+      target.globalAlpha = alpha;
+      drawFigure(target, m.fig, style, m.px, m.py, m.hp, m.flip, m.pose);
     }
+    target.globalAlpha = 1;
+    if (this.director && this.director.after) this.director.after(ctx, t, layout, target, this);
+  }
+
+  // Ponto da figura no ecrã, seguindo a pose do grupo `group` (pivô `pivot`)
+  // e o corpo. Escreve em this._lx, this._ly.
+  pointOf(m, pt, group, pivot) {
+    const fig = m.fig;
+    const s = m.hp / fig.height;
+    let x = pt[0], y = pt[1];
+    const g = group && m.pose[group];
+    if (g && g.rot) {
+      const c = Math.cos(g.rot), n = Math.sin(g.rot);
+      const dx = x - pivot[0], dy = y - pivot[1];
+      x = pivot[0] + dx * c - dy * n;
+      y = pivot[1] + dx * n + dy * c;
+    }
+    const b = m.pose._corpo;
+    if (b) {
+      y *= b.sy || 1;
+      const c = Math.cos(b.rot || 0), n = Math.sin(b.rot || 0);
+      const xx = x * c - y * n + (b.dx || 0);
+      y = x * n + y * c + (b.dy || 0);
+      x = xx;
+    }
+    this._lx = m.px + x * s * (m.flip ? -1 : 1);
+    this._ly = m.py + y * s;
   }
 
   // Posição da luz da lanterna, seguindo o braço e o corpo.
@@ -336,13 +392,13 @@ export class Procession {
     this._ly = m.py + y * s;
   }
 
-  _drawLight(ctx, t, m, v) {
+  _drawLight(ctx, t, m, v, alpha = 1) {
     const L = this.lightCfg;
     const flick = v.is('luz')
       ? 1 + Number(v.p('luz').tremeluzir ?? 0.09) * 1.3 * m.flicker.at(t)
       : 1 + 0.08 * Math.sin(W_LUZ * t + m.phase);
     const far = v.is('profundidade') ? lerp(Number(v.p('profundidade').brilhoLonge ?? 0.65), 1, m.depth) : 1;
-    const I = Number(L.brilho ?? 0.8) * flick * far;
+    const I = Number(L.brilho ?? 0.8) * flick * far * alpha;
     if (I <= 0.001) return;
     this._lightPoint(m);
     const R = m.hp * Number(L.raio ?? 0.45);
@@ -389,7 +445,11 @@ function makePose(name) {
   }
   if (kind === 'pastor') {
     const p = { _corpo: r(), perna_tras: r(), perna_frente: r(), braco: r(), capa: r(), cabeca: r() };
-    if (name === 'pastor3') p.cordeiro = r();
+    if (name === 'pastor3') {
+      p.cordeiro = r();
+      p.flauta = r();
+      p.flauta.dx = -1e5; // escondida até tocar
+    }
     return p;
   }
   return { _corpo: r(), pe_tras: r(), pe_frente: r(), capa: r(), braco: r(), cabeca: r() };

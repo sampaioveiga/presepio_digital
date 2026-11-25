@@ -66,6 +66,8 @@ function pastor(n, variante) {
         d: 'M 1 -70 C 6 -72 9 -76 11 -81 L 15 -79 C 13 -73 8 -67 3 -64 Z',
       },
       { id: 'mao', group: 'braco', role: 'pele', d: circle(13, -80, 3.3) },
+      // Flauta: só aparece quando toca (pose 'flauta' com dx 0; escondida com dx enorme).
+      { id: 'flauta', parent: 'braco', role: 'madeira', pivot: [0, 0], d: 'M 6 -80.5 L 27 -75 L 26.5 -72.8 L 5.5 -78.3 Z' },
     );
   } else if (variante === 'lanterna') {
     parts.push(
@@ -110,6 +112,8 @@ function pastor(n, variante) {
     height: 100,
     // Centro da luz (para o brilho da lanterna), em unidades da figura.
     luz: variante === 'lanterna' ? [16, -32] : null,
+    // Ponta da flauta (para as notas luminosas), em unidades da figura.
+    flauta: variante === 'cordeiro' ? [27, -74] : null,
     parts,
   };
 }
