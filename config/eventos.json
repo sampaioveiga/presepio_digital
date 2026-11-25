@@ -1,35 +1,56 @@
 {
   "_nota": "Eventos ocasionais. Ver docs/CONFIG.md. O ciclo é dividido em janelas de 'intervaloSeg'; em cada janela há um evento com a 'probabilidade' dada, num instante sorteado (sempre igual para a mesma 'semente' em settings.json). A tecla E força um evento para testar.",
   "_campos": "ativo (true/false), intervaloSeg, probabilidade (0 a 1), duracaoSeg, minutos ([início, fim] em que pode acontecer; opcional).",
-
   "estrelaCadente": {
     "ativo": true,
     "intervaloSeg": 150,
     "probabilidade": 0.45,
     "duracaoSeg": 1.3
   },
-
   "ovelhaPasta": {
     "ativo": true,
     "intervaloSeg": 45,
     "probabilidade": 0.6,
     "duracaoSeg": 9,
-    "minutos": [27, 51],
+    "minutos": [
+      27,
+      51
+    ],
     "_nota": "Uma ovelha baixa a cabeça para pastar. Só com os pastores no lugar."
   },
-
   "burroOrelhas": {
     "ativo": true,
     "intervaloSeg": 40,
     "probabilidade": 0.5,
     "duracaoSeg": 1.6
   },
-
   "boiCabeca": {
     "ativo": true,
     "intervaloSeg": 120,
     "probabilidade": 0.5,
     "duracaoSeg": 7,
     "_nota": "O boi levanta a cabeça devagar, como se olhasse para a estrela."
-  }
+  },
+  "mariaInclina": {
+    "ativo": true,
+    "intervaloSeg": 70,
+    "probabilidade": 0.6,
+    "duracaoSeg": 9,
+    "_nota": "Maria inclina a cabeça para o Menino (fase 1; desliga-se também com vida.json → gestos)."
+  },
+  "josePeso": {
+    "ativo": true,
+    "intervaloSeg": 55,
+    "probabilidade": 0.6,
+    "duracaoSeg": 7,
+    "_nota": "José muda o peso de uma perna para a outra."
+  },
+  "burroCabeca": {
+    "ativo": true,
+    "intervaloSeg": 95,
+    "probabilidade": 0.5,
+    "duracaoSeg": 8,
+    "_nota": "O burro baixa a cabeça devagar."
+  },
+  "_intervalos": "O tempo entre dois eventos do mesmo tipo varia ao acaso entre pouco mais do que 'duracaoSeg' e cerca de 2 × 'intervaloSeg'. Em média há um evento a cada intervaloSeg / probabilidade segundos."
 }

@@ -10,7 +10,9 @@
 | `0` | saltar para o minuto 0 |
 | `→` / `←` | avançar / recuar 1 minuto (com Shift: 5 minutos) |
 | `T` | alternar o tema (noite → crepúsculo → madrugada → contraste) |
-| `E` | forçar um evento agora, para testar (cada toque passa ao seguinte: estrela cadente, ovelha a pastar, orelhas do burro, cabeça do boi) |
+| `E` | forçar um evento agora, para testar (cada toque passa ao seguinte: estrela cadente, ovelha a pastar, orelhas do burro, cabeça do boi, Maria inclina, José muda o peso, burro baixa a cabeça) |
+| `V` | ligar/desligar **todos** os efeitos de "vida" (fase 1), para comparar antes/depois na parede |
+| `B` | medir o desempenho durante 10 s (FPS e tempo de desenho por frame); o resultado aparece numa mensagem e no debug |
 | `D` | mostrar ou esconder o overlay de debug (minuto, fase, FPS, tema, valores das pistas) |
 | `C` | entrar ou sair do modo de calibração |
 

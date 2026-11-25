@@ -1,3 +1,5 @@
+import { mixColor } from '../core/math.js';
+
 // Figuras vetoriais desenhadas por partes.
 //
 // Cada figura é definida em "unidades de figura": origem (0, 0) nos pés, ao
@@ -49,11 +51,14 @@ export function buildFigure(def) {
 
 // Prepara as cores de um tema para desenhar figuras (feito ao mudar de tema,
 // nunca em cada frame).
-export function figureStyle(themeFig, scaleColor) {
+// `fog` (opcional): { cor, k, brilho } para figuras ao longe (perspetiva
+// atmosférica): as cores tendem para `cor` com mistura `k` e escurecem.
+export function figureStyle(themeFig, scaleColor, fog = null) {
   const k = Number(themeFig.brilho ?? 1);
   const colors = {};
+  const tone = (hex) => (fog ? mixColor(hex, fog.cor, fog.k, k * fog.brilho) : scaleColor(hex, k));
   for (const [role, hex] of Object.entries(themeFig.cores || {})) {
-    if (!role.startsWith('_')) colors[role] = scaleColor(hex, k);
+    if (!role.startsWith('_')) colors[role] = tone(hex);
   }
   // Papéis sem cor no tema usam "padrao" (ou magenta, para se notar).
   const fallback = colors.padrao || '#ff00ff';
@@ -69,11 +74,19 @@ export function figureStyle(themeFig, scaleColor) {
 
 // Desenha a figura com os pés em (x, y) e altura `heightPx`.
 // `pose` (opcional): { idDaParte: { rot, dx, dy } } em radianos/unidades.
+// `pose._corpo` (opcional): { rot, dx, dy, sy } aplicado à figura inteira, à
+// volta dos pés (balanço do andar, respiração, mudança de peso).
 export function drawFigure(ctx, fig, style, x, y, heightPx, flip = false, pose = null) {
   const s = heightPx / fig.height;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(flip ? -s : s, s);
+  const root = pose && pose._corpo;
+  if (root) {
+    ctx.translate(root.dx || 0, root.dy || 0);
+    if (root.rot) ctx.rotate(root.rot);
+    if (root.sy && root.sy !== 1) ctx.scale(1, root.sy);
+  }
   ctx.lineJoin = 'round';
   ctx.lineWidth = style.outlineWidth;
   ctx.strokeStyle = style.outlineColor;

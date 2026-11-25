@@ -76,6 +76,29 @@ velocidade de cintilação, margem livre à volta da casota) e `estrelaBelem`
   ficar cortada pela borda, aproximar o seu `x` de 0 (esquerda) ou de 1
   (direita), ou reduzir a `altura`.
 
+## `vida.json`: movimento, profundidade e luz (fase 1)
+
+Cada bloco tem `ativo` para o ligar/desligar em separado; a tecla **V**
+desliga todos de uma vez (com tudo desligado, a cena fica como no marco 2).
+O ficheiro está comentado; os parâmetros mais úteis para afinar na parede:
+
+| Bloco | Parâmetros principais | O que faz |
+|---|---|---|
+| `variacao` | `derivaPeriodo`, `derivaAmplitude` | ruído suave em vez de senos fixos: cada figura tem o seu ritmo, que deriva |
+| `respiracao` | `amplitude` (0.012), `periodoSeg` | o corpo sobe e desce ligeiramente |
+| `gestos` | `inclinacaoMaria`, `pesoJose`, `cabecaBurro`, `excesso` | gestos ocasionais (frequência em `eventos.json`) |
+| `andar` | `balanco`, `rotacaoTronco`, `pesoMagos` | balanço do andar; os Magos mais pesados |
+| `seguimento` | `atrasoSeg`, `amortecimentoSeg`, `intensidade` | cabeça, capa, cajado, lanterna e presentes seguem o corpo com atraso |
+| `profundidade` | `escalaLonge`, `elevacaoLonge`, `corNevoa`, `nevoaLonge`, `brilhoLonge`, `lentidaoLonge` | quem chega vem de longe: pequeno, alto, azulado, mais lento |
+| `parallax` | `amplitudePx` (5), `periodoSeg`, `planos` | deriva lenta dos planos de trás; **a casota (plano 0) nunca se mexe** |
+| `luz` | `tremeluzir`, `velocidade` | tremeluzir com ruído na manjedoura e lanternas; pulsação irregular da estrela |
+| `brilhoLargo` | `intensidade`, `raio`, `estrelasFortes` | halo largo e suave nas luzes e nas estrelas maiores |
+| `luzNasFiguras` | `intensidade`, `cor`, `raio` | a luz da manjedoura pinta as figuras próximas |
+
+Se o Pi ficar lento, os candidatos a desligar primeiro são `luzNasFiguras`
+(desenha a casota num canvas à parte) e `brilhoLargo` (halos grandes).
+Medir com a tecla **B** antes e depois.
+
 ## `eventos.json`: eventos ocasionais
 
 Cada evento tem `ativo`, `intervaloSeg`, `probabilidade` (0 a 1),
@@ -90,6 +113,12 @@ por isso o mesmo minuto mostra sempre o mesmo e a emenda 60→0 não salta.
 | `ovelhaPasta` | uma ovelha baixa a cabeça (só com os pastores no lugar) |
 | `burroOrelhas` | o burro abana as orelhas |
 | `boiCabeca` | o boi levanta a cabeça devagar |
+| `mariaInclina` | Maria inclina a cabeça para o Menino (fase 1) |
+| `josePeso` | José muda o peso de uma perna para a outra (fase 1) |
+| `burroCabeca` | o burro baixa a cabeça (fase 1) |
+
+O tempo entre dois eventos do mesmo tipo varia ao acaso entre pouco mais do
+que `duracaoSeg` e cerca de 2 × `intervaloSeg`.
 
 Para testar sem esperar: tecla `E`.
 

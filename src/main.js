@@ -7,6 +7,7 @@
 import { Clock } from './core/clock.js';
 import { loadConfig } from './core/config.js';
 import { Events } from './core/events.js';
+import { Vida } from './core/vida.js';
 import { Layout } from './core/layout.js';
 import { clamp } from './core/math.js';
 import { Timeline } from './core/timeline.js';
@@ -17,7 +18,7 @@ import { Procession } from './render/procession.js';
 import { ShootingStar } from './render/shooting-star.js';
 import { Sky } from './render/sky.js';
 import { Calibration } from './ui/calibration.js';
-import { DebugOverlay, JumpBox, Toast, showError } from './ui/hud.js';
+import { Benchmark, DebugOverlay, JumpBox, Toast, showError } from './ui/hud.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -57,14 +58,18 @@ async function start() {
 
   const seed = Number(settings.semente) || 1;
   const events = new Events(cfg.events, seed, cycleSeconds);
+  const vida = new Vida(cfg.vida, seed, cycleSeconds);
+  if (params.has('semvida')) vida.on = false;
+  // ?sem=luzNasFiguras,brilhoLargo desliga efeitos individuais (para medir).
+  for (const name of (params.get('sem') || '').split(',')) if (cfg.vida[name]) cfg.vida[name].ativo = false;
   const layout = new Layout(W, H, cfg.scene);
-  const sky = new Sky(W, H, cfg.scene, seed, cycleSeconds);
+  const sky = new Sky(W, H, cfg.scene, seed, cycleSeconds, vida);
   const shooting = new ShootingStar(events);
-  const star = new BethlehemStar(cfg.scene);
-  const angel = new Angel(cfg.scene);
-  const shepherds = new Procession(cfg.scene.pastores, timeline, events, cycleSeconds);
-  const magi = new Procession(cfg.scene.magos, timeline, events, cycleSeconds);
-  const family = new HolyFamily(cfg.scene, events);
+  const star = new BethlehemStar(cfg.scene, vida, seed, cycleSeconds);
+  const angel = new Angel(cfg.scene, vida, seed, cycleSeconds);
+  const shepherds = new Procession(cfg.scene.pastores, timeline, events, cycleSeconds, vida, seed);
+  const magi = new Procession(cfg.scene.magos, timeline, events, cycleSeconds, vida, seed + 1);
+  const family = new HolyFamily(cfg.scene, events, vida, seed, cycleSeconds);
   const themed = [sky, shooting, star, angel, shepherds, magi, family];
 
   // ---------- temas ----------
@@ -112,6 +117,12 @@ async function start() {
     } else if (k === 'f' || k === 'F') {
       clock.speed = clock.speed === 1 ? fastSpeed : 1;
       toast.show(clock.speed === 1 ? 'Velocidade normal' : `Modo acelerado ×${fastSpeed}`);
+    } else if (k === 'v' || k === 'V') {
+      vida.on = !vida.on;
+      toast.show(vida.on ? 'Vida: ligada (efeitos da fase 1)' : 'Vida: desligada (como no marco 2)');
+    } else if (k === 'b' || k === 'B') {
+      bench.start(vida.on ? 'vida ligada' : 'vida desligada');
+      toast.show('A medir durante 10 s… (não mexer)', 3000);
     } else if (k === 'e' || k === 'E') {
       const name = events.triggerNext(clock.t);
       toast.show(name ? `Evento: ${name}` : 'Não há eventos configurados');
@@ -143,7 +154,8 @@ async function start() {
   let lastDraw = -Infinity;
   const trackNames = [...timeline.tracks.keys()];
   const trackValues = trackNames.map((n) => [n, 0]); // reutilizado (sem alocar por frame)
-  const debugInfo = { t: 0, phase: '', theme: '', speed: 1, tracks: trackValues, events: null };
+  const debugInfo = { t: 0, phase: '', theme: '', speed: 1, tracks: trackValues, events: null, vida: '', bench: '' };
+  const bench = new Benchmark((result) => toast.show(result, 12000));
 
   function frame(now) {
     requestAnimationFrame(frame);
@@ -151,9 +163,11 @@ async function start() {
     if (now - lastDraw < minInterval - 1) return;
     lastDraw = now;
 
+    const t0 = performance.now();
     clock.tick(now);
     const t = clock.t;
     const minute = t / 60;
+    vida.update(t, H / 720);
 
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
@@ -177,6 +191,7 @@ async function start() {
     }
 
     calibration.drawScene(ctx, layout);
+    bench.frame(now, performance.now() - t0);
 
     if (debug.visible) {
       debugInfo.t = t;
@@ -185,13 +200,17 @@ async function start() {
       debugInfo.speed = clock.speed;
       for (const tv of trackValues) tv[1] = timeline.value(tv[0], minute);
       debugInfo.events = events;
+      debugInfo.vida = vida.status();
+      debugInfo.bench = bench.last;
     }
     debug.frame(now, debugInfo);
   }
   requestAnimationFrame(frame);
+  // ?medir: mede 10 s logo ao arrancar (útil no Pi, sem teclado).
+  if (params.has('medir')) setTimeout(() => bench.start(vida.on ? 'vida ligada' : 'vida desligada'), 3000);
 
   // Acesso pela consola do browser, útil para testes.
-  window.presepio = { clock, timeline, layout, calibration, applyTheme, events };
+  window.presepio = { clock, timeline, layout, calibration, applyTheme, events, vida, bench };
 }
 
 start();

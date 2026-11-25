@@ -24,6 +24,9 @@ escuta em `127.0.0.1` e não faz pedidos para fora.
 | `?tema=crepusculo` | força um tema |
 | `?debug` | mostra o overlay de debug |
 | `?calibrar` | arranca no modo de calibração |
+| `?semvida` | arranca com os efeitos de vida desligados (como a tecla V) |
+| `?sem=luzNasFiguras,parallax` | desliga só esses efeitos de `vida.json` |
+| `?medir` | mede o desempenho 10 s depois de arrancar (útil no Pi, sem teclado) |
 
 Podem combinar-se: `?minuto=40&tema=crepusculo&debug`.
 
@@ -31,6 +34,7 @@ Podem combinar-se: `?minuto=40&tema=crepusculo&debug`.
 
 - [docs/TECLAS.md](docs/TECLAS.md): todas as teclas
 - [docs/CONFIG.md](docs/CONFIG.md): o que se pode afinar em cada ficheiro de `config/`
+  (incluindo `vida.json`, os efeitos de movimento, profundidade e luz)
 
 ## Estrutura
 
@@ -51,7 +55,8 @@ deploy/                   (marco 3) scripts para o Raspberry Pi
 - **A cena é uma função do tempo.** `t = tempo decorrido mod 3600 s`. Tudo
   o que se vê é calculado a partir de `t`, sem estado acumulado. Por isso
   a emenda 60→0 não salta, e saltar ou acelerar é trivial.
-- **As oscilações usam períodos que dividem a hora** (cintilar, pulsação,
-  brilho), para fecharem o ciclo na mesma fase.
+- **As oscilações e o ruído suave são periódicos na hora**: dentro da hora
+  nada se repete, e no fim o ciclo volta exatamente ao início (emenda
+  invisível; o mesmo minuto mostra sempre o mesmo, com a mesma semente).
 - **Não há alocações por frame nem alterações ao DOM durante a animação**,
   para poder correr dias seguidos sem degradar.

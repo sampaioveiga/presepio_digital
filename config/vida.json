@@ -1,0 +1,107 @@
+{
+  "_nota": "Fase 1 — dar vida à cena. Cada bloco tem 'ativo' para ligar/desligar esse efeito em separado. A tecla V desliga TODOS de uma vez (comparar antes/depois na parede). Depois de editar, F5.",
+
+  "variacao": {
+    "ativo": true,
+    "_ativo": "Ruído suave em vez de senos fixos: cada figura tem o seu período e amplitude, e ambos derivam ao longo do tempo.",
+    "derivaPeriodo": 1.2,
+    "_derivaPeriodo": "Quanto o ritmo das oscilações deriva (0 = ritmo fixo; 1-2 = natural).",
+    "derivaAmplitude": 0.35,
+    "_derivaAmplitude": "Quanto a amplitude varia (0.35 = ±35 %)."
+  },
+
+  "respiracao": {
+    "ativo": true,
+    "amplitude": 0.012,
+    "_amplitude": "Fração da altura da figura que o corpo 'sobe' ao inspirar. 0.01-0.02 é subtil.",
+    "periodoSeg": [3.6, 5.2],
+    "_periodoSeg": "Cada figura respira com um período sorteado neste intervalo."
+  },
+
+  "gestos": {
+    "ativo": true,
+    "_ativo": "Gestos ocasionais novos: Maria inclina a cabeça para o Menino, José muda o peso de perna, o burro baixa a cabeça. Frequência e duração em eventos.json (mariaInclina, josePeso, burroCabeca).",
+    "inclinacaoMaria": 0.16,
+    "_inclinacaoMaria": "Rotação da cabeça de Maria, em radianos.",
+    "pesoJose": 0.03,
+    "_pesoJose": "Balanço do corpo de José ao mudar de perna, em radianos.",
+    "cabecaBurro": 0.22,
+    "excesso": 0.12,
+    "_excesso": "Quanto o gesto passa do ponto antes de assentar (follow-through). 0 = nada."
+  },
+
+  "andar": {
+    "ativo": true,
+    "balanco": 0.022,
+    "_balanco": "Quanto quem anda sobe e desce a cada passo (fração da altura).",
+    "rotacaoTronco": 0.035,
+    "_rotacaoTronco": "Inclinação do corpo a cada passo, em radianos.",
+    "pesoMagos": 1.5,
+    "_pesoMagos": "Os Magos andam com passo mais pesado: multiplica o balanço e o atraso dos elementos secundários. (Fica pronto para os camelos.)"
+  },
+
+  "seguimento": {
+    "ativo": true,
+    "_ativo": "Follow-through: cabeça, capa, cajado, lanterna e presentes seguem o corpo com atraso e continuam a oscilar um pouco quando a figura para.",
+    "atrasoSeg": 0.22,
+    "_atrasoSeg": "Atraso dos elementos secundários em relação ao passo.",
+    "amortecimentoSeg": 1.4,
+    "_amortecimentoSeg": "Quanto tempo a oscilação demora a morrer depois de parar.",
+    "intensidade": 1.0
+  },
+
+  "profundidade": {
+    "ativo": true,
+    "_ativo": "Pastores e Magos entram ao longe (mais pequenos, mais altos, azulados e esbatidos) e aproximam-se continuamente até à casota.",
+    "escalaLonge": 0.55,
+    "_escalaLonge": "Tamanho no ponto mais distante (1 = tamanho normal).",
+    "elevacaoLonge": 0.1,
+    "_elevacaoLonge": "Quanto sobem os pés no ponto mais distante (fração da altura da casota).",
+    "corNevoa": "#1b2b58",
+    "_corNevoa": "Cor para onde as figuras distantes tendem (perspetiva atmosférica).",
+    "nevoaLonge": 0.5,
+    "_nevoaLonge": "Mistura com a cor da névoa no ponto mais distante (0 a 1).",
+    "brilhoLonge": 0.65,
+    "_brilhoLonge": "Brilho no ponto mais distante (1 = normal).",
+    "lentidaoLonge": 1.5,
+    "_lentidaoLonge": "Ao longe as figuras parecem andar mais devagar (1 = velocidade uniforme; 1.5 = bastante mais lento ao longe)."
+  },
+
+  "parallax": {
+    "ativo": true,
+    "_ativo": "Deriva lenta tipo 'respiração da câmara'. A casota (plano 0) NUNCA se mexe, para não desalinhar da casota real.",
+    "amplitudePx": 5,
+    "_amplitudePx": "Deslocamento máximo do plano mais afastado, em píxeis (à resolução interna).",
+    "periodoSeg": 75,
+    "_periodoSeg": "Escala de tempo da deriva. Valores altos = mais lento.",
+    "planos": { "ceu": 1.0, "longe": 0.55, "meio": 0.25, "casota": 0.0 },
+    "_planos": "Fator de cada plano: céu e estrelas; Estrela de Belém e figuras ao longe; anjo; casota e quem lá está."
+  },
+
+  "luz": {
+    "ativo": true,
+    "_ativo": "Tremeluzir orgânico nas luzes quentes (manjedoura, lanternas) e pulsação irregular na Estrela de Belém.",
+    "tremeluzir": 0.09,
+    "_tremeluzir": "Amplitude do tremeluzir (0.09 = ±9 % de brilho).",
+    "velocidade": 1.0
+  },
+
+  "brilhoLargo": {
+    "ativo": true,
+    "_ativo": "Segundo halo largo e muito suave nas fontes de luz e nas estrelas mais fortes (funciona melhor num projetor fraco do que detalhe fino).",
+    "intensidade": 0.35,
+    "raio": 2.4,
+    "_raio": "Raio do halo largo em múltiplos do halo normal.",
+    "estrelasFortes": 16,
+    "_estrelasFortes": "Quantas estrelas (as maiores) ganham halo."
+  },
+
+  "luzNasFiguras": {
+    "ativo": true,
+    "_ativo": "A luz da manjedoura ilumina as figuras próximas (mais do lado virado para o Menino), acompanhando o tremeluzir.",
+    "intensidade": 0.5,
+    "cor": "#ffb45c",
+    "raio": 0.75,
+    "_raio": "Alcance da luz, em frações da altura da casota."
+  }
+}

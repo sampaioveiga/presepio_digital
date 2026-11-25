@@ -4,18 +4,29 @@
 //
 // O progresso vem de uma pista da linha do tempo (0 = fora de cena,
 // 1 = no lugar). Quando a pista desce, as figuras viram-se e saem.
-// O passo (pernas, balanço) é uma função do tempo com amplitude
-// proporcional à velocidade: parado = sem passo.
+//
+// Com a "vida" (fase 1):
+//   - andar:        balanço vertical a cada passo e ligeira rotação do corpo;
+//   - seguimento:   cabeça, capa, cajado, lanterna e presentes seguem o passo
+//                   com atraso e oscilação amortecida;
+//   - profundidade: entram ao longe (pequenas, mais altas, azuladas, menos
+//                   brilhantes, mais lentas) e aproximam-se continuamente;
+//   - parallax:     o plano acompanha a profundidade (longe → casota);
+//   - luz:          a lanterna tremeluz com ruído.
+// Tudo continua a ser função do tempo do ciclo (saltos e modo rápido ok).
 
-import { clamp, glowSprite, loopFrequency, scaleColor } from '../core/math.js';
+import { clamp, glowSprite, hash01, lerp, loopFrequency, scaleColor } from '../core/math.js';
+import { Flicker, Noise } from '../core/noise.js';
 import { OVELHA } from '../figures/animals.js';
-import { buildFigure, drawFigure, figurePoint, figureStyle } from '../figures/figure.js';
+import { buildFigure, drawFigure, figureStyle } from '../figures/figure.js';
 import { VISITANTES } from '../figures/visitors.js';
 
 const DEFS = { ...VISITANTES, ovelha: OVELHA };
 const W_IDLE = loopFrequency(9);
 const W_LUZ = loopFrequency(3);
 const DM = 0.05; // minutos, para estimar a velocidade
+const FOG_LEVELS = 12; // níveis de cor pré-calculados para a distância
+const RING_TAPS = 3; // ecos do seguimento amortecido
 
 const bump = (k) => {
   const s = Math.sin(Math.PI * k);
@@ -25,10 +36,12 @@ const bump = (k) => {
 // Larguras aproximadas (em alturas) para saber quando uma figura está fora do ecrã.
 const WIDTH_K = { ovelha: 1.5, mago: 0.65, pastor: 0.55 };
 const widthK = (name) => (name.startsWith('mago') ? WIDTH_K.mago : name.startsWith('pastor') ? WIDTH_K.pastor : WIDTH_K.ovelha);
+const kindOf = (name) => (name === 'ovelha' ? 'ovelha' : name.startsWith('pastor') ? 'pastor' : 'mago');
 
 export class Procession {
-  constructor(cfg, timeline, events, cycleSeconds) {
+  constructor(cfg, timeline, events, cycleSeconds, vida, seed) {
     this.cfg = cfg || {};
+    this.vida = vida;
     this.track = this.cfg.pista;
     this.fromRight = this.cfg.lado === 'direita';
     this.timeline = timeline;
@@ -36,43 +49,67 @@ export class Procession {
     this.passoSeg = Number(this.cfg.passoSeg ?? 1.5);
     this.wStep = loopFrequency(this.passoSeg, cycleSeconds);
     this.evGraze = events.get('ovelhaPasta');
+    const salt = (seed | 0) + (this.fromRight ? 4000 : 3000);
     this.members = (this.cfg.membros || [])
       .filter((m) => DEFS[m.figura])
       .map((m, i) => ({
         name: m.figura,
+        kind: kindOf(m.figura),
         fig: buildFigure(DEFS[m.figura]),
         x: Number(m.x ?? 0),
         y: Number(m.y ?? 1),
         h: Number(m.altura ?? 0.5),
         delay: clamp(Number(m.atraso ?? 0), 0, 0.9),
-        phase: i * 1.7,
+        phase: i * 1.7 + hash01(salt, i) * 2,
         pose: makePose(m.figura),
         sheepIdx: 0,
+        stepNoise: new Noise(salt + i * 17, this.passoSeg * 6, cycleSeconds),
+        idleNoise: new Noise(salt + i * 17 + 5, 9 * (0.8 + 0.4 * hash01(salt + 1, i)), cycleSeconds, 2),
+        flicker: new Flicker(salt + i * 17 + 9, cycleSeconds),
         // calculado em cada frame:
         px: 0,
         py: 0,
         hp: 0,
+        depth: 1,
         flip: false,
         visible: false,
       }));
     let s = 0;
     for (const m of this.members) if (m.name === 'ovelha') m.sheepIdx = s++;
     this.sheepCount = s;
-    // Ordem de desenho: de trás (y menor) para a frente.
-    this.order = [...this.members].sort((a, b) => a.y - b.y);
-    this._pt = [0, 0];
+    this.order = [...this.members];
     this._shiftFor = -1;
     this.shift = 0;
+    this.fogStyles = [];
   }
 
   setTheme(theme) {
-    this.style = figureStyle(theme.figuras || {}, scaleColor);
+    const fig = theme.figuras || {};
+    this.style = figureStyle(fig, scaleColor);
+    // Perspetiva atmosférica: estilos pré-calculados por nível de distância.
+    const D = this.vida.p('profundidade');
+    const fogHex = D.corNevoa || '#1b2b58';
+    const fogK = Number(D.nevoaLonge ?? 0.5);
+    const fogB = Number(D.brilhoLonge ?? 0.65);
+    this.fogStyles = [];
+    for (let i = 0; i < FOG_LEVELS; i++) {
+      const near = i / (FOG_LEVELS - 1); // 0 = longe, 1 = perto
+      this.fogStyles.push(
+        figureStyle(fig, scaleColor, { cor: fogHex, k: fogK * (1 - near), brilho: lerp(fogB, 1, near) }),
+      );
+    }
     const L = theme.lanterna || {};
     this.lightCfg = L;
     this.light = glowSprite(128, L.cor || '#ffb347', [
       [0, 0.9],
       [0.15, 0.55],
       [0.45, 0.15],
+      [1, 0],
+    ]);
+    this.lightWide = glowSprite(128, L.cor || '#ffb347', [
+      [0, 0.4],
+      [0.3, 0.15],
+      [0.7, 0.03],
       [1, 0],
     ]);
   }
@@ -95,14 +132,40 @@ export class Procession {
     return clamp((p - delay) / (1 - delay), 0, 1);
   }
 
+  // Amplitude do passo (0 parado, 1 a andar) de um membro no instante tt.
+  _amp(m, tt) {
+    const mm = tt / 60;
+    const a = this._progress(this.timeline.value(this.track, mm + DM), m.delay);
+    const b = this._progress(this.timeline.value(this.track, mm - DM), m.delay);
+    return clamp(Math.abs(a - b) / (2 * DM) / 0.04, 0, 1);
+  }
+
+  // Fase do passo; com variação, o ritmo deriva um pouco.
+  _stepPhase(m, tt, organic) {
+    return this.wStep * tt + m.phase + (organic ? 0.6 * m.stepNoise.at(tt) : 0);
+  }
+
   draw(ctx, t, layout) {
     if (!this.members.length) return;
+    const v = this.vida;
     const minute = t / 60;
     const p = this.timeline.value(this.track, minute);
     const pPrev = this.timeline.value(this.track, minute - DM);
     const pNext = this.timeline.value(this.track, minute + DM);
     if (p <= 0 && pPrev <= 0 && pNext <= 0) return;
     if (this._shiftFor !== layout.version) this._computeShift(layout);
+
+    const organic = v.is('variacao');
+    const walkOn = v.is('andar');
+    const followOn = v.is('seguimento');
+    const depthOn = v.is('profundidade');
+    const plxOn = v.is('parallax');
+    const A = v.p('andar');
+    const F = v.p('seguimento');
+    const D = v.p('profundidade');
+    const slowFar = depthOn ? Math.max(1, Number(D.lentidaoLonge ?? 1.5)) : 1;
+    const fLonge = v.planeFactor('longe');
+    const fCasota = v.planeFactor('casota');
 
     const leaving = pNext < pPrev;
     const dir = this.fromRight ? 1 : -1; // sentido do "fora de cena"
@@ -111,67 +174,162 @@ export class Procession {
 
     for (const m of this.members) {
       const q = this._progress(p, m.delay);
-      const speed = Math.abs(this._progress(pNext, m.delay) - this._progress(pPrev, m.delay)) / (2 * DM);
-      const hp = layout.size(m.h);
+      const amp = this._amp(m, t);
+      m.visible = q > 0 || amp > 0;
+      if (!m.visible) continue;
+
+      // Ao longe anda-se "mais devagar" (perspetiva): x segue u = 1-(1-q)^k.
+      const u = 1 - Math.pow(1 - q, slowFar);
+      m.depth = depthOn ? u : 1;
+      const scale = depthOn ? lerp(Number(D.escalaLonge ?? 0.55), 1, m.depth) : 1;
+      const hp = layout.size(m.h) * scale;
       m.hp = hp;
-      m.px = layout.px(m.x) + dir * (1 - q) * this.shift;
-      m.visible = q > 0 || speed > 0;
+      const raise = depthOn ? (1 - m.depth) * Number(D.elevacaoLonge ?? 0.1) * layout.ch : 0;
+      const plx = plxOn ? lerp(fLonge, fCasota, m.depth) : 0;
+      m.px = layout.px(m.x) + dir * (1 - u) * this.shift + v.camX * plx;
+      m.py = layout.py(m.y) - raise + v.camY * plx;
       // Quem vem da esquerda olha para a direita (sem espelhar), e vice-versa.
       m.flip = this.fromRight !== leaving;
 
-      // Amplitude do passo: 0 parado, 1 a andar.
-      const amp = clamp(speed / 0.04, 0, 1);
-      const step = Math.sin(this.wStep * t + m.phase);
-      const idle = (1 - amp) * Math.sin(W_IDLE * t + m.phase);
-      m.py = layout.py(m.y) - amp * Math.abs(step) * hp * 0.012;
+      const heavy = m.kind === 'mago' ? Number(A.pesoMagos ?? 1.5) : 1;
+      const phase = this._stepPhase(m, t, organic);
+      const step = Math.sin(phase);
+      const idle = (1 - amp) * (organic ? m.idleNoise.at(t) : Math.sin(W_IDLE * t + m.phase));
 
+      // Corpo: sobe e desce a cada passo e inclina ligeiramente.
       const P = m.pose;
-      if (m.name === 'ovelha') {
+      const body = P._corpo;
+      if (walkOn) {
+        body.dy = -amp * Math.abs(step) * Number(A.balanco ?? 0.022) * heavy * m.fig.height;
+        body.rot = amp * Number(A.rotacaoTronco ?? 0.035) * Math.sin(phase + 0.6) * (m.kind === 'ovelha' ? 0.5 : 1);
+      } else {
+        body.dy = 0;
+        body.rot = 0;
+        // Como no marco 2: o balanço vai para a posição.
+        m.py -= amp * Math.abs(step) * hp * 0.012;
+      }
+
+      // Elementos secundários: seguem o passo com atraso e ecos amortecidos.
+      let sec = 0;
+      if (followOn) {
+        const lag = Number(F.atrasoSeg ?? 0.22) * heavy;
+        const tau = Math.max(0.05, Number(F.amortecimentoSeg ?? 1.4));
+        const half = this.passoSeg / 2;
+        let wsum = 0;
+        for (let k = 0; k < RING_TAPS; k++) {
+          const tt = t - lag - k * half;
+          const w = Math.exp((-k * half) / tau);
+          // Meio passo antes a fase estava invertida: o sinal alternado
+          // realinha os ecos, que continuam a oscilar quando a figura para.
+          sec += w * this._amp(m, tt) * Math.sin(this._stepPhase(m, tt, organic)) * (k % 2 ? -1 : 1);
+          wsum += w;
+        }
+        sec = (sec / wsum) * Number(F.intensidade ?? 1);
+      }
+
+      if (m.kind === 'ovelha') {
         P.pata1.rot = P.pata4.rot = amp * 0.35 * step;
         P.pata2.rot = P.pata3.rot = -amp * 0.35 * step;
-        let head = 0.04 * idle;
+        let head = 0.04 * idle + 0.06 * sec;
         if (kGraze >= 0 && m.sheepIdx === grazer && q >= 1) head += 0.75 * bump(kGraze);
         P.cabeca.rot = head;
-      } else if (m.name.startsWith('pastor')) {
+      } else if (m.kind === 'pastor') {
         P.perna_tras.rot = amp * 0.3 * step;
         P.perna_frente.rot = -amp * 0.3 * step;
-        P.braco.rot = amp * 0.06 * step;
-        P.capa.rot = amp * 0.03 * step;
-        P.cabeca.rot = 0.04 * idle;
+        P.braco.rot = followOn ? 0.1 * sec : amp * 0.06 * step;
+        P.capa.rot = followOn ? -0.06 * sec : amp * 0.03 * step;
+        P.cabeca.rot = 0.04 * idle + 0.04 * sec;
       } else {
         // Magos: túnica até aos pés; os pés deslizam e a capa balança.
         P.pe_tras.dx = amp * 4 * step;
         P.pe_frente.dx = -amp * 4 * step;
-        P.capa.rot = amp * 0.03 * step;
-        P.cabeca.rot = 0.03 * idle;
+        P.capa.rot = followOn ? -0.05 * sec : amp * 0.03 * step;
+        P.braco.rot = followOn ? 0.05 * sec : 0;
+        P.cabeca.rot = 0.03 * idle + 0.03 * sec;
       }
     }
 
+    // De trás para a frente: primeiro os mais longe, depois por y.
+    insertionSort(this.order, byDepth);
     for (const m of this.order) {
       if (!m.visible) continue;
-      // Brilho da lanterna, por trás da figura.
-      if (m.fig.luz) this._drawLight(ctx, t, m);
-      drawFigure(ctx, m.fig, this.style, m.px, m.py, m.hp, m.flip, m.pose);
+      const style = depthOn ? this.fogStyles[Math.round(m.depth * (FOG_LEVELS - 1))] : this.style;
+      if (m.fig.luz) this._drawLight(ctx, t, m, v);
+      drawFigure(ctx, m.fig, style, m.px, m.py, m.hp, m.flip, m.pose);
     }
   }
 
-  _drawLight(ctx, t, m) {
+  // Posição da luz da lanterna, seguindo o braço e o corpo.
+  _lightPoint(m) {
+    const fig = m.fig;
+    const s = m.hp / fig.height;
+    let x = fig.luz[0], y = fig.luz[1];
+    const arm = m.pose.braco;
+    if (arm && arm.rot) {
+      const px = 2, py = -66; // pivô do braço (visitors.js)
+      const c = Math.cos(arm.rot), n = Math.sin(arm.rot);
+      const dx = x - px, dy = y - py;
+      x = px + dx * c - dy * n;
+      y = py + dx * n + dy * c;
+    }
+    const b = m.pose._corpo;
+    if (b) {
+      y *= b.sy || 1;
+      const c = Math.cos(b.rot || 0), n = Math.sin(b.rot || 0);
+      const xx = x * c - y * n + (b.dx || 0);
+      y = x * n + y * c + (b.dy || 0);
+      x = xx;
+    }
+    this._lx = m.px + x * s * (m.flip ? -1 : 1);
+    this._ly = m.py + y * s;
+  }
+
+  _drawLight(ctx, t, m, v) {
     const L = this.lightCfg;
-    const I = Number(L.brilho ?? 0.8) * (1 + 0.08 * Math.sin(W_LUZ * t + m.phase));
+    const flick = v.is('luz')
+      ? 1 + Number(v.p('luz').tremeluzir ?? 0.09) * 1.3 * m.flicker.at(t)
+      : 1 + 0.08 * Math.sin(W_LUZ * t + m.phase);
+    const far = v.is('profundidade') ? lerp(Number(v.p('profundidade').brilhoLonge ?? 0.65), 1, m.depth) : 1;
+    const I = Number(L.brilho ?? 0.8) * flick * far;
     if (I <= 0.001) return;
-    const pt = figurePoint(m.fig, m.fig.luz, m.px, m.py, m.hp, m.flip, this._pt);
+    this._lightPoint(m);
     const R = m.hp * Number(L.raio ?? 0.45);
     ctx.globalCompositeOperation = 'lighter';
+    if (v.is('brilhoLargo')) {
+      const bl = v.p('brilhoLargo');
+      const RW = R * Number(bl.raio ?? 2.4);
+      ctx.globalAlpha = Math.min(1, I * Number(bl.intensidade ?? 0.35));
+      ctx.drawImage(this.lightWide, this._lx - RW, this._ly - RW, RW * 2, RW * 2);
+    }
     ctx.globalAlpha = Math.min(1, I);
-    ctx.drawImage(this.light, pt[0] - R, pt[1] - R, R * 2, R * 2);
+    ctx.drawImage(this.light, this._lx - R, this._ly - R, R * 2, R * 2);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   }
 }
 
+// Ordenação estável e sem alocar: mais longe primeiro; depois por y.
+function byDepth(a, b) {
+  const da = Math.round(a.depth * 20), db = Math.round(b.depth * 20);
+  return da !== db ? da - db : a.y - b.y;
+}
+
+// Ordenação no próprio array (poucas figuras; não aloca).
+function insertionSort(a, cmp) {
+  for (let i = 1; i < a.length; i++) {
+    const x = a[i];
+    let j = i - 1;
+    while (j >= 0 && cmp(a[j], x) > 0) {
+      a[j + 1] = a[j];
+      j--;
+    }
+    a[j + 1] = x;
+  }
+}
+
 function makePose(name) {
-  const r = () => ({ rot: 0, dx: 0, dy: 0 });
-  if (name === 'ovelha') return { pata1: r(), pata2: r(), pata3: r(), pata4: r(), cabeca: r() };
-  if (name.startsWith('pastor')) return { perna_tras: r(), perna_frente: r(), braco: r(), capa: r(), cabeca: r() };
-  return { pe_tras: r(), pe_frente: r(), capa: r(), cabeca: r() };
+  const r = () => ({ rot: 0, dx: 0, dy: 0, sy: 1 });
+  if (name === 'ovelha') return { _corpo: r(), pata1: r(), pata2: r(), pata3: r(), pata4: r(), cabeca: r() };
+  if (name.startsWith('pastor')) return { _corpo: r(), perna_tras: r(), perna_frente: r(), braco: r(), capa: r(), cabeca: r() };
+  return { _corpo: r(), pe_tras: r(), pe_frente: r(), capa: r(), braco: r(), cabeca: r() };
 }

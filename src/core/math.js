@@ -47,6 +47,14 @@ export function scaleColor(hex, k) {
   return `rgb(${Math.min(255, Math.round(r * f))}, ${Math.min(255, Math.round(g * f))}, ${Math.min(255, Math.round(b * f))})`;
 }
 
+// Mistura duas cores #RRGGBB (k = 0 → a, 1 → b) e multiplica pelo brilho.
+export function mixColor(hexA, hexB, k, bright = 1) {
+  const a = parseHex(hexA), b = parseHex(hexB);
+  const f = clamp(bright, 0, 4);
+  const c = (i) => Math.min(255, Math.round((a[i] + (b[i] - a[i]) * k) * f));
+  return `rgb(${c(0)}, ${c(1)}, ${c(2)})`;
+}
+
 export function rgba(hex, alpha) {
   const [r, g, b] = parseHex(hex);
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
