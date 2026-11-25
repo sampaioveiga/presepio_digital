@@ -19,6 +19,7 @@ import { Clouds } from './render/clouds.js';
 import { HolyFamily } from './render/holy-family.js';
 import { Hills } from './render/hills.js';
 import { Village } from './render/village.js';
+import { VillageFigures, rectMask } from './render/villagers.js';
 import { ShepherdDirector } from './render/shepherds.js';
 import { MagiDirector } from './render/magi.js';
 import { Fireflies } from './render/fireflies.js';
@@ -99,6 +100,7 @@ async function start() {
   const angel = new Angel(cfg.scene, vida, seed, cycleSeconds, narrative);
   const hills = new Hills(cfg.scene, vida, seed);
   const village = new Village(cfg.aldeia, vida, seed, cycleSeconds, narrative);
+  const villagers = new VillageFigures(cfg.aldeia, events, vida, seed, cycleSeconds, village);
   const shepherds = new Procession(cfg.scene.pastores, timeline, events, cycleSeconds, vida, seed);
   const magi = new Procession(cfg.scene.magos, timeline, events, cycleSeconds, vida, seed + 1);
   const family = new HolyFamily(cfg.scene, events, vida, seed, cycleSeconds);
@@ -110,7 +112,7 @@ async function start() {
   const magiDirector = new MagiDirector(narrative, cfg.scene, cfg.narrativa, vida, seed, cycleSeconds);
   magi.director = magiDirector;
   const birds = new NightBirds(cfg.scene, events, vida, seed, cycleSeconds);
-  const themed = [sky, shooting, star, moon, clouds, village, hills, angel, shepherds, shepherdDirector, magi, magiDirector, family, birds, fireflies];
+  const themed = [sky, shooting, star, moon, clouds, village, villagers, hills, angel, shepherds, shepherdDirector, magi, magiDirector, family, birds, fireflies];
 
   // ---------- temas ----------
   // Um tema por ciclo (1-2-3-4-1…), com transição suave na emenda.
@@ -243,6 +245,7 @@ async function start() {
     shooting.draw(ctx, t, starsVisible, layout, star);
     birds.drawSky(ctx, t, layout, starsVisible);
     village.draw(ctx, t, layout, moon);
+    if (village.on) villagers.draw(ctx, t, layout, rectMask);
     hills.draw(ctx, layout);
     village.drawFront(ctx, t, layout, hills);
     // Clímax dos Reis: feixe e manjedoura no máximo (sobe e desce devagar).

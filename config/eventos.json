@@ -1,6 +1,6 @@
 {
   "_nota": "Eventos aleatórios (ambiente). A agenda é calculada no início de cada ciclo com a semente e estas regras (ver docs/CONFIG.md e narrativa.json → agenda). A tecla E força um evento para testar; L mostra a agenda do ciclo.",
-  "_campos": "ativo; mediaSeg = intervalo médio entre ocorrências; intervaloMinSeg = intervalo mínimo; duracaoSeg = número ou [mín, máx]; zona (ceu, casota, telhado, esquerda, direita, perto): dois eventos não podem ocupar a mesma zona ao mesmo tempo; peso: micro (não conta nem bloqueia; continua durante os momentos-chave), pequeno, medio (só um de cada vez); janelas = lista de [minInício, minFim] do ciclo (se início > fim, dá a volta); requer = condição (ceuVisivel, rebanhoEmCena, pastoresNasColinas, pastoresNoLugar, reisNoLugar); forcavel = pode ser usado para preencher silêncios (por omissão: os pequenos).",
+  "_campos": "ativo; mediaSeg = intervalo médio entre ocorrências; intervaloMinSeg = intervalo mínimo; duracaoSeg = número ou [mín, máx]; zona (ceu, casota, telhado, esquerda, direita, perto, aldeia, longe): dois eventos não podem ocupar a mesma zona ao mesmo tempo; peso: micro (não conta nem bloqueia; continua durante os momentos-chave), pequeno, medio (só um de cada vez); janelas = lista de [minInício, minFim] do ciclo (se início > fim, dá a volta); requer = condição (ceuVisivel, rebanhoEmCena, pastoresNasColinas, pastoresNoLugar, reisNoLugar); forcavel = pode ser usado para preencher silêncios (por omissão: os pequenos).",
   "estrelaCadente": {
     "ativo": true,
     "mediaSeg": 100,
@@ -245,5 +245,65 @@
     "zona": "casota",
     "peso": "pequeno",
     "_nota": "O boi abana a cabeça."
+  },
+  "padeira": {
+    "ativo": true,
+    "mediaSeg": 110,
+    "intervaloMinSeg": 60,
+    "duracaoSeg": [
+      16,
+      20
+    ],
+    "zona": "aldeia",
+    "peso": "pequeno",
+    "_nota": "A padeira mete e tira o pão do forno (a boca do forno brilha mais)."
+  },
+  "lavadeira": {
+    "ativo": true,
+    "mediaSeg": 150,
+    "intervaloMinSeg": 80,
+    "duracaoSeg": [
+      24,
+      30
+    ],
+    "zona": "aldeia",
+    "peso": "pequeno",
+    "_nota": "A lavadeira vem do rio com a trouxa à cabeça e atravessa a ponte."
+  },
+  "aguadeiro": {
+    "ativo": true,
+    "mediaSeg": 150,
+    "intervaloMinSeg": 80,
+    "duracaoSeg": [
+      26,
+      32
+    ],
+    "zona": "aldeia",
+    "peso": "pequeno",
+    "_nota": "O aguadeiro vai à fonte com o cântaro e volta."
+  },
+  "moleiro": {
+    "ativo": true,
+    "mediaSeg": 150,
+    "intervaloMinSeg": 80,
+    "duracaoSeg": [
+      20,
+      26
+    ],
+    "zona": "aldeia",
+    "peso": "pequeno",
+    "_nota": "O moleiro leva um saco de farinha da azenha para as casas."
+  },
+  "viajante": {
+    "ativo": true,
+    "mediaSeg": 200,
+    "intervaloMinSeg": 120,
+    "duracaoSeg": [
+      40,
+      50
+    ],
+    "zona": "longe",
+    "peso": "pequeno",
+    "_nota": "Um viajante com lanterna atravessa a paisagem ao longe e passa por trás da casota."
   }
 }

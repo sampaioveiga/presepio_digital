@@ -47,7 +47,8 @@ export class Village {
     // Fumo das chaminés e gotas da azenha: partículas periódicas, número fixo.
     this.smoke = pool(18, 7, 11, seed + 4300, cycleSeconds);
     this.drops = pool(8, 0.9, 1.4, seed + 4400, cycleSeconds);
-    this.water = { speed: 0 };
+    this.ovenBoost = 0; // a padeira abre o forno (definido pelas figuras)
+    this.ovenFlicker = new Noise(seed + 4600, 0.5, cycleSeconds, 2);
     this._for = -1;
     this.left = null;
     this.right = null;
@@ -450,6 +451,21 @@ export class Village {
         ctx.globalAlpha = 0.35 * (1 - age);
         ctx.drawImage(this.dropSprite, px - d / 2, py - d / 2, d, d);
       }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    // Boca do forno: brasa baixa; mais forte quando a padeira o abre.
+    if (g0.oven && this.enabled('forno')) {
+      const O = g0.oven;
+      const k = (0.22 + 0.6 * this.ovenBoost) * (1 + 0.15 * this.ovenFlicker.at(t));
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = clamp(k, 0, 1);
+      ctx.fillStyle = this.col.janela;
+      ctx.fillRect(O.x - O.w * 0.38 + this.ox, O.y - O.h * 0.3 + this.oy, O.w * 0.76, O.h * 0.7);
+      const R = O.w * (2 + 2.5 * this.ovenBoost);
+      ctx.globalAlpha = clamp(k * 0.7, 0, 1);
+      ctx.drawImage(this.winGlow, O.x - R + this.ox, O.y - R + this.oy, R * 2, R * 2);
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
     }
