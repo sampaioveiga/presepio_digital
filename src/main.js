@@ -18,6 +18,7 @@ import { BethlehemStar } from './render/bethlehem-star.js';
 import { Clouds } from './render/clouds.js';
 import { HolyFamily } from './render/holy-family.js';
 import { Hills } from './render/hills.js';
+import { Village } from './render/village.js';
 import { ShepherdDirector } from './render/shepherds.js';
 import { MagiDirector } from './render/magi.js';
 import { Fireflies } from './render/fireflies.js';
@@ -97,6 +98,7 @@ async function start() {
   const clouds = new Clouds(cfg.ceu, vida, seed, cycleSeconds);
   const angel = new Angel(cfg.scene, vida, seed, cycleSeconds, narrative);
   const hills = new Hills(cfg.scene, vida, seed);
+  const village = new Village(cfg.aldeia, vida, seed, cycleSeconds, narrative);
   const shepherds = new Procession(cfg.scene.pastores, timeline, events, cycleSeconds, vida, seed);
   const magi = new Procession(cfg.scene.magos, timeline, events, cycleSeconds, vida, seed + 1);
   const family = new HolyFamily(cfg.scene, events, vida, seed, cycleSeconds);
@@ -108,7 +110,7 @@ async function start() {
   const magiDirector = new MagiDirector(narrative, cfg.scene, cfg.narrativa, vida, seed, cycleSeconds);
   magi.director = magiDirector;
   const birds = new NightBirds(cfg.scene, events, vida, seed, cycleSeconds);
-  const themed = [sky, shooting, star, moon, clouds, hills, angel, shepherds, shepherdDirector, magi, magiDirector, family, birds, fireflies];
+  const themed = [sky, shooting, star, moon, clouds, village, hills, angel, shepherds, shepherdDirector, magi, magiDirector, family, birds, fireflies];
 
   // ---------- temas ----------
   // Um tema por ciclo (1-2-3-4-1…), com transição suave na emenda.
@@ -240,7 +242,9 @@ async function start() {
     clouds.draw(ctx, t, layout, moon, star);
     shooting.draw(ctx, t, starsVisible, layout, star);
     birds.drawSky(ctx, t, layout, starsVisible);
+    village.draw(ctx, t, layout, moon);
     hills.draw(ctx, layout);
+    village.drawFront(ctx, t, layout, hills);
     // Clímax dos Reis: feixe e manjedoura no máximo (sobe e desce devagar).
     const climax = timeline.value('climax', minute);
     const feixe = timeline.value('feixe', minute);
@@ -283,7 +287,7 @@ async function start() {
   if (params.has('medir')) setTimeout(() => bench.start(vida.on ? 'vida ligada' : 'vida desligada'), 3000);
 
   // Acesso pela consola do browser, útil para testes.
-  window.presepio = { narrative, moon, clouds, star, clock, timeline, layout, calibration, applyTheme, rotation, events, vida, bench };
+  window.presepio = { village, narrative, moon, clouds, star, clock, timeline, layout, calibration, applyTheme, rotation, events, vida, bench };
 }
 
 start();

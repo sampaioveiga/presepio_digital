@@ -123,5 +123,24 @@
     "corCintilar": "#fff4c8",
     "corMirra": "#ffaa4a",
     "corIncenso": "#c9c2d8"
+  },
+  "aldeia": {
+    "parede": "#0b0f1b",
+    "telhado": "#090c16",
+    "granito": "#0b0f1b",
+    "xisto": "#080a12",
+    "pedra": "#0a0d18",
+    "madeira": "#07090f",
+    "colina": "#05070e",
+    "colinaTopo": "#0a1020",
+    "arvore": "#06080f",
+    "castanheiro": "#06080f",
+    "oliveira": "#07090f",
+    "agua": "#0f1d3a",
+    "porta": "#05060b",
+    "vela": "#0d111c",
+    "janela": "#ffb45c",
+    "reflexo": "#cfdcff",
+    "fumo": "#8a90a0"
   }
 }

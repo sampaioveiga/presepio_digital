@@ -1,6 +1,55 @@
 {
-  "_nota": "Fase 4 — aldeia. ESBOÇO DE COMPOSIÇÃO (proposta): zonas e percursos em unidades da casota (x: 0 = lado esquerdo da casota, 1 = lado direito; y: 0 = topo da casota, 1 = base/horizonte). Tecla K mostra-o por cima da cena. Depois da aprovação, os elementos são desenhados nestas zonas.",
+  "_nota": "Fase 4 — aldeia. Zonas e percursos em unidades da casota (x: 0 = lado esquerdo da casota, 1 = lado direito; y: 0 = topo da casota, 1 = base/horizonte). A tecla K mostra a composição por cima da cena.",
   "ativo": true,
+  "_ativo": "false desliga a aldeia toda.",
+  "transmontano": false,
+  "_transmontano": "true = casario de granito com telhados de xisto e castanheiros mais marcados.",
+  "elementos": {
+    "moinho": {
+      "ativo": true,
+      "velas": 6
+    },
+    "casario": {
+      "ativo": true,
+      "casas": 4
+    },
+    "janelas": {
+      "ativo": true,
+      "brilho": 0.55,
+      "limiar": -0.15,
+      "_nota": "Brilho máximo das janelas (bem abaixo da manjedoura); limiar: quanto maior, menos janelas acesas de cada vez."
+    },
+    "fumo": {
+      "ativo": true,
+      "opacidade": 0.14
+    },
+    "forno": {
+      "ativo": true
+    },
+    "fonte": {
+      "ativo": true
+    },
+    "rio": {
+      "ativo": true
+    },
+    "ponte": {
+      "ativo": true
+    },
+    "azenha": {
+      "ativo": true,
+      "voltaSeg": 9
+    },
+    "arvores": {
+      "ativo": true
+    }
+  },
+  "_elementos": "Cada elemento pode ser desligado em separado ('ativo': false).",
+  "vento": {
+    "rajadaSeg": 28,
+    "voltaVelasSeg": 14,
+    "variacao": 3.2,
+    "_nota": "Vento partilhado pelo moinho e pelas árvores: rajadaSeg = escala das rajadas; voltaVelasSeg = tempo médio de uma volta das velas; variacao = quanto a velocidade varia."
+  },
   "zonas": [
     {
       "id": "livre",
