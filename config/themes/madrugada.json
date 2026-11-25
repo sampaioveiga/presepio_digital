@@ -94,6 +94,25 @@
       "asas": "#ffffff",
       "asa_tras": "#cfd6e6",
       "cabelo_anjo": "#e8c27a",
+      "pelo_camelo": "#b48a5a",
+      "pelo_camelo_longe": "#8f6c45",
+      "manta_camelo": "#8e2f3e",
+      "carga_camelo": "#6e5434",
+      "pelo_cao": "#9a6a3e",
+      "pelo_cao_longe": "#74502e",
+      "peito_cao": "#e6d2b0",
+      "orelha_cao": "#5a3a20",
+      "tunica_pastor3": "#7a6f8c",
+      "capa_pastor3": "#4d4438",
+      "lenco_pastor3": "#cfc4a8",
+      "barba_pastor3": "#d8d6d0",
+      "penas_coruja": "#8a7458",
+      "peito_coruja": "#cdb894",
+      "asas_coruja": "#6b573f",
+      "cara_coruja": "#e8dcc4",
+      "olhos_coruja": "#ffc23a",
+      "bico": "#3a2e22",
+      "patas_coruja": "#c9a24a",
       "padrao": "#888888"
     }
   },
@@ -118,5 +137,10 @@
   "estrelaCadente": {
     "cor": "#ffffff",
     "brilho": 0.9
+  },
+  "aves": {
+    "cor": "#9aa6c0",
+    "brilho": 0.8,
+    "nevoa": 0.35
   }
 }

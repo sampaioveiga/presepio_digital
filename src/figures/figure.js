@@ -111,6 +111,7 @@ function applyPose(ctx, p, pivot) {
   const px = pivot[0], py = pivot[1];
   ctx.translate(px + (p.dx || 0), py + (p.dy || 0));
   if (p.rot) ctx.rotate(p.rot);
+  if (p.sy !== undefined && p.sy !== 1) ctx.scale(1, p.sy);
   ctx.translate(-px, -py);
 }
 

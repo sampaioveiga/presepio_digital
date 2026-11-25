@@ -60,7 +60,8 @@
       "_padrao": "Cor de todos os papéis que não estão nesta lista: aqui, tudo silhueta escura.",
       "luz_lanterna": "#ffcf70",
       "asas": "#0b0f1c",
-      "asa_tras": "#070a14"
+      "asa_tras": "#070a14",
+      "olhos_coruja": "#ffcf55"
     }
   },
   "luzManjedoura": {
@@ -81,5 +82,10 @@
   "estrelaCadente": {
     "cor": "#ffffff",
     "brilho": 0.8
+  },
+  "aves": {
+    "cor": "#05070e",
+    "brilho": 1.0,
+    "nevoa": 0.1
   }
 }

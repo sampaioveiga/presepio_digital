@@ -5,13 +5,14 @@
 //
 // As partes com o mesmo `group` rodam juntas (ex.: braço + mão + cajado).
 
-import { circle, ring } from './figure.js';
+import { circle, ellipse, ring } from './figure.js';
 
 // Pernas com pé virado para a frente; rodam na anca para andar.
 const PERNA_TRAS = 'M -8 -22 L -2 -22 L -2 -3 L 3 -3 L 4 0 L -8 0 Z';
 const PERNA_FRENTE = 'M 0 -22 L 6 -22 L 6 -3 L 11 -3 L 12 0 L 0 0 Z';
 
-// Pastor. `variante`: 'cajado' (bordão de pastor) ou 'lanterna'.
+// Pastor. `variante`: 'cajado' (bordão de pastor), 'lanterna' ou
+// 'cordeiro' (mais velho, de barba, com um cordeiro aos ombros).
 function pastor(n, variante) {
   const tunica = `tunica_pastor${n}`;
   const parts = [
@@ -39,7 +40,34 @@ function pastor(n, variante) {
     },
   ];
 
-  if (variante === 'lanterna') {
+  if (variante === 'cordeiro') {
+    parts.push({
+      id: 'barba',
+      group: 'cabeca',
+      role: `barba_pastor${n}`,
+      d: 'M -4 -82 C -6 -74 -1 -68 5 -67 C 9 -69 11 -75 9 -81 C 6 -78 0 -78 -4 -82 Z',
+    });
+    // Cordeiro deitado sobre os ombros (atrás da cabeça), cabeça à frente.
+    const cordeiro = [
+      { id: 'cordeiro', role: 'la', pivot: [0, -74], d: ellipse(-1, -76, 19, 7.5) },
+      { id: 'cordeiro_patas', group: 'cordeiro', role: 'patas_ovelha', d: 'M 6 -76 L 9 -76 L 10 -66 L 7 -66 Z M 10 -77 L 13 -77 L 14 -67 L 11 -67 Z' },
+      { id: 'cordeiro_cabeca', group: 'cordeiro', role: 'cara_ovelha', d: 'M 11 -84 C 14 -89 21 -88 22 -83 C 23 -79 20 -76 16 -77 C 13 -78 11 -80 11 -84 Z' },
+      { id: 'cordeiro_orelha', group: 'cordeiro', role: 'cara_ovelha', d: 'M 13 -86 C 9 -89 7 -87 8 -85 C 10 -84 12 -84 13 -84 Z' },
+    ];
+    // O cordeiro fica atrás da cabeça do pastor: insere antes dela.
+    const iHead = parts.findIndex((p) => p.id === 'cabeca');
+    parts.splice(iHead, 0, cordeiro[0], cordeiro[1]);
+    parts.push(cordeiro[2], cordeiro[3]);
+    parts.push(
+      {
+        id: 'braco',
+        role: tunica,
+        pivot: [2, -68],
+        d: 'M 1 -70 C 6 -72 9 -76 11 -81 L 15 -79 C 13 -73 8 -67 3 -64 Z',
+      },
+      { id: 'mao', group: 'braco', role: 'pele', d: circle(13, -80, 3.3) },
+    );
+  } else if (variante === 'lanterna') {
     parts.push(
       {
         id: 'braco',
@@ -88,6 +116,7 @@ function pastor(n, variante) {
 
 export const PASTOR1 = pastor(1, 'cajado');
 export const PASTOR2 = pastor(2, 'lanterna');
+export const PASTOR3 = pastor(3, 'cordeiro');
 
 // Presentes dos Magos: ouro (cofre), incenso (vaso), mirra (urna).
 const PRESENTES = {
@@ -198,6 +227,7 @@ export const ANJO = {
 export const VISITANTES = {
   pastor1: PASTOR1,
   pastor2: PASTOR2,
+  pastor3: PASTOR3,
   mago1: MAGO1,
   mago2: MAGO2,
   mago3: MAGO3,

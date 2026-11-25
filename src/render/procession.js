@@ -17,11 +17,11 @@
 
 import { clamp, glowSprite, hash01, lerp, loopFrequency, scaleColor } from '../core/math.js';
 import { Flicker, Noise } from '../core/noise.js';
-import { OVELHA } from '../figures/animals.js';
+import { CAMELO, CAO, OVELHA } from '../figures/animals.js';
 import { buildFigure, drawFigure, figureStyle } from '../figures/figure.js';
 import { VISITANTES } from '../figures/visitors.js';
 
-const DEFS = { ...VISITANTES, ovelha: OVELHA };
+const DEFS = { ...VISITANTES, ovelha: OVELHA, camelo: CAMELO, cao: CAO };
 // Frequências (rad/s) com períodos que dividem o ciclo; calculadas no
 // construtor, porque dependem da duração do ciclo (timeline.json).
 let W_IDLE = 0;
@@ -36,9 +36,12 @@ const bump = (k) => {
 };
 
 // Larguras aproximadas (em alturas) para saber quando uma figura está fora do ecrã.
-const WIDTH_K = { ovelha: 1.5, mago: 0.65, pastor: 0.55 };
-const widthK = (name) => (name.startsWith('mago') ? WIDTH_K.mago : name.startsWith('pastor') ? WIDTH_K.pastor : WIDTH_K.ovelha);
-const kindOf = (name) => (name === 'ovelha' ? 'ovelha' : name.startsWith('pastor') ? 'pastor' : 'mago');
+const kindOf = (name) =>
+  name.startsWith('pastor') ? 'pastor' : name.startsWith('mago') ? 'mago' : name; // ovelha, camelo, cao
+const WIDTH_K = { ovelha: 1.5, mago: 0.65, pastor: 0.55, camelo: 1.25, cao: 1.4 };
+const widthK = (name) => WIDTH_K[kindOf(name)] ?? 1;
+// Passo relativo ao das pessoas: o camelo dá passos mais lentos, o cão mais curtos.
+const STEP_K = { camelo: 1.7, cao: 0.6, ovelha: 0.8 };
 
 export class Procession {
   constructor(cfg, timeline, events, cycleSeconds, vida, seed) {
@@ -53,6 +56,8 @@ export class Procession {
     this.passoSeg = Number(this.cfg.passoSeg ?? 1.5);
     this.wStep = loopFrequency(this.passoSeg, cycleSeconds);
     this.evGraze = events.get('ovelhaPasta');
+    this.evDogRun = events.get('caoCorre');
+    this.evDogTail = events.get('caoCauda');
     const salt = (seed | 0) + (this.fromRight ? 4000 : 3000);
     this.members = (this.cfg.membros || [])
       .filter((m) => DEFS[m.figura])
@@ -65,6 +70,9 @@ export class Procession {
         h: Number(m.altura ?? 0.5),
         delay: clamp(Number(m.atraso ?? 0), 0, 0.9),
         phase: i * 1.7 + hash01(salt, i) * 2,
+        wStep: loopFrequency(this.passoSeg * (STEP_K[kindOf(m.figura)] ?? 1), cycleSeconds),
+        stepK: STEP_K[kindOf(m.figura)] ?? 1,
+        tailWob: new Noise(salt + i * 17 + 13, 0.35, cycleSeconds, 2),
         pose: makePose(m.figura),
         sheepIdx: 0,
         stepNoise: new Noise(salt + i * 17, this.passoSeg * 6, cycleSeconds),
@@ -146,7 +154,7 @@ export class Procession {
 
   // Fase do passo; com variação, o ritmo deriva um pouco.
   _stepPhase(m, tt, organic) {
-    return this.wStep * tt + m.phase + (organic ? 0.6 * m.stepNoise.at(tt) : 0);
+    return m.wStep * tt + m.phase + (organic ? 0.6 * m.stepNoise.at(tt) : 0);
   }
 
   draw(ctx, t, layout) {
@@ -195,9 +203,25 @@ export class Procession {
       // Quem vem da esquerda olha para a direita (sem espelhar), e vice-versa.
       m.flip = this.fromRight !== leaving;
 
-      const heavy = m.kind === 'mago' ? Number(A.pesoMagos ?? 1.5) : 1;
-      const phase = this._stepPhase(m, t, organic);
+      const heavy =
+        m.kind === 'mago' ? Number(A.pesoMagos ?? 1.5) : m.kind === 'camelo' ? Number(A.pesoCamelos ?? 2) : 1;
+
+      // Cão: de vez em quando dá uma corrida curta para fora e volta.
+      let run = 0;
+      if (m.kind === 'cao' && q >= 1) {
+        const kr = this.evDogRun.at(t);
+        if (kr >= 0) {
+          const range = layout.cw * Number(this.cfg.corridaCao ?? 0.25) * (0.6 + 0.4 * this.evDogRun.r2);
+          m.px += dir * range * Math.sin(Math.PI * kr);
+          const vel = Math.cos(Math.PI * kr); // >0 a afastar-se, <0 a voltar
+          run = clamp(Math.abs(vel) * 3, 0, 1) * Math.min(1, Math.sin(Math.PI * kr) * 6);
+          // Vira-se para onde corre.
+          m.flip = vel > 0 ? !this.fromRight : this.fromRight;
+        }
+      }
+      const phase = this._stepPhase(m, t, organic) + (run > 0 ? t * 6 : 0);
       const step = Math.sin(phase);
+      const gait = Math.max(amp, run);
       const idle = (1 - amp) * (organic ? m.idleNoise.at(t) : Math.sin(W_IDLE * t + m.phase));
 
       // Corpo: sobe e desce a cada passo e inclina ligeiramente.
@@ -218,7 +242,7 @@ export class Procession {
       if (followOn) {
         const lag = Number(F.atrasoSeg ?? 0.22) * heavy;
         const tau = Math.max(0.05, Number(F.amortecimentoSeg ?? 1.4));
-        const half = this.passoSeg / 2;
+        const half = (this.passoSeg * m.stepK) / 2;
         let wsum = 0;
         for (let k = 0; k < RING_TAPS; k++) {
           const tt = t - lag - k * half;
@@ -231,7 +255,26 @@ export class Procession {
         sec = (sec / wsum) * Number(F.intensidade ?? 1);
       }
 
-      if (m.kind === 'ovelha') {
+      if (m.kind === 'camelo') {
+        // Passo travado: as patas do mesmo lado andam juntas.
+        P.pata_t1.rot = P.pata_f1.rot = amp * 0.24 * step;
+        P.pata_t2.rot = P.pata_f2.rot = -amp * 0.24 * step;
+        // Pescoço avança e recua a cada passo; a carga balança com atraso.
+        P.pescoco.rot = 0.05 * idle + amp * 0.05 * Math.sin(2 * phase) + 0.04 * sec;
+        P.carga.rot = followOn ? 0.12 * sec : amp * 0.05 * step;
+        P.manta.rot = followOn ? 0.03 * sec : 0;
+        P.cauda.rot = 0.15 * idle + 0.1 * sec;
+      } else if (m.kind === 'cao') {
+        // Trote: patas em diagonal.
+        P.pata1.rot = P.pata4.rot = gait * 0.45 * step;
+        P.pata2.rot = P.pata3.rot = -gait * 0.45 * step;
+        if (walkOn) body.dy = -gait * Math.abs(step) * 0.03 * m.fig.height;
+        // Cauda: abana sempre um pouco; abana muito em ocasiões.
+        const kt = this.evDogTail.at(t);
+        const wag = 0.25 + (kt >= 0 ? 0.6 * bump(kt) : 0) + 0.3 * gait;
+        P.cauda.rot = wag * m.tailWob.at(t) * 1.4;
+        P.cabeca.rot = 0.08 * idle + 0.05 * sec - 0.1 * run;
+      } else if (m.kind === 'ovelha') {
         P.pata1.rot = P.pata4.rot = amp * 0.35 * step;
         P.pata2.rot = P.pata3.rot = -amp * 0.35 * step;
         let head = 0.04 * idle + 0.06 * sec;
@@ -243,6 +286,11 @@ export class Procession {
         P.braco.rot = followOn ? 0.1 * sec : amp * 0.06 * step;
         P.capa.rot = followOn ? -0.06 * sec : amp * 0.03 * step;
         P.cabeca.rot = 0.04 * idle + 0.04 * sec;
+        if (P.cordeiro) {
+          // O cordeiro aos ombros balança com atraso; o braço quase não mexe.
+          P.cordeiro.rot = 0.02 * idle + (followOn ? 0.07 * sec : amp * 0.03 * step);
+          P.braco.rot = 0.3 * P.braco.rot;
+        }
       } else {
         // Magos: túnica até aos pés; os pés deslizam e a capa balança.
         P.pe_tras.dx = amp * 4 * step;
@@ -333,7 +381,16 @@ function insertionSort(a, cmp) {
 
 function makePose(name) {
   const r = () => ({ rot: 0, dx: 0, dy: 0, sy: 1 });
-  if (name === 'ovelha') return { _corpo: r(), pata1: r(), pata2: r(), pata3: r(), pata4: r(), cabeca: r() };
-  if (name.startsWith('pastor')) return { _corpo: r(), perna_tras: r(), perna_frente: r(), braco: r(), capa: r(), cabeca: r() };
+  const kind = kindOf(name);
+  if (kind === 'ovelha') return { _corpo: r(), pata1: r(), pata2: r(), pata3: r(), pata4: r(), cabeca: r() };
+  if (kind === 'cao') return { _corpo: r(), pata1: r(), pata2: r(), pata3: r(), pata4: r(), cabeca: r(), cauda: r() };
+  if (kind === 'camelo') {
+    return { _corpo: r(), pata_t1: r(), pata_t2: r(), pata_f1: r(), pata_f2: r(), pescoco: r(), carga: r(), manta: r(), cauda: r() };
+  }
+  if (kind === 'pastor') {
+    const p = { _corpo: r(), perna_tras: r(), perna_frente: r(), braco: r(), capa: r(), cabeca: r() };
+    if (name === 'pastor3') p.cordeiro = r();
+    return p;
+  }
   return { _corpo: r(), pe_tras: r(), pe_frente: r(), capa: r(), braco: r(), cabeca: r() };
 }

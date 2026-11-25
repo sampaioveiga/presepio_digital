@@ -111,3 +111,116 @@ export const OVELHA = {
     { id: 'topete', group: 'cabeca', role: 'la', pivot: [15, -24], d: circle(19, -31, 4) },
   ],
 };
+
+// Perna fina e comprida com pé (camelo). x0 = centro da perna.
+const pernaCamelo = (x0) => `M ${x0 - 3} -62 L ${x0 + 3} -62 L ${x0 + 2.5} -4 L ${x0 + 5} -2 L ${x0 + 5} 0 L ${x0 - 3} 0 Z`;
+
+// Camelo de pé, com manta e alforges. Anda em "passo travado" (as duas
+// patas do mesmo lado juntas), mais pesado e lento do que as pessoas.
+export const CAMELO = {
+  name: 'camelo',
+  height: 108,
+  parts: [
+    { id: 'pata_t2', role: 'pelo_camelo_longe', pivot: [-22, -60], d: pernaCamelo(-22) },
+    { id: 'pata_f2', role: 'pelo_camelo_longe', pivot: [26, -60], d: pernaCamelo(26) },
+    {
+      id: 'cauda',
+      role: 'pelo_camelo',
+      pivot: [-43, -66],
+      d: 'M -43 -67 C -50 -62 -52 -52 -50 -44 L -47 -45 C -48 -52 -46 -60 -41 -63 Z',
+    },
+    {
+      id: 'corpo',
+      role: 'pelo_camelo',
+      d: 'M -44 -62 C -46 -76 -36 -84 -22 -82 C -16 -100 4 -100 8 -84 C 18 -84 30 -80 32 -70 C 34 -60 26 -54 14 -54 L -30 -54 C -40 -54 -44 -58 -44 -62 Z',
+    },
+    {
+      id: 'pescoco',
+      role: 'pelo_camelo',
+      pivot: [26, -70],
+      d: 'M 22 -78 C 32 -79 39 -85 43 -97 L 52 -100 C 52 -88 46 -74 32 -60 Z',
+    },
+    {
+      id: 'cabeca',
+      group: 'pescoco',
+      role: 'pelo_camelo',
+      d: 'M 43 -99 C 47 -106 58 -106 64 -100 C 70 -96 70 -90 64 -89 L 54 -90 C 50 -92 46 -95 43 -99 Z M 46 -102 L 44 -108 L 50 -104 Z',
+    },
+    { id: 'olho', group: 'pescoco', role: 'olho', d: circle(54, -99, 1.7) },
+    { id: 'pata_t1', role: 'pelo_camelo', pivot: [-30, -60], d: pernaCamelo(-30) },
+    { id: 'pata_f1', role: 'pelo_camelo', pivot: [18, -60], d: pernaCamelo(18) },
+    {
+      id: 'manta',
+      role: 'manta_camelo',
+      pivot: [-10, -90],
+      d: 'M -27 -84 C -19 -101 3 -101 7 -84 L 11 -70 L -31 -70 Z',
+    },
+    {
+      id: 'carga',
+      role: 'carga_camelo',
+      pivot: [-10, -90],
+      d: 'M -31 -73 L -18 -73 L -18 -58 C -18 -54 -31 -54 -31 -58 Z M -4 -73 L 9 -73 L 9 -58 C 9 -54 -4 -54 -4 -58 Z',
+    },
+    { id: 'franja', group: 'carga', role: 'ouro', d: 'M -31 -71 L 11 -71 L 11 -69 L -31 -69 Z' },
+  ],
+};
+
+// Cão do pastor.
+const pernaCao = (x0) => `M ${x0 - 1.8} -15 L ${x0 + 1.8} -15 L ${x0 + 1.6} -1.5 L ${x0 + 3.5} -1 L ${x0 + 3.5} 0 L ${x0 - 1.8} 0 Z`;
+export const CAO = {
+  name: 'cao',
+  height: 40,
+  parts: [
+    { id: 'pata2', role: 'pelo_cao_longe', pivot: [-10, -15], d: pernaCao(-10) },
+    { id: 'pata4', role: 'pelo_cao_longe', pivot: [14, -15], d: pernaCao(14) },
+    {
+      id: 'cauda',
+      role: 'pelo_cao',
+      pivot: [-19, -23],
+      d: 'M -19 -25 C -26 -28 -30 -34 -30 -39 C -26 -37 -23 -31 -17 -21 Z',
+    },
+    {
+      id: 'corpo',
+      role: 'pelo_cao',
+      d: 'M -21 -20 C -21 -27 -12 -29 -2 -28 C 8 -28 16 -28 18 -22 C 19 -16 14 -13 6 -13 L -14 -13 C -19 -13 -22 -16 -21 -20 Z',
+    },
+    { id: 'peito', role: 'peito_cao', d: 'M 10 -26 C 16 -27 19 -22 17 -16 C 15 -14 12 -14 10 -16 Z' },
+    { id: 'pata1', role: 'pelo_cao', pivot: [-14, -15], d: pernaCao(-14) },
+    { id: 'pata3', role: 'pelo_cao', pivot: [10, -15], d: pernaCao(10) },
+    {
+      id: 'cabeca',
+      role: 'pelo_cao',
+      pivot: [15, -25],
+      d: 'M 11 -26 C 12 -32 18 -36 24 -35 C 28 -34 30 -31 34 -30 C 35 -27 33 -25 29 -25 L 22 -24 C 18 -22 14 -22 11 -24 Z',
+    },
+    { id: 'orelha', group: 'cabeca', role: 'orelha_cao', d: 'M 18 -34 C 16 -39 18 -42 22 -40 C 23 -37 22 -35 21 -32 Z' },
+    { id: 'focinho', group: 'cabeca', role: 'olho', d: circle(34, -29.5, 1.6) },
+    { id: 'olho', group: 'cabeca', role: 'olho', d: circle(25, -31, 1.3) },
+  ],
+};
+
+// Coruja pousada, de frente. Pisca os olhos, vira a cabeça, sacode as asas.
+export const CORUJA = {
+  name: 'coruja',
+  height: 38,
+  parts: [
+    { id: 'patas', role: 'patas_coruja', d: 'M -6 0 L -4 -3 L -2 0 Z M 2 0 L 4 -3 L 6 0 Z' },
+    {
+      id: 'corpo',
+      role: 'penas_coruja',
+      d: 'M -9 -1 C -12 -6 -12 -18 -8 -22 C -4 -26 4 -26 8 -22 C 12 -18 12 -6 9 -1 Z',
+    },
+    { id: 'peito', role: 'peito_coruja', d: ellipse(0, -10, 5.5, 7.5) },
+    { id: 'asa_esq', role: 'asas_coruja', pivot: [-9, -20], d: 'M -9 -21 C -14 -14 -13 -5 -8 -1 L -6 -14 Z' },
+    { id: 'asa_dir', role: 'asas_coruja', pivot: [9, -20], d: 'M 9 -21 C 14 -14 13 -5 8 -1 L 6 -14 Z' },
+    {
+      id: 'cabeca',
+      role: 'penas_coruja',
+      pivot: [0, -22],
+      d: 'M -9 -22 C -11 -30 -6 -35 0 -35 C 6 -35 11 -30 9 -22 C 6 -20 -6 -20 -9 -22 Z M -8 -31 L -10 -38 L -4 -33 Z M 8 -31 L 10 -38 L 4 -33 Z',
+    },
+    { id: 'cara', group: 'cabeca', role: 'cara_coruja', d: `${ellipse(-3.3, -27.5, 3.8, 4)} ${ellipse(3.3, -27.5, 3.8, 4)}` },
+    { id: 'olhos', parent: 'cabeca', role: 'olhos_coruja', pivot: [0, -27.5], d: `${circle(-3.3, -27.5, 2.1)} ${circle(3.3, -27.5, 2.1)}` },
+    { id: 'bico', group: 'cabeca', role: 'bico', d: 'M -1.2 -25.5 L 1.2 -25.5 L 0 -22.5 Z' },
+  ],
+};

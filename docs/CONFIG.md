@@ -65,16 +65,21 @@ velocidade de cintilação, margem livre à volta da casota) e `estrelaBelem`
 | `animais` | `boi` e `burro` (deitados atrás da manjedoura); `mostrar: false` esconde um |
 | `microAnimacoes.intensidade` | multiplica os movimentos lentos das figuras (0 = paradas) |
 | `anjo` | posição dos pés (`x`, `y`), `altura`, `espelhar` |
+| `coruja` | coruja pousada na casota: `x`, `y` (patas; y 0 = topo da casota), `altura`, `mostrar`. Ajustar `y` ao telhado real |
+| `bandoAves` | `tamanho` de cada pássaro (fração da altura da imagem), `mostrar` |
 | `pastores`, `magos` | procissões (ver abaixo) |
 
 ### Procissões (`pastores`, `magos`)
 
 - `pista`: pista da linha do tempo que controla o progresso.
 - `lado`: `esquerda` ou `direita`, o lado do ecrã por onde entram e saem.
-- `passoSeg`: duração de um passo, em segundos.
+- `passoSeg`: duração de um passo, em segundos (o camelo dá passos 1,7× mais
+  lentos e em passo travado; o cão, passos mais curtos, a trote).
+- `corridaCao` (só `pastores`): distância das corridas ocasionais do cão.
 - `membros`: lista de figuras. `figura` é uma de `pastor1` (com cajado),
-  `pastor2` (com lanterna), `ovelha`, `mago1` (ouro), `mago2` (incenso),
-  `mago3` (mirra). `x`, `y` e `altura` são a posição **final**, junto à
+  `pastor2` (com lanterna), `pastor3` (mais velho, com um cordeiro aos
+  ombros), `ovelha`, `cao`, `mago1` (ouro), `mago2` (incenso), `mago3`
+  (mirra), `camelo`. Para tirar uma figura, apagar a linha dela. `x`, `y` e `altura` são a posição **final**, junto à
   casota. `atraso` (0 a 0.9) faz essa figura chegar mais tarde e sair mais
   cedo. As figuras com `y` maior ficam à frente.
 - O espaço livre ao lado da casota depende da calibração. Se uma figura
@@ -92,7 +97,7 @@ O ficheiro está comentado; os parâmetros mais úteis para afinar na parede:
 | `variacao` | `derivaPeriodo`, `derivaAmplitude` | ruído suave em vez de senos fixos: cada figura tem o seu ritmo, que deriva |
 | `respiracao` | `amplitude` (0.012), `periodoSeg` | o corpo sobe e desce ligeiramente |
 | `gestos` | `inclinacaoMaria`, `pesoJose`, `cabecaBurro`, `excesso` | gestos ocasionais (frequência em `eventos.json`) |
-| `andar` | `balanco`, `rotacaoTronco`, `pesoMagos` | balanço do andar; os Magos mais pesados |
+| `andar` | `balanco`, `rotacaoTronco`, `pesoMagos`, `pesoCamelos` | balanço do andar; Magos e camelos mais pesados |
 | `seguimento` | `atrasoSeg`, `amortecimentoSeg`, `intensidade` | cabeça, capa, cajado, lanterna e presentes seguem o corpo com atraso |
 | `profundidade` | `escalaLonge`, `elevacaoLonge`, `corNevoa`, `nevoaLonge`, `brilhoLonge`, `lentidaoLonge` | quem chega vem de longe: pequeno, alto, azulado, mais lento |
 | `parallax` | `amplitudePx` (5), `periodoSeg`, `planos` | deriva lenta dos planos de trás; **a casota (plano 0) nunca se mexe** |
@@ -121,6 +126,12 @@ por isso o mesmo minuto mostra sempre o mesmo e a emenda fim→início não salt
 | `mariaInclina` | Maria inclina a cabeça para o Menino (fase 1) |
 | `josePeso` | José muda o peso de uma perna para a outra (fase 1) |
 | `burroCabeca` | o burro baixa a cabeça (fase 1) |
+| `caoCorre` | o cão dá uma corrida curta para fora e volta (com os pastores no lugar) |
+| `caoCauda` | o cão abana muito a cauda |
+| `corujaPisca` | a coruja pisca os olhos (às vezes duas vezes) |
+| `corujaVira` | a coruja vira a cabeça para um lado |
+| `corujaAsas` | a coruja sacode as asas |
+| `bandoAves` | um bando de pássaros atravessa o céu ao longe (fora do tempo do anjo) |
 
 O tempo entre dois eventos do mesmo tipo varia ao acaso entre pouco mais do
 que `duracaoSeg` e cerca de 2 × `intervaloSeg`.
@@ -144,7 +155,14 @@ Para testar sem esperar: tecla `E`.
 | `lanterna` | `cor`, `brilho` e `raio` da luz da lanterna do pastor |
 | `estrelaCadente` | `cor`, `brilho`, `espessura` |
 
-Papéis de cor novos no marco 2: `pelo_boi`, `chifre`, `focinho`,
+Papéis de cor das figuras novas: `pelo_camelo`, `pelo_camelo_longe` (patas
+do lado de lá), `manta_camelo`, `carga_camelo`, `pelo_cao`, `pelo_cao_longe`,
+`peito_cao`, `orelha_cao`, `tunica_pastor3`, `capa_pastor3`, `lenco_pastor3`,
+`barba_pastor3`, `penas_coruja`, `peito_coruja`, `asas_coruja`,
+`cara_coruja`, `olhos_coruja`, `bico`, `patas_coruja`. O bloco `aves` do tema
+tem `cor`, `brilho` e `nevoa` (quanto os pássaros tendem para a cor da névoa).
+
+Papéis de cor do marco 2: `pelo_boi`, `chifre`, `focinho`,
 `pelo_burro`, `focinho_burro`, `crina`, `olho`, `la`, `cara_ovelha`,
 `patas_ovelha`, `pernas`, `cinto`, `metal`, `luz_lanterna`,
 `tunica_pastor1/2`, `capa_pastor1/2`, `lenco_pastor1/2`,

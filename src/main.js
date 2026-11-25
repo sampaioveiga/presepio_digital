@@ -15,6 +15,7 @@ import { Timeline } from './core/timeline.js';
 import { Angel } from './render/angel.js';
 import { BethlehemStar } from './render/bethlehem-star.js';
 import { HolyFamily } from './render/holy-family.js';
+import { NightBirds } from './render/night-birds.js';
 import { Procession } from './render/procession.js';
 import { ShootingStar } from './render/shooting-star.js';
 import { Sky } from './render/sky.js';
@@ -71,7 +72,8 @@ async function start() {
   const shepherds = new Procession(cfg.scene.pastores, timeline, events, cycleSeconds, vida, seed);
   const magi = new Procession(cfg.scene.magos, timeline, events, cycleSeconds, vida, seed + 1);
   const family = new HolyFamily(cfg.scene, events, vida, seed, cycleSeconds);
-  const themed = [sky, shooting, star, angel, shepherds, magi, family];
+  const birds = new NightBirds(cfg.scene, events, vida, seed, cycleSeconds);
+  const themed = [sky, shooting, star, angel, shepherds, magi, family, birds];
 
   // ---------- temas ----------
   // Um tema por ciclo (1-2-3-4-1…), com transição suave na emenda.
@@ -184,11 +186,13 @@ async function start() {
     const starsVisible = timeline.value('estrelas', minute);
     sky.drawStars(ctx, t, starsVisible, layout);
     shooting.draw(ctx, t, starsVisible, layout);
+    birds.drawSky(ctx, t, layout, starsVisible);
     star.draw(ctx, t, timeline.value('estrelaBelem', minute), layout);
     angel.draw(ctx, t, timeline.value('anjo', minute), layout);
     shepherds.draw(ctx, t, layout);
     magi.draw(ctx, t, layout);
     family.draw(ctx, t, timeline.value('luzManjedoura', minute), layout);
+    birds.drawOwl(ctx, t, layout);
 
     if (brightness < 1) {
       ctx.globalAlpha = 1 - brightness;

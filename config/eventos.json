@@ -52,5 +52,52 @@
     "duracaoSeg": 8,
     "_nota": "O burro baixa a cabeça devagar."
   },
-  "_intervalos": "O tempo entre dois eventos do mesmo tipo varia ao acaso entre pouco mais do que 'duracaoSeg' e cerca de 2 × 'intervaloSeg'. Em média há um evento a cada intervaloSeg / probabilidade segundos."
+  "_intervalos": "O tempo entre dois eventos do mesmo tipo varia ao acaso entre pouco mais do que 'duracaoSeg' e cerca de 2 × 'intervaloSeg'. Em média há um evento a cada intervaloSeg / probabilidade segundos.",
+  "caoCorre": {
+    "ativo": true,
+    "intervaloSeg": 50,
+    "probabilidade": 0.5,
+    "duracaoSeg": 5,
+    "_nota": "O cão dá uma corrida curta para fora e volta (só com os pastores no lugar)."
+  },
+  "caoCauda": {
+    "ativo": true,
+    "intervaloSeg": 25,
+    "probabilidade": 0.6,
+    "duracaoSeg": 3,
+    "_nota": "O cão abana muito a cauda."
+  },
+  "corujaPisca": {
+    "ativo": true,
+    "intervaloSeg": 12,
+    "probabilidade": 0.7,
+    "duracaoSeg": 0.35,
+    "_nota": "A coruja pisca os olhos (às vezes duas vezes)."
+  },
+  "corujaVira": {
+    "ativo": true,
+    "intervaloSeg": 40,
+    "probabilidade": 0.6,
+    "duracaoSeg": 6,
+    "_nota": "A coruja vira a cabeça para um lado e volta."
+  },
+  "corujaAsas": {
+    "ativo": true,
+    "intervaloSeg": 90,
+    "probabilidade": 0.4,
+    "duracaoSeg": 1.2,
+    "_nota": "A coruja sacode as asas."
+  },
+  "bandoAves": {
+    "ativo": true,
+    "intervaloSeg": 200,
+    "probabilidade": 0.55,
+    "duracaoSeg": 28,
+    "_nota": "Um bando de pássaros atravessa o céu ao longe.",
+    "minutos": [
+      8.6,
+      2.9
+    ],
+    "_minutos": "Fora do tempo do anjo (3 a 8.5). Se início > fim, a janela dá a volta pelo minuto 0."
+  }
 }

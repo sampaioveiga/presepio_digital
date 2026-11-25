@@ -43,7 +43,8 @@ index.html, css/          página e estilos
 config/                   tudo o que se afina (JSON)
 src/core/                 relógio, linha do tempo, eventos, layout, matemática
 src/render/               camadas: céu, estrela cadente, Estrela de Belém, anjo,
-                          procissões (pastores, Magos), casota (família e animais)
+                          procissões (pastores, cão, Magos, camelos), casota
+                          (família e animais), aves noturnas (coruja, bando)
 src/figures/              figuras em path SVG, por partes (família, animais, visitantes)
 src/ui/                   calibração (homografia), debug, mensagens
 server/serve.py           servidor local (só biblioteca standard do Python)

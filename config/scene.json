@@ -66,7 +66,7 @@
     "_nota": "x, y = posição dos pés (a pairar). Presença controlada pela pista 'anjo' da linha do tempo."
   },
   "pastores": {
-    "_nota": "Entram pelo 'lado' do ecrã, andam até às posições x indicadas e voltam a sair. 'atraso' (0 a 0.9) faz uma figura chegar mais tarde e sair mais cedo.",
+    "_nota": "Entram pelo 'lado' do ecrã, andam até às posições x indicadas e voltam a sair. 'atraso' (0 a 0.9) faz uma figura chegar mais tarde e sair mais cedo. Figuras: pastor1 (cajado), pastor2 (lanterna), pastor3 (com cordeiro), ovelha, cao.",
     "pista": "pastores",
     "lado": "esquerda",
     "passoSeg": 1.4,
@@ -79,8 +79,15 @@
         "atraso": 0.0
       },
       {
+        "figura": "cao",
+        "x": -0.3,
+        "y": 1.012,
+        "altura": 0.15,
+        "atraso": 0.0
+      },
+      {
         "figura": "pastor1",
-        "x": -0.36,
+        "x": -0.38,
         "y": 0.99,
         "altura": 0.6,
         "atraso": 0.03
@@ -93,9 +100,16 @@
         "atraso": 0.06
       },
       {
+        "figura": "pastor3",
+        "x": -0.66,
+        "y": 0.975,
+        "altura": 0.56,
+        "atraso": 0.09
+      },
+      {
         "figura": "ovelha",
-        "x": -0.72,
-        "y": 0.99,
+        "x": -0.78,
+        "y": 0.995,
         "altura": 0.16,
         "atraso": 0.1
       },
@@ -107,14 +121,30 @@
         "atraso": 0.14
       }
     ],
-    "_espaco": "Com a calibração atual há cerca de 1.1 larguras de casota livres à esquerda; se ficarem cortados, aproximar os x de 0."
+    "_espaco": "Com a calibração atual há cerca de 1.1 larguras de casota livres à esquerda; se ficarem cortados, aproximar os x de 0.",
+    "corridaCao": 0.25,
+    "_corridaCao": "Distância das corridas ocasionais do cão (evento caoCorre), em larguras da casota."
   },
   "magos": {
-    "_nota": "Os três Reis Magos, a entrar pela direita.",
+    "_nota": "Os três Reis Magos, a entrar pela direita, com dois camelos atrás (y menor = mais atrás). Para tirar um camelo, apagar a linha dele.",
     "pista": "magos",
     "lado": "direita",
     "passoSeg": 1.8,
     "membros": [
+      {
+        "figura": "camelo",
+        "x": 1.32,
+        "y": 0.96,
+        "altura": 0.62,
+        "atraso": 0.04
+      },
+      {
+        "figura": "camelo",
+        "x": 1.7,
+        "y": 0.955,
+        "altura": 0.6,
+        "atraso": 0.12
+      },
       {
         "figura": "mago1",
         "x": 1.17,
@@ -138,5 +168,17 @@
       }
     ],
     "_espaco": "Com a calibração atual há cerca de 1 largura de casota livre à direita."
+  },
+  "coruja": {
+    "x": 0.82,
+    "y": 0.02,
+    "altura": 0.12,
+    "mostrar": true,
+    "_nota": "Pousada na casota: x, y = posição das patas (y 0 = topo da casota). Ajustar y para ficar mesmo em cima do telhado real."
+  },
+  "bandoAves": {
+    "tamanho": 0.018,
+    "mostrar": true,
+    "_tamanho": "Envergadura de cada pássaro, em frações da altura da imagem. Frequência em eventos.json (bandoAves)."
   }
 }
