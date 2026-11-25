@@ -1,6 +1,6 @@
 {
   "_nota": "Eventos aleatórios (ambiente). A agenda é calculada no início de cada ciclo com a semente e estas regras (ver docs/CONFIG.md e narrativa.json → agenda). A tecla E força um evento para testar; L mostra a agenda do ciclo.",
-  "_campos": "ativo; mediaSeg = intervalo médio entre ocorrências; intervaloMinSeg = intervalo mínimo; duracaoSeg = número ou [mín, máx]; zona (ceu, casota, telhado, esquerda, direita): dois eventos não podem ocupar a mesma zona ao mesmo tempo; peso: micro (não conta nem bloqueia; continua durante os momentos-chave), pequeno, medio (só um de cada vez); janelas = lista de [minInício, minFim] do ciclo (se início > fim, dá a volta); requer = condição (ceuVisivel, rebanhoEmCena, pastoresNasColinas, pastoresNoLugar, reisNoLugar); forcavel = pode ser usado para preencher silêncios (por omissão: os pequenos).",
+  "_campos": "ativo; mediaSeg = intervalo médio entre ocorrências; intervaloMinSeg = intervalo mínimo; duracaoSeg = número ou [mín, máx]; zona (ceu, casota, telhado, esquerda, direita, perto): dois eventos não podem ocupar a mesma zona ao mesmo tempo; peso: micro (não conta nem bloqueia; continua durante os momentos-chave), pequeno, medio (só um de cada vez); janelas = lista de [minInício, minFim] do ciclo (se início > fim, dá a volta); requer = condição (ceuVisivel, rebanhoEmCena, pastoresNasColinas, pastoresNoLugar, reisNoLugar); forcavel = pode ser usado para preencher silêncios (por omissão: os pequenos).",
   "estrelaCadente": {
     "ativo": true,
     "mediaSeg": 100,
@@ -74,7 +74,7 @@
     "peso": "pequeno",
     "_nota": "O boi levanta a cabeça devagar."
   },
-  "mariaInclina": {
+  "menino": {
     "ativo": true,
     "mediaSeg": 100,
     "intervaloMinSeg": 50,
@@ -84,7 +84,7 @@
     ],
     "zona": "casota",
     "peso": "pequeno",
-    "_nota": "Maria inclina a cabeça para o Menino."
+    "_nota": "O Menino: a manjedoura brilha um pouco mais e Maria inclina-se sobre ela."
   },
   "josePeso": {
     "ativo": true,
@@ -171,5 +171,79 @@
     "zona": "telhado",
     "peso": "micro",
     "_nota": "A coruja sacode as asas."
+  },
+  "cordeiroFujao": {
+    "ativo": true,
+    "mediaSeg": 120,
+    "intervaloMinSeg": 60,
+    "duracaoSeg": [
+      8,
+      10
+    ],
+    "zona": "esquerda",
+    "peso": "pequeno",
+    "requer": "pastoresNoLugar",
+    "_nota": "Um cordeiro afasta-se do rebanho aos saltinhos, a mãe olha e ele volta."
+  },
+  "caoJunta": {
+    "ativo": true,
+    "mediaSeg": 200,
+    "intervaloMinSeg": 120,
+    "duracaoSeg": [
+      12,
+      15
+    ],
+    "zona": "esquerda",
+    "peso": "medio",
+    "requer": "pastoresNoLugar",
+    "_nota": "O cão dá uma volta ao rebanho para o juntar e deita-se."
+  },
+  "corujaVoa": {
+    "ativo": true,
+    "mediaSeg": 240,
+    "intervaloMinSeg": 150,
+    "duracaoSeg": [
+      12,
+      16
+    ],
+    "zona": "telhado",
+    "peso": "pequeno",
+    "_nota": "A coruja levanta voo e, pouco depois, volta ao telhado."
+  },
+  "pirilampos": {
+    "ativo": true,
+    "mediaSeg": 150,
+    "intervaloMinSeg": 80,
+    "duracaoSeg": [
+      20,
+      28
+    ],
+    "zona": "perto",
+    "peso": "pequeno",
+    "_nota": "Alguns pirilampos vagueiam junto à casota (de um dos lados)."
+  },
+  "burroZurra": {
+    "ativo": true,
+    "mediaSeg": 150,
+    "intervaloMinSeg": 80,
+    "duracaoSeg": [
+      3.5,
+      4.5
+    ],
+    "zona": "casota",
+    "peso": "pequeno",
+    "_nota": "O burro levanta a cabeça como se zurrasse (sem som)."
+  },
+  "boiAbana": {
+    "ativo": true,
+    "mediaSeg": 150,
+    "intervaloMinSeg": 80,
+    "duracaoSeg": [
+      2.5,
+      3.5
+    ],
+    "zona": "casota",
+    "peso": "pequeno",
+    "_nota": "O boi abana a cabeça."
   }
 }

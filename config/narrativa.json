@@ -77,7 +77,9 @@
     "margemFimMin": 0.25,
     "_margemFimMin": "Os momentos guiados têm de acabar pelo menos este tempo antes do fim do ciclo (aviso se não).",
     "novaAgendaPorCiclo": true,
-    "_novaAgendaPorCiclo": "true = cada ciclo tem uma agenda diferente (reproduzível: semente + número do ciclo); false = todos os ciclos iguais."
+    "_novaAgendaPorCiclo": "true = cada ciclo tem uma agenda diferente (reproduzível: semente + número do ciclo); false = todos os ciclos iguais.",
+    "maxSimultaneos": 1,
+    "_maxSimultaneos": "Quantos eventos aleatórios (pequenos/médios) podem estar a acontecer ao mesmo tempo. 1 = a atenção vai sempre para um sítio de cada vez. Os 'micro' (piscar, orelhas) não contam."
   },
   "efeitos": {
     "faulhasMax": 22,

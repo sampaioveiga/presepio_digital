@@ -155,5 +155,15 @@
     "corFaulha": "#ffc060",
     "corFumo": "#8d93a0",
     "corNotas": "#ffe9b0"
+  },
+  "pirilampos": {
+    "cor": "#d8ff7a",
+    "brilho": 0.85
+  },
+  "reis": {
+    "corOuro": "#ffd36a",
+    "corCintilar": "#fff4c8",
+    "corMirra": "#ffaa4a",
+    "corIncenso": "#c9c2d8"
   }
 }

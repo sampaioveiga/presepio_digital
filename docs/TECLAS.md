@@ -6,11 +6,12 @@
 |---|---|
 | `F` | alterna entre o modo acelerado (×`velocidadeRapida`, por omissão ×6: o ciclo de 15 min em 2,5 min) e a velocidade normal |
 | `G` | saltar para um minuto: escrever `22` ou `22:30` e carregar em Enter (Esc cancela) |
-| `1`…`5` | saltar para o início da fase 1…5 da linha do tempo |
+| `1`…`6` | saltar para o início de cada momento da narrativa (1 colinas, 2 anunciação, 3 caminhada, 4 fogueira, 5 Reis, 6 retirada) |
 | `0` | saltar para o minuto 0 |
 | `→` / `←` | avançar / recuar 1 minuto (com Shift: 5 minutos) |
 | `T` | passar já ao tema seguinte (noite → crepúsculo → madrugada → contraste); a rotação automática continua a partir dele |
-| `E` | forçar um evento agora, para testar (cada toque passa ao seguinte: estrela cadente, ovelha a pastar, orelhas do burro, cabeça do boi, Maria inclina, José muda o peso, burro baixa a cabeça, cão corre, cão abana a cauda, coruja pisca, coruja vira a cabeça, coruja sacode as asas, bando de pássaros) |
+| `E` | forçar já o evento aleatório seguinte da lista (cada toque passa ao próximo tipo; o nome aparece numa mensagem) |
+| `L` | mostrar/esconder a vista do ciclo inteiro: momentos e eventos agendados, silêncios > 60 s a vermelho |
 | `V` | ligar/desligar **todos** os efeitos de "vida" (fase 1), para comparar antes/depois na parede |
 | `B` | medir o desempenho durante 10 s (FPS e tempo de desenho por frame); o resultado aparece numa mensagem e no debug |
 | `D` | mostrar ou esconder o overlay de debug (minuto, fase, FPS, tema, valores das pistas) |

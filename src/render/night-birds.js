@@ -25,6 +25,7 @@ export class NightBirds {
     this.evTurn = events.get('corujaVira');
     this.evWings = events.get('corujaAsas');
     this.evFlock = events.get('bandoAves');
+    this.evFly = events.get('corujaVoa');
     this.wHead = new Wobble(seed + 801, 9, cycleSeconds, { warp: 1.2, ampMod: 0.4 });
     this.wBreath = new Wobble(seed + 802, 4.2, cycleSeconds, { warp: 0.6, ampMod: 0.25 });
     // Formação do bando: posições relativas fixas (sorteadas uma vez).
@@ -80,10 +81,33 @@ export class NightBirds {
       ? 1 + 1.5 * Number(this.vida.p('respiracao').amplitude ?? 0.012) * (0.5 + 0.5 * this.wBreath.at(t))
       : 1;
 
-    const x = layout.px(c.x ?? 0.82);
-    const y = layout.py(c.y ?? 0.02);
+    let x = layout.px(c.x ?? 0.82);
+    let y = layout.py(c.y ?? 0.02);
     const h = layout.size(c.altura ?? 0.12);
+    // Levanta voo: sobe num arco para fora, desaparece, e volta ao telhado.
+    const kf = this.evFly.at(t);
+    let alpha = 1;
+    if (kf >= 0) {
+      const away = kf < 0.5 ? kf / 0.42 : (1 - kf) / 0.42; // 0 no telhado, ≥1 longe
+      const a = Math.min(1, away);
+      const e = a * a * (3 - 2 * a);
+      const dir = this.evFly.r1 < 0.5 ? 1 : -1;
+      x += dir * layout.W * 0.28 * e;
+      y -= layout.H * 0.22 * Math.sin(e * Math.PI * 0.5) + h * 0.3 * Math.sin(e * Math.PI);
+      alpha = 1 - clamp((away - 0.8) / 0.2, 0, 1);
+      if (away > 0.02) {
+        // Asas abertas a bater; corpo inclinado no sentido do voo.
+        const flap = Math.sin(t * 13);
+        P.asa_esq.rot = -1.35 + 0.55 * flap;
+        P.asa_dir.rot = 1.35 - 0.55 * flap;
+        P._corpo.rot = 0.25 * dir * Math.min(1, away * 3);
+        P.olhos.sy = 1;
+      }
+    } else P._corpo.rot = 0;
+    if (alpha <= 0.01) return;
+    ctx.globalAlpha = alpha;
     drawFigure(ctx, this.owl, this.style, x, y, h, false, P);
+    ctx.globalAlpha = 1;
   }
 
   _drawFlock(ctx, t, layout, skyVisible) {

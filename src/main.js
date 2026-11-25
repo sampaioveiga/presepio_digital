@@ -20,6 +20,7 @@ import { HolyFamily } from './render/holy-family.js';
 import { Hills } from './render/hills.js';
 import { ShepherdDirector } from './render/shepherds.js';
 import { MagiDirector } from './render/magi.js';
+import { Fireflies } from './render/fireflies.js';
 import { Moon } from './render/moon.js';
 import { NightBirds } from './render/night-birds.js';
 import { Procession } from './render/procession.js';
@@ -102,10 +103,11 @@ async function start() {
   const shepherdDirector = new ShepherdDirector(narrative, cfg.scene, cfg.narrativa, vida, events, seed, cycleSeconds);
   shepherds.director = shepherdDirector;
   shepherds.hills = hills;
+  const fireflies = new Fireflies(cfg.scene, events, seed, cycleSeconds);
   const magiDirector = new MagiDirector(narrative, cfg.scene, cfg.narrativa, vida, seed, cycleSeconds);
   magi.director = magiDirector;
   const birds = new NightBirds(cfg.scene, events, vida, seed, cycleSeconds);
-  const themed = [sky, shooting, star, moon, clouds, hills, angel, shepherds, shepherdDirector, magi, magiDirector, family, birds];
+  const themed = [sky, shooting, star, moon, clouds, hills, angel, shepherds, shepherdDirector, magi, magiDirector, family, birds, fireflies];
 
   // ---------- temas ----------
   // Um tema por ciclo (1-2-3-4-1…), com transição suave na emenda.
@@ -243,6 +245,7 @@ async function start() {
     magi.draw(ctx, t, layout);
     const luzM = timeline.value('luzManjedoura', minute);
     family.draw(ctx, t, luzM + (Number(cfg.narrativa.efeitosReis?.luzClimax ?? 1.25) - luzM) * climax, layout);
+    fireflies.draw(ctx, t, layout);
     birds.drawOwl(ctx, t, layout);
 
     if (brightness < 1) {

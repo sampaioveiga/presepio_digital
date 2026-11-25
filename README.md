@@ -27,6 +27,7 @@ escuta em `127.0.0.1` e não faz pedidos para fora.
 | `?semvida` | arranca com os efeitos de vida desligados (como a tecla V) |
 | `?sem=luzNasFiguras,parallax` | desliga só esses efeitos de `vida.json` |
 | `?semceu=nuvens,lua` | desliga só esses elementos do céu (`ceu.json`); `?semceu=tudo` desliga o céu novo todo |
+| `?agenda` | abre a vista do ciclo (como a tecla L) |
 | `?medir` | mede o desempenho 10 s depois de arrancar (útil no Pi, sem teclado) |
 
 Podem combinar-se: `?minuto=40&tema=crepusculo&debug`.
@@ -42,11 +43,14 @@ Podem combinar-se: `?minuto=40&tema=crepusculo&debug`.
 ```
 index.html, css/          página e estilos
 config/                   tudo o que se afina (JSON)
-src/core/                 relógio, linha do tempo, eventos, layout, matemática
+src/core/                 relógio, linha do tempo, narrativa, agenda de eventos,
+                          layout, ruído, matemática
 src/render/               camadas: céu (estrelas, lua, nuvens, estrelas cadentes),
                           Estrela de Belém (cauda, feixe), anjo,
                           procissões (pastores, cão, Magos, camelos), casota
-                          (família e animais), aves noturnas (coruja, bando)
+                          (família e animais), aves noturnas (coruja, bando),
+                          colinas, realizadores dos pastores (fogueira) e dos
+                          Reis (presentes), pirilampos
 src/figures/              figuras em path SVG, por partes (família, animais, visitantes)
 src/ui/                   calibração (homografia), debug, mensagens
 server/serve.py           servidor local (só biblioteca standard do Python)

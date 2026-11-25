@@ -155,6 +155,7 @@ export class Events {
     const ag = (this.narrative && this.narrative.agenda) || {};
     const tail = C - Number(ag.fimSemEventosMin ?? 0.6) * 60;
     const silence = Math.max(10, Number(ag.silencioMaxSeg ?? 45));
+    const maxSim = Math.max(1, Math.floor(ag.maxSimultaneos ?? 1));
     const rnd = mulberry32(this.seed * 1009 + loop * 7919 + 17);
     const nar = this.narrative;
     const paused = (a, b) => (nar ? nar.pausedBetween(a, b) : false);
@@ -185,10 +186,12 @@ export class Events {
       if (le !== undefined && c.start - le < tr.minGap * relaxGap) return false;
       if (tr.weight > 0) {
         if (paused(c.start, c.end)) return false;
+        let sim = 0;
         for (const o of accepted) {
-          if (o.tr.weight === 0 || o.end <= c.start || o.start >= c.end) continue;
+          if (o.ghost || o.tr.weight === 0 || o.end <= c.start || o.start >= c.end) continue;
           if (o.tr.zone === tr.zone) return false;
           if (tr.weight === 2 && o.tr.weight === 2) return false;
+          if (++sim >= maxSim) return false;
         }
       } else {
         // micro: só não se sobrepõe a si próprio

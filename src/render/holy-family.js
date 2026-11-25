@@ -62,7 +62,9 @@ export class HolyFamily {
     this.front = ['jose', 'maria', 'manjedoura'];
     this.evBoi = events.get('boiCabeca');
     this.evBurro = events.get('burroOrelhas');
-    this.evMaria = events.get('mariaInclina');
+    this.evMaria = events.get('menino'); // o Menino brilha e Maria inclina-se
+    this.evZurra = events.get('burroZurra');
+    this.evAbana = events.get('boiAbana');
     this.evJose = events.get('josePeso');
     this.evBurroCab = events.get('burroCabeca');
     // Poses reutilizadas (sem alocar por frame).
@@ -202,6 +204,18 @@ export class HolyFamily {
       const kc = this.evBurroCab.at(t);
       if (kc >= 0) P.burro.cabeca.rot += Number(G.cabecaBurro ?? 0.22) * gesture(kc, 0.3, 0.3, ex);
     }
+
+    // Eventos de ambiente (agenda): o burro "zurra" (cabeça para cima, sem
+    // som), o boi abana a cabeça, o Menino brilha mais (ver draw).
+    const kz = this.evZurra.at(t);
+    if (kz >= 0) {
+      const g = gesture(kz, 0.25, 0.35, 0.1);
+      P.burro.cabeca.rot -= 0.5 * g;
+      P.burro.orelhas.rot -= 0.35 * g;
+      P.burro._corpo.sy += 0.01 * g * Math.sin(kz * 40); // pequeno tremor do "zurro"
+    }
+    const ka = this.evAbana.at(t);
+    if (ka >= 0) P.boi.cabeca.rot += 0.14 * Math.sin(ka * Math.PI * 6) * bump(ka);
   }
 
   _drawList(ctx, list, layout) {
@@ -258,7 +272,9 @@ export class HolyFamily {
     const by = m.y + MENINO_CENTRO[1] * s;
     const flickOn = v.is('luz');
     const fl = flickOn ? 1 + Number(v.p('luz').tremeluzir ?? 0.09) * this.flicker.at(t) : 1 + 0.06 * Math.sin(W_GLOW * t);
-    const I = glowIntensity * Number(this.glowCfg.brilho ?? 1) * fl;
+    const km = this.evMaria.at(t);
+    const boost = km >= 0 ? 1 + 0.45 * gesture(km, 0.3, 0.35, 0) : 1;
+    const I = glowIntensity * Number(this.glowCfg.brilho ?? 1) * fl * boost;
     const R = layout.size(this.glowCfg.raio ?? 0.5);
 
     const gl = this._glow;
@@ -288,7 +304,7 @@ export class HolyFamily {
     this._drawList(g, this.front, layout);
 
     const L = v.p('luzNasFiguras');
-    const LI = glowIntensity * Number(L.intensidade ?? 0.5) * fl;
+    const LI = glowIntensity * Number(L.intensidade ?? 0.5) * fl * boost;
     if (LI > 0.001) {
       const LR = layout.size(Number(L.raio ?? 0.75));
       g.globalCompositeOperation = 'source-atop';

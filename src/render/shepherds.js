@@ -41,6 +41,11 @@ export class ShepherdDirector {
     this.fx = (cfg && cfg.efeitos) || {};
     this.cycle = cycleSeconds;
     this.evDogRun = events.get('caoCorre');
+    this.evLamb = events.get('cordeiroFujao');
+    this.evHerd = events.get('caoJunta');
+    this._lamb = null; // ovelha mais pequena (o "cordeiro") e a mãe (a mais próxima)
+    this._mother = null;
+    this._flockX = 0;
     const F = this.fx;
     this.sparks = makePool(Math.max(0, Math.floor(F.faulhasMax ?? 22)), 1.2, 2.4, seed + 1100, cycleSeconds);
     this.smoke = makePool(Math.max(0, Math.floor(F.fumoMax ?? 9)), 7, 11, seed + 1200, cycleSeconds);
@@ -148,7 +153,24 @@ export class ShepherdDirector {
 
   // ---------- poses ----------
 
+  _linkFlock(proc, layout) {
+    const sheep = proc.members.filter((q) => q.kind === 'ovelha');
+    if (!sheep.length) return;
+    this._lamb = sheep.reduce((a, b) => (b.h < a.h ? b : a));
+    let best = null, bd = Infinity;
+    for (const q of sheep) {
+      if (q === this._lamb) continue;
+      const d = Math.abs(q.x - this._lamb.x);
+      if (d < bd) {
+        bd = d;
+        best = q;
+      }
+    }
+    this._mother = best;
+  }
+
   apply(m, t, layout, proc) {
+    if (this._lamb === null) this._linkFlock(proc, layout);
     const nar = this.nar;
     const P = m.pose;
     const body = P._corpo;
@@ -218,6 +240,63 @@ export class ShepherdDirector {
         }
       }
     }
+    this.ambient(m, t, layout, proc);
+  }
+
+  // Eventos de ambiente do rebanho (agenda): cordeiro fujão e cão a juntar.
+  ambient(m, t, layout, proc) {
+    if (this.progress(t) < 0.999) return;
+    const P = m.pose;
+    const body = P._corpo;
+    // Cordeiro fujão: afasta-se aos saltinhos, a mãe olha, ele volta.
+    const kl = this.evLamb.at(t);
+    if (kl >= 0 && this._lamb) {
+      if (m === this._lamb) {
+        // Nunca sai do ecrã: se não houver espaço à esquerda, foge menos.
+        const range = Math.max(0, Math.min(layout.cw * (0.18 + 0.1 * this.evLamb.r1), m.px - m.hp * 0.9));
+        const out = Math.sin(Math.PI * kl); // 0 → 1 → 0
+        m.px -= range * out; // para fora (lado das colinas)
+        const hops = Math.abs(Math.sin(kl * Math.PI * 9));
+        m.py -= hops * m.hp * 0.12 * Math.min(1, out * 4);
+        m.flip = kl < 0.5; // vai para a esquerda, volta para a direita
+        body.sy = 1;
+        P.pata1.rot = P.pata4.rot = 0.4 * hops;
+        P.pata2.rot = P.pata3.rot = -0.4 * hops;
+        P.cabeca.rot = -0.1;
+      } else if (m === this._mother) {
+        const look = Math.min(1, Math.sin(Math.PI * kl) * 3);
+        m.flip = this._lamb.px < m.px ? look > 0.3 : false;
+        body.sy = Math.max(body.sy, lerp(body.sy, 1, look));
+        P.cabeca.rot = -0.18 * look;
+      }
+    }
+    // Cão: dá uma volta ao rebanho para o juntar e depois deita-se.
+    const kh = this.evHerd.at(t);
+    if (kh >= 0 && m.kind === 'cao') {
+      let cx = 0, n = 0;
+      for (const q of proc.members) if (q.kind === 'ovelha') { cx += q.px; n++; }
+      cx = n ? cx / n : m.px;
+      const run = Math.min(1, kh / 0.72);
+      const th = Math.PI * 2 * ease(run);
+      const home = m.px;
+      if (kh < 0.72) {
+        m.px = cx + (home - cx) * Math.cos(th);
+        const side = Math.sin(th);
+        m.py -= side * layout.ch * 0.025;
+        m.sortY = m.y + (side > 0 ? -0.03 : 0.03); // passa por trás e pela frente
+        const vx = -(home - cx) * Math.sin(th);
+        m.flip = vx < 0;
+        const ph = t * 10;
+        P.pata1.rot = P.pata4.rot = 0.5 * Math.sin(ph);
+        P.pata2.rot = P.pata3.rot = -0.5 * Math.sin(ph);
+        body.sy = 1;
+        P.cabeca.rot = -0.08;
+      } else {
+        // Deita-se.
+        const lie = ease((kh - 0.72) / 0.12);
+        body.sy = lerp(1, 0.64, lie);
+      }
+    }
   }
 
   // ---------- desenho ----------
@@ -230,7 +309,8 @@ export class ShepherdDirector {
     this.fireY = layout.py(Number(this.fireCfg.y ?? 1.0));
     this._fl = 1 + Number(this.fx.tremeluzir ?? 0.14) * this.flicker.at(t);
     this.light = this.level * this._fl;
-    if (this.fx.luzNasFiguras === false || this.light < 0.01) return ctx;
+    // Só vale a pena desenhar à parte com fogo a sério (as brasas não iluminam).
+    if (this.fx.luzNasFiguras === false || this.level < Number(this.fx.limiarLuz ?? 0.3)) return ctx;
     if (this._offFor !== layout.version || !this.off) {
       const b = this.box;
       b.x = 0;

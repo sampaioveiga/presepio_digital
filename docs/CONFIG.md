@@ -138,34 +138,68 @@ Se o Pi ficar lento, os candidatos a desligar primeiro são `luzNasFiguras`
 (desenha a casota num canvas à parte) e `brilhoLargo` (halos grandes).
 Medir com a tecla **B** antes e depois.
 
-## `eventos.json`: eventos ocasionais
+## `narrativa.json`: a história do ciclo (fase 3)
 
-Cada evento tem `ativo`, `intervaloSeg`, `probabilidade` (0 a 1),
-`duracaoSeg` e, opcionalmente, `minutos: [início, fim]`. O ciclo divide-se em
-janelas de `intervaloSeg` segundos; em cada janela há um evento com a
-probabilidade dada, num instante sorteado. O sorteio depende só da `semente`,
-por isso o mesmo minuto mostra sempre o mesmo e a emenda fim→início não salta.
+**Momentos guiados** (`momentos`), por ordem, com o ciclo de 15 minutos:
 
-| Evento | O que acontece |
-|---|---|
-| `estrelaCadente` | um risco luminoso no céu, longe da casota |
-| `ovelhaPasta` | uma ovelha baixa a cabeça (só com os pastores no lugar) |
-| `burroOrelhas` | o burro abana as orelhas |
-| `boiCabeca` | o boi levanta a cabeça devagar |
-| `mariaInclina` | Maria inclina a cabeça para o Menino (fase 1) |
-| `josePeso` | José muda o peso de uma perna para a outra (fase 1) |
-| `burroCabeca` | o burro baixa a cabeça (fase 1) |
-| `caoCorre` | o cão dá uma corrida curta para fora e volta (com os pastores no lugar) |
-| `caoCauda` | o cão abana muito a cauda |
-| `corujaPisca` | a coruja pisca os olhos (às vezes duas vezes) |
-| `corujaVira` | a coruja vira a cabeça para um lado |
-| `corujaAsas` | a coruja sacode as asas |
-| `bandoAves` | um bando de pássaros atravessa o céu ao longe (fora do tempo do anjo) |
+| # | id | Minutos | O que acontece |
+|---|---|---|---|
+| 1 | `colinas` | 1.0 – 3.0 | os pastores aparecem a dormitar nas colinas |
+| 2 | `anunciacao` | 3.0 – 4.5 | a estrela intensifica-se, o anjo aparece com uma explosão suave de luz, junta-se o coro, os pastores acordam e acalmam, os anjos desvanecem |
+| 3 | `caminhada` | 4.5 – 5.8 | os pastores descem das colinas até à casota |
+| 4 | `fogueira` | 5.9 – 9.2 | acendem a fogueira; um aquece-se, outro toca flauta; o fogo baixa e fica a fumegar |
+| 5 | `reis` | 9.5 – 12.5 | a caravana chega de longe, os Reis desmontam, ajoelham-se e pousam os presentes; clímax; levantam-se |
+| 6 | `retirada` | 12.5 – 14.5 | pastores e Reis afastam-se e desvanecem; fica só a Sagrada Família |
 
-O tempo entre dois eventos do mesmo tipo varia ao acaso entre pouco mais do
-que `duracaoSeg` e cerca de 2 × `intervaloSeg`.
+Cada momento tem `inicio` (minuto) ou `depoisDe` + `atrasoSeg`, e as fases
+`entradaSeg`, `acaoSeg`, `saidaSeg`. `pausaAmbiente: true` suspende os
+eventos aleatórios (anunciação e Reis); `contaComoAcontecimento: false` não
+conta para a regra dos 30–60 s. No `reis`: `climaxSeg` (quando a manjedoura e
+o feixe ficam no máximo) e `intervaloReisSeg` (entre cada Rei se ajoelhar).
+Se um momento acabar depois de `margemFimMin` antes do fim, aparece um aviso.
 
-Para testar sem esperar: tecla `E`.
+**Agenda** (`agenda`): `silencioMaxSeg` (45: força um evento pequeno),
+`maxSimultaneos` (1: um sítio de cada vez), `fimSemEventosMin` (0.6: nada novo
+no fim do ciclo), `novaAgendaPorCiclo` (cada ciclo diferente, mas
+reproduzível).
+
+**Efeitos**: `efeitos` (fogueira: `faulhasMax`, `fumoMax`, `notasMax`,
+`brasas`, `tremeluzir`, `luzFiguras`, `alcanceLuz`, `fumo`, `limiarLuz`) e
+`efeitosReis` (`ouro`, `incenso`, `mirra`, `incensoMax`, `luzClimax`).
+
+Na `scene.json`: `colinas`, `fogueira` (posição/tamanho), `pastores.origem`
+(`colinas`), `magos.origem` (`longe`) com `magos.longe` e `magos.ajoelhar`,
+`anjo.coro` e `anjo.explosao`, `pirilampos.maximo`.
+
+Pistas derivadas (não se escrevem no `timeline.json`): `anjo`, `pastores`,
+`magos`, `reforcoEstrela`, `climax`.
+
+## `eventos.json`: eventos aleatórios (ambiente)
+
+A agenda é calculada no início de cada ciclo com a semente e estas regras.
+Campos de cada evento: `ativo`, `mediaSeg` (intervalo médio),
+`intervaloMinSeg`, `duracaoSeg` (número ou `[mín, máx]`), `zona` (`ceu`,
+`casota`, `telhado`, `esquerda`, `direita`, `perto`), `peso` (`micro`,
+`pequeno`, `medio`), `janelas` (`[[minIni, minFim], …]`), `requer`
+(`ceuVisivel`, `rebanhoEmCena`, `pastoresNasColinas`, `pastoresNoLugar`,
+`reisNoLugar`), `forcavel`.
+
+| Evento | Peso | O que acontece |
+|---|---|---|
+| `estrelaCadente` | pequeno | estrela cadente (aspeto em `ceu.json`) |
+| `bandoAves` | pequeno | bando de pássaros ao longe |
+| `menino` | pequeno | a manjedoura brilha mais e Maria inclina-se |
+| `boiCabeca` / `boiAbana` | pequeno | o boi levanta / abana a cabeça |
+| `burroCabeca` / `burroZurra` | pequeno | o burro baixa a cabeça / "zurra" (cabeça para cima) |
+| `corujaVira` / `corujaVoa` | pequeno | a coruja vira a cabeça / levanta voo e volta |
+| `pirilampos` | pequeno | pirilampos a vaguear junto à casota |
+| `caoCorre` | pequeno | o cão dá uma corrida curta |
+| `cordeiroFujao` | pequeno | um cordeiro foge aos saltinhos, a mãe olha, ele volta |
+| `caoJunta` | médio | o cão dá a volta ao rebanho e deita-se |
+| `ovelhaPasta`, `burroOrelhas`, `josePeso`, `caoCauda`, `corujaPisca`, `corujaAsas` | micro | pequenos gestos contínuos (não contam nem bloqueiam) |
+
+Para verificar: tecla **L** (ou `?agenda`) mostra o ciclo inteiro com todos os
+eventos e os silêncios > 60 s a vermelho; tecla **E** força eventos.
 
 ## `themes/*.json`: temas
 

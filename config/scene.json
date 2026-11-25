@@ -249,5 +249,9 @@
     "altura": 0.26,
     "margemCasota": 0.05,
     "_nota": "Colinas ao fundo à esquerda: altura máxima (fração da altura da casota); nunca passam da casota (margem)."
+  },
+  "pirilampos": {
+    "maximo": 6,
+    "_nota": "Número máximo de pirilampos (evento 'pirilampos' em eventos.json)."
   }
 }
