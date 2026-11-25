@@ -127,7 +127,7 @@ class Handler(SimpleHTTPRequestHandler):
         if root_is_overlay():
             self._json(409, {
                 "ok": False,
-                "erro": "overlay ativo: a gravação não persistiria. Desative o overlay (deploy/overlay-off.sh).",
+                "erro": "overlay ativo: a gravação não persistiria. Desative o overlay (sudo raspi-config → Performance → Overlay File System) e grave de novo.",
             })
             return
         try:

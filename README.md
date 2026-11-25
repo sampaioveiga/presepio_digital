@@ -47,7 +47,6 @@ src/render/               camadas: céu, estrela cadente, Estrela de Belém, anj
 src/figures/              figuras em path SVG, por partes (família, animais, visitantes)
 src/ui/                   calibração (homografia), debug, mensagens
 server/serve.py           servidor local (só biblioteca standard do Python)
-deploy/                   (marco 3) scripts para o Raspberry Pi
 ```
 
 ## Princípios
