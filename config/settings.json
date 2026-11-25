@@ -12,7 +12,13 @@
     "madrugada",
     "contraste"
   ],
-  "_temas": "Temas disponíveis (ficheiros em config/themes/). A tecla T alterna entre eles.",
+  "_temas": "Temas disponíveis (ficheiros em config/themes/), pela ordem da rotação. A tecla T passa ao seguinte.",
+  "rodarTemas": true,
+  "_rodarTemas": "true = muda de tema no fim de cada ciclo (1-2-3-4-1…), começando em 'tema'. false = fica sempre em 'tema'.",
+  "transicaoTemaSeg": 60,
+  "_transicaoTemaSeg": "Duração da transição entre temas, em segundos, centrada na emenda do ciclo (metade antes, metade depois).",
+  "transicaoPassos": 40,
+  "_transicaoPassos": "Em quantos degraus a transição é aplicada. Mais = mais suave, mas refaz os brilhos mais vezes (pode custar um frame em cada degrau no Pi).",
   "brilhoGlobal": 1.0,
   "_brilhoGlobal": "0.0 a 1.0. Escurece tudo por igual. Para afinar elementos individuais, ver o tema.",
   "fpsMaximo": 30,
@@ -23,5 +29,6 @@
   "_velocidadeRapida": "Multiplicador do modo acelerado (tecla F). 6 = ciclo de 15 min em 2,5 minutos.",
   "semente": 2026,
   "_semente": "Número que define a disposição das estrelas e os momentos dos eventos aleatórios. Mudar para outra disposição.",
-  "debugAoArrancar": false
+  "debugAoArrancar": false,
+  "_tema": "Tema do primeiro ciclo depois de arrancar (ou ?tema= no endereço)."
 }

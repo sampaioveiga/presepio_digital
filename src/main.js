@@ -7,6 +7,7 @@
 import { Clock } from './core/clock.js';
 import { loadConfig } from './core/config.js';
 import { Events } from './core/events.js';
+import { ThemeRotation } from './core/themes.js';
 import { Vida } from './core/vida.js';
 import { Layout } from './core/layout.js';
 import { clamp } from './core/math.js';
@@ -73,13 +74,15 @@ async function start() {
   const themed = [sky, shooting, star, angel, shepherds, magi, family];
 
   // ---------- temas ----------
+  // Um tema por ciclo (1-2-3-4-1…), com transição suave na emenda.
+  const rotation = new ThemeRotation(cfg.themeNames, cfg.themes, settings, cycleSeconds);
   let themeName = params.get('tema') || settings.tema || cfg.themeNames[0];
   if (!cfg.themes[themeName]) themeName = cfg.themeNames[0];
-  const applyTheme = (name) => {
-    themeName = name;
-    for (const r of themed) r.setTheme(cfg.themes[name]);
+  rotation.setCurrent(themeName, 0);
+  const applyTheme = (theme) => {
+    for (const r of themed) r.setTheme(theme);
   };
-  applyTheme(themeName);
+  applyTheme(rotation.update(clock.t, clock.loops, cycleSeconds) || cfg.themes[themeName]);
 
   // ---------- calibração ----------
   const calibration = new Calibration({
@@ -129,8 +132,10 @@ async function start() {
     } else if (k === 'g' || k === 'G') {
       jumpBox.show();
     } else if (k === 't' || k === 'T') {
-      const i = cfg.themeNames.indexOf(themeName);
-      applyTheme(cfg.themeNames[(i + 1) % cfg.themeNames.length]);
+      // Passa já ao tema seguinte; a rotação continua a partir dele.
+      const cur = cfg.themeNames.indexOf(rotation.nameAt(clock.loops));
+      themeName = cfg.themeNames[(cur + 1) % cfg.themeNames.length];
+      rotation.setCurrent(themeName, clock.loops);
       toast.show(`Tema: ${cfg.themes[themeName].nome || themeName}`);
     } else if (k === 'ArrowRight' || k === 'ArrowLeft') {
       const step = (e.shiftKey ? 5 : 1) * (k === 'ArrowRight' ? 1 : -1);
@@ -168,6 +173,8 @@ async function start() {
     const t = clock.t;
     const minute = t / 60;
     vida.update(t, H / 720);
+    const nextTheme = rotation.update(t, clock.loops, cycleSeconds);
+    if (nextTheme) applyTheme(nextTheme);
 
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
@@ -196,7 +203,7 @@ async function start() {
     if (debug.visible) {
       debugInfo.t = t;
       debugInfo.phase = timeline.phaseAt(minute).name;
-      debugInfo.theme = themeName;
+      debugInfo.theme = rotation.current;
       debugInfo.speed = clock.speed;
       for (const tv of trackValues) tv[1] = timeline.value(tv[0], minute);
       debugInfo.events = events;
@@ -210,7 +217,7 @@ async function start() {
   if (params.has('medir')) setTimeout(() => bench.start(vida.on ? 'vida ligada' : 'vida desligada'), 3000);
 
   // Acesso pela consola do browser, útil para testes.
-  window.presepio = { clock, timeline, layout, calibration, applyTheme, events, vida, bench };
+  window.presepio = { clock, timeline, layout, calibration, applyTheme, rotation, events, vida, bench };
 }
 
 start();

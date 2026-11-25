@@ -12,8 +12,11 @@ o programa ignora-as.
 | Chave | Significado |
 |---|---|
 | `resolucao.largura` / `altura` | resolução interna do desenho. Usar a resolução **nativa** do projetor |
-| `tema` | tema ao arrancar (`noite`, `crepusculo`, `madrugada` ou `contraste`) |
-| `temas` | temas disponíveis para a tecla T (um ficheiro por tema em `config/themes/`) |
+| `tema` | tema do primeiro ciclo depois de arrancar (`noite`, `crepusculo`, `madrugada` ou `contraste`) |
+| `temas` | temas disponíveis, **pela ordem da rotação** (um ficheiro por tema em `config/themes/`) |
+| `rodarTemas` | `true`: no fim de cada ciclo passa ao tema seguinte (1-2-3-4-1…); `false`: fica sempre em `tema` |
+| `transicaoTemaSeg` | duração da transição suave entre temas (60 s), metade antes e metade depois da emenda |
+| `transicaoPassos` | em quantos degraus a transição é aplicada (40); mais = mais suave, mas refaz os brilhos mais vezes |
 | `brilhoGlobal` | 0–1, escurece tudo por igual |
 | `fpsMaximo` | limite de FPS (30 poupa o Pi; 0 = sem limite) |
 | `minutoInicial` | onde começa o ciclo ao arrancar |

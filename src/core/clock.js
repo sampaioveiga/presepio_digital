@@ -9,6 +9,7 @@ export class Clock {
     this.t = 0;
     this.speed = 1;
     this.last = null;
+    this.loops = 0; // ciclos completos desde o arranque (para rodar os temas)
     this.jump(startSeconds);
   }
 
@@ -20,7 +21,9 @@ export class Clock {
     // Proteção contra saltos (separador em segundo plano, pausa do sistema).
     if (!(dt > 0)) dt = 0;
     if (dt > 1) dt = 1;
-    this.t = (this.t + dt * this.speed) % this.cycle;
+    const next = this.t + dt * this.speed;
+    if (next >= this.cycle) this.loops += Math.floor(next / this.cycle);
+    this.t = next % this.cycle;
     return dt;
   }
 

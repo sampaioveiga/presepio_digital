@@ -21,7 +21,7 @@ escuta em `127.0.0.1` e não faz pedidos para fora.
 | Parâmetro | Efeito |
 |---|---|
 | `?minuto=22` | começa no minuto 22 |
-| `?tema=crepusculo` | força um tema |
+| `?tema=crepusculo` | tema do primeiro ciclo (depois os temas rodam a cada ciclo) |
 | `?debug` | mostra o overlay de debug |
 | `?calibrar` | arranca no modo de calibração |
 | `?semvida` | arranca com os efeitos de vida desligados (como a tecla V) |
