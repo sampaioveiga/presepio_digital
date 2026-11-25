@@ -1,32 +1,50 @@
 {
   "_nota": "Tema CREPÚSCULO: céu em degradê com silhuetas escuras recortadas. Cores em #RRGGBB.",
   "nome": "Crepúsculo",
-
   "ceu": {
     "tipo": "degrade",
-    "cores": [[0, "#02040d"], [0.5, "#081634"], [0.8, "#18346a"], [1, "#35609e"]],
+    "cores": [
+      [
+        0,
+        "#02040d"
+      ],
+      [
+        0.5,
+        "#081634"
+      ],
+      [
+        0.8,
+        "#18346a"
+      ],
+      [
+        1,
+        "#35609e"
+      ]
+    ],
     "_cores": "Lista de [posição, cor]: 0 = topo da imagem, 1 = horizonte."
   },
-  "chao": { "cor": "#03050b" },
-
+  "chao": {
+    "cor": "#03050b"
+  },
   "estrelas": {
     "cor": "#ffffff",
     "brilho": 0.85,
     "cintilacao": 0.4,
     "desvanecerHorizonte": 0.85
   },
-
   "estrelaBelem": {
     "cor": "#fffbe8",
     "corHalo": "#ffe2a0",
     "brilho": 1.0,
     "raioHalo": 3.0
   },
-
   "figuras": {
     "brilho": 1.0,
     "aureolas": true,
-    "contorno": { "cor": "#000000", "largura": 0 },
+    "contorno": {
+      "cor": "#000000",
+      "largura": 0
+    },
     "cores": {
       "manto_maria": "#070a14",
       "veste_maria": "#090c16",
@@ -37,13 +55,31 @@
       "madeira": "#06080e",
       "palha": "#0c0f19",
       "panos": "#0e121d",
-      "aureola": "#d9b866"
+      "aureola": "#d9b866",
+      "padrao": "#080b14",
+      "_padrao": "Cor de todos os papéis que não estão nesta lista: aqui, tudo silhueta escura.",
+      "luz_lanterna": "#ffcf70",
+      "asas": "#0b0f1c",
+      "asa_tras": "#070a14"
     }
   },
-
   "luzManjedoura": {
     "cor": "#ffbf60",
     "brilho": 0.7,
     "raio": 0.5
+  },
+  "anjo": {
+    "corBrilho": "#c8d8ff",
+    "brilho": 0.75,
+    "raio": 1.0
+  },
+  "lanterna": {
+    "cor": "#ffb347",
+    "brilho": 0.85,
+    "raio": 0.5
+  },
+  "estrelaCadente": {
+    "cor": "#ffffff",
+    "brilho": 0.8
   }
 }

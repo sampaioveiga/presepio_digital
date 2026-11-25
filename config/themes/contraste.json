@@ -1,0 +1,109 @@
+{
+  "_nota": "Tema CONTRASTE: para projetores fracos ou salas com alguma luz. Cores claras e saturadas, contorno grosso. Cores em #RRGGBB.",
+  "nome": "Contraste",
+  "ceu": {
+    "tipo": "solido",
+    "cor": "#000000"
+  },
+  "chao": {
+    "cor": "#000000"
+  },
+  "estrelas": {
+    "cor": "#fff4dc",
+    "brilho": 1.0,
+    "cintilacao": 0.3,
+    "_cintilacao": "0 = estrelas fixas, 1 = cintilação máxima.",
+    "desvanecerHorizonte": 0,
+    "_desvanecerHorizonte": "Quanto as estrelas perdem brilho junto ao horizonte (0 a 1)."
+  },
+  "estrelaBelem": {
+    "cor": "#fff6d0",
+    "corHalo": "#ffcf6e",
+    "brilho": 1.0,
+    "raioHalo": 3.6,
+    "_raioHalo": "Raio do halo em múltiplos do tamanho da estrela."
+  },
+  "figuras": {
+    "brilho": 1.15,
+    "aureolas": true,
+    "contorno": {
+      "cor": "#000000",
+      "largura": 3.5
+    },
+    "_contorno": "Linha escura entre partes das figuras (em unidades da figura; 0 = sem contorno).",
+    "cores": {
+      "manto_maria": "#4f82d0",
+      "veste_maria": "#e9dcc4",
+      "veste_jose": "#a8703e",
+      "manto_jose": "#7a5232",
+      "pele": "#f2cf9c",
+      "cabelo": "#8a6a4a",
+      "madeira": "#8c5a2c",
+      "palha": "#e6bb55",
+      "panos": "#fff3da",
+      "aureola": "#ffd978",
+      "pelo_boi": "#8a6b4e",
+      "chifre": "#e8dcc0",
+      "focinho": "#c9a48a",
+      "pelo_burro": "#8f8a86",
+      "focinho_burro": "#d6d0c8",
+      "crina": "#4e4a47",
+      "olho": "#1a1410",
+      "la": "#f1ece0",
+      "cara_ovelha": "#4a3c34",
+      "patas_ovelha": "#3a302a",
+      "pernas": "#b58a62",
+      "cinto": "#5a3a1e",
+      "metal": "#5c5550",
+      "luz_lanterna": "#ffd27a",
+      "tunica_pastor1": "#9c8a5c",
+      "capa_pastor1": "#6b5a3a",
+      "lenco_pastor1": "#d8cdb0",
+      "tunica_pastor2": "#7d8a6a",
+      "capa_pastor2": "#5d4b3a",
+      "lenco_pastor2": "#b85a3c",
+      "veste_mago1": "#9b2f3a",
+      "manto_mago1": "#5a1f4a",
+      "pele_mago1": "#f0cfa0",
+      "barba_mago1": "#eeeeea",
+      "presente_mago1": "#e8b84a",
+      "veste_mago2": "#2f6f8f",
+      "manto_mago2": "#7a3f1f",
+      "pele_mago2": "#e2b583",
+      "presente_mago2": "#c9c3b5",
+      "veste_mago3": "#3f7d4a",
+      "manto_mago3": "#c48a2a",
+      "pele_mago3": "#7a4e30",
+      "barba_mago3": "#1e1712",
+      "presente_mago3": "#b07a3a",
+      "ouro": "#e8c25a",
+      "veste_anjo": "#f4f1ea",
+      "asas": "#ffffff",
+      "asa_tras": "#cfd6e6",
+      "cabelo_anjo": "#e8c27a",
+      "padrao": "#888888"
+    }
+  },
+  "luzManjedoura": {
+    "cor": "#ffc76a",
+    "brilho": 1.0,
+    "raio": 0.6,
+    "_raio": "Raio do brilho em frações da altura da casota."
+  },
+  "anjo": {
+    "corBrilho": "#d8e4ff",
+    "brilho": 0.7,
+    "raio": 0.9,
+    "_raio": "Raio do brilho em alturas do anjo."
+  },
+  "lanterna": {
+    "cor": "#ffb347",
+    "brilho": 0.9,
+    "raio": 0.45,
+    "_raio": "Raio do brilho em alturas do pastor."
+  },
+  "estrelaCadente": {
+    "cor": "#ffffff",
+    "brilho": 0.9
+  }
+}

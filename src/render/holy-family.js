@@ -1,22 +1,52 @@
-// Personagens fixas: Sagrada Família e o brilho da manjedoura.
-// (No marco 2 juntam-se o boi, o burro e as micro-animações.)
+// Interior da casota: boi e burro (atrás), brilho da manjedoura e a Sagrada
+// Família, com micro-animações lentas (cabeças, cauda, orelhas).
+// Todos os movimentos são funções do tempo do ciclo com períodos que dividem
+// a hora; os gestos ocasionais vêm dos eventos (boiCabeca, burroOrelhas).
 
-import { glowSprite, loopFrequency, scaleColor } from '../core/math.js';
+import { TAU, glowSprite, loopFrequency, scaleColor } from '../core/math.js';
+import { BOI, BURRO } from '../figures/animals.js';
 import { buildFigure, drawFigure, figureStyle } from '../figures/figure.js';
 import { JOSE, MANJEDOURA, MARIA, MENINO_CENTRO } from '../figures/holy-family.js';
 
 const W_GLOW = loopFrequency(8);
+const W_MARIA = loopFrequency(14);
+const W_JOSE = loopFrequency(17);
+const W_MENINO = loopFrequency(7);
+const W_RUMINAR = loopFrequency(2.4);
+const W_CAUDA = loopFrequency(11);
+const W_BURRO = loopFrequency(13);
+const W_ORELHAS = loopFrequency(5);
+
+// 0 → 1 → 0, suave (para gestos).
+const bump = (k) => {
+  const s = Math.sin(Math.PI * k);
+  return s * s;
+};
 
 export class HolyFamily {
-  constructor(scene) {
-    this.cfg = scene.sagradaFamilia || {};
+  constructor(scene, events) {
+    this.cfg = { ...(scene.animais || {}), ...(scene.sagradaFamilia || {}) };
+    this.anim = scene.microAnimacoes || {};
     this.figs = {
+      boi: buildFigure(BOI),
+      burro: buildFigure(BURRO),
       maria: buildFigure(MARIA),
       jose: buildFigure(JOSE),
       manjedoura: buildFigure(MANJEDOURA),
     };
-    // Ordem de desenho (de trás para a frente).
-    this.order = ['jose', 'maria', 'manjedoura'];
+    this.behind = ['boi', 'burro'];
+    this.front = ['jose', 'maria', 'manjedoura'];
+    this.evBoi = events.get('boiCabeca');
+    this.evBurro = events.get('burroOrelhas');
+    // Poses reutilizadas (sem alocar por frame).
+    this.poses = {
+      maria: { cabeca: { rot: 0, dx: 0, dy: 0 } },
+      jose: { cabeca: { rot: 0, dx: 0, dy: 0 } },
+      manjedoura: { cabeca: { rot: 0, dx: 0, dy: 0 } },
+      boi: { cabeca: { rot: 0, dx: 0, dy: 0 }, cauda: { rot: 0, dx: 0, dy: 0 } },
+      burro: { cabeca: { rot: 0, dx: 0, dy: 0 }, orelhas: { rot: 0, dx: 0, dy: 0 }, cauda: { rot: 0, dx: 0, dy: 0 } },
+    };
+    this._p = { x: 0, y: 0, h: 0, flip: false };
   }
 
   setTheme(theme) {
@@ -32,16 +62,52 @@ export class HolyFamily {
 
   _place(name, layout) {
     const p = this.cfg[name] || {};
-    return {
-      x: layout.px(p.x ?? 0.5),
-      y: layout.py(p.y ?? 1),
-      h: layout.size(p.altura ?? 0.4),
-      flip: !!p.espelhar,
-    };
+    const o = this._p;
+    o.x = layout.px(p.x ?? 0.5);
+    o.y = layout.py(p.y ?? 1);
+    o.h = layout.size(p.altura ?? 0.4);
+    o.flip = !!p.espelhar;
+    o.visible = p.mostrar !== false;
+    return o;
+  }
+
+  _animate(t) {
+    const A = Number(this.anim.intensidade ?? 1);
+    const P = this.poses;
+    P.maria.cabeca.rot = A * 0.05 * Math.sin(W_MARIA * t);
+    P.jose.cabeca.rot = A * 0.04 * Math.sin(W_JOSE * t + 1.3);
+    P.manjedoura.cabeca.dx = A * 0.8 * Math.sin(W_MENINO * t);
+
+    // Boi: rumina (cabeça mexe muito pouco) e de vez em quando levanta a
+    // cabeça para a estrela.
+    let boiHead = A * 0.015 * Math.sin(W_RUMINAR * t);
+    const kb = this.evBoi.at(t);
+    if (kb >= 0) boiHead -= 0.28 * bump(kb);
+    P.boi.cabeca.rot = boiHead;
+    P.boi.cauda.rot = A * 0.12 * Math.sin(W_CAUDA * t);
+
+    // Burro: cabeça lenta; orelhas com um tremor ocasional.
+    P.burro.cabeca.rot = A * 0.03 * Math.sin(W_BURRO * t);
+    let ears = A * 0.04 * Math.sin(W_ORELHAS * t);
+    const ko = this.evBurro.at(t);
+    if (ko >= 0) ears += 0.3 * Math.sin(ko * TAU * 3) * bump(ko);
+    P.burro.orelhas.rot = ears;
+    P.burro.cauda.rot = A * 0.1 * Math.sin(W_CAUDA * t + 2);
+  }
+
+  _drawList(ctx, list, layout) {
+    for (const name of list) {
+      const p = this._place(name, layout);
+      if (!p.visible) continue;
+      drawFigure(ctx, this.figs[name], this.style, p.x, p.y, p.h, p.flip, this.poses[name]);
+    }
   }
 
   draw(ctx, t, glowIntensity, layout) {
-    // Brilho da manjedoura, por trás das figuras.
+    this._animate(t);
+    this._drawList(ctx, this.behind, layout);
+
+    // Brilho da manjedoura: por cima dos animais, por trás da família.
     const m = this._place('manjedoura', layout);
     const fig = this.figs.manjedoura;
     const s = m.h / fig.height;
@@ -57,9 +123,6 @@ export class HolyFamily {
       ctx.globalCompositeOperation = 'source-over';
     }
 
-    for (const name of this.order) {
-      const p = this._place(name, layout);
-      drawFigure(ctx, this.figs[name], this.style, p.x, p.y, p.h, p.flip);
-    }
+    this._drawList(ctx, this.front, layout);
   }
 }

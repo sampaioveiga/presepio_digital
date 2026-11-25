@@ -1,10 +1,8 @@
 {
   "_nota": "Posições e tamanhos, sempre RELATIVOS à casota marcada na calibração. Ver docs/CONFIG.md.",
   "_unidades": "x: 0 = lado esquerdo da casota, 1 = lado direito (valores <0 ou >1 ficam fora dela). y: 0 = topo da casota, 1 = base. 'altura' = altura da figura em frações da altura da casota.",
-
   "horizonte": 1.0,
   "_horizonte": "Linha do horizonte (y, unidades da casota). 1.0 = alinhado com a base da casota.",
-
   "estrelas": {
     "quantidade": 260,
     "raioMin": 0.6,
@@ -15,17 +13,130 @@
     "margemCasota": 0.06,
     "_margemCasota": "Não desenhar estrelas sobre a casota, com esta margem (fração da largura da casota)."
   },
-
   "estrelaBelem": {
     "x": 0.5,
     "y": -0.6,
     "tamanho": 0.09,
     "_tamanho": "Raio do núcleo + raios, em frações da altura da casota."
   },
-
   "sagradaFamilia": {
-    "maria":      { "x": 0.2, "y": 0.97, "altura": 0.40, "espelhar": false },
-    "jose":       { "x": 0.84, "y": 0.97, "altura": 0.60, "espelhar": false },
-    "manjedoura": { "x": 0.5, "y": 0.97, "altura": 0.22, "espelhar": false }
+    "maria": {
+      "x": 0.2,
+      "y": 0.97,
+      "altura": 0.4,
+      "espelhar": false
+    },
+    "jose": {
+      "x": 0.84,
+      "y": 0.97,
+      "altura": 0.6,
+      "espelhar": false
+    },
+    "manjedoura": {
+      "x": 0.5,
+      "y": 0.97,
+      "altura": 0.22,
+      "espelhar": false
+    }
+  },
+  "animais": {
+    "_nota": "Deitados atrás da manjedoura. 'mostrar': false para esconder um.",
+    "boi": {
+      "x": 0.15,
+      "y": 0.88,
+      "altura": 0.44,
+      "espelhar": false
+    },
+    "burro": {
+      "x": 0.8,
+      "y": 0.88,
+      "altura": 0.48,
+      "espelhar": true
+    }
+  },
+  "microAnimacoes": {
+    "intensidade": 1.0,
+    "_intensidade": "Multiplica os movimentos lentos (cabeças, cauda, orelhas). 0 = figuras paradas."
+  },
+  "anjo": {
+    "x": -0.25,
+    "y": -0.12,
+    "altura": 0.5,
+    "espelhar": false,
+    "_nota": "x, y = posição dos pés (a pairar). Presença controlada pela pista 'anjo' da linha do tempo."
+  },
+  "pastores": {
+    "_nota": "Entram pelo 'lado' do ecrã, andam até às posições x indicadas e voltam a sair. 'atraso' (0 a 0.9) faz uma figura chegar mais tarde e sair mais cedo.",
+    "pista": "pastores",
+    "lado": "esquerda",
+    "passoSeg": 1.4,
+    "membros": [
+      {
+        "figura": "ovelha",
+        "x": -0.15,
+        "y": 1.0,
+        "altura": 0.17,
+        "atraso": 0.0
+      },
+      {
+        "figura": "pastor1",
+        "x": -0.36,
+        "y": 0.99,
+        "altura": 0.6,
+        "atraso": 0.03
+      },
+      {
+        "figura": "ovelha",
+        "x": -0.55,
+        "y": 1.0,
+        "altura": 0.15,
+        "atraso": 0.06
+      },
+      {
+        "figura": "ovelha",
+        "x": -0.72,
+        "y": 0.99,
+        "altura": 0.16,
+        "atraso": 0.1
+      },
+      {
+        "figura": "pastor2",
+        "x": -0.92,
+        "y": 0.99,
+        "altura": 0.55,
+        "atraso": 0.14
+      }
+    ],
+    "_espaco": "Com a calibração atual há cerca de 1.1 larguras de casota livres à esquerda; se ficarem cortados, aproximar os x de 0."
+  },
+  "magos": {
+    "_nota": "Os três Reis Magos, a entrar pela direita.",
+    "pista": "magos",
+    "lado": "direita",
+    "passoSeg": 1.8,
+    "membros": [
+      {
+        "figura": "mago1",
+        "x": 1.17,
+        "y": 0.995,
+        "altura": 0.6,
+        "atraso": 0.0
+      },
+      {
+        "figura": "mago2",
+        "x": 1.47,
+        "y": 0.985,
+        "altura": 0.64,
+        "atraso": 0.06
+      },
+      {
+        "figura": "mago3",
+        "x": 1.77,
+        "y": 0.99,
+        "altura": 0.6,
+        "atraso": 0.12
+      }
+    ],
+    "_espaco": "Com a calibração atual há cerca de 1 largura de casota livre à direita."
   }
 }

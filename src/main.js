@@ -6,11 +6,15 @@
 
 import { Clock } from './core/clock.js';
 import { loadConfig } from './core/config.js';
+import { Events } from './core/events.js';
 import { Layout } from './core/layout.js';
 import { clamp } from './core/math.js';
 import { Timeline } from './core/timeline.js';
+import { Angel } from './render/angel.js';
 import { BethlehemStar } from './render/bethlehem-star.js';
 import { HolyFamily } from './render/holy-family.js';
+import { Procession } from './render/procession.js';
+import { ShootingStar } from './render/shooting-star.js';
 import { Sky } from './render/sky.js';
 import { Calibration } from './ui/calibration.js';
 import { DebugOverlay, JumpBox, Toast, showError } from './ui/hud.js';
@@ -51,11 +55,17 @@ async function start() {
   const clock = new Clock(cycleSeconds, startMinute * 60);
   const fastSpeed = Number(settings.velocidadeRapida) || 24;
 
+  const seed = Number(settings.semente) || 1;
+  const events = new Events(cfg.events, seed, cycleSeconds);
   const layout = new Layout(W, H, cfg.scene);
-  const sky = new Sky(W, H, cfg.scene, Number(settings.semente) || 1, cycleSeconds);
+  const sky = new Sky(W, H, cfg.scene, seed, cycleSeconds);
+  const shooting = new ShootingStar(events);
   const star = new BethlehemStar(cfg.scene);
-  const family = new HolyFamily(cfg.scene);
-  const themed = [sky, star, family];
+  const angel = new Angel(cfg.scene);
+  const shepherds = new Procession(cfg.scene.pastores, timeline, events, cycleSeconds);
+  const magi = new Procession(cfg.scene.magos, timeline, events, cycleSeconds);
+  const family = new HolyFamily(cfg.scene, events);
+  const themed = [sky, shooting, star, angel, shepherds, magi, family];
 
   // ---------- temas ----------
   let themeName = params.get('tema') || settings.tema || cfg.themeNames[0];
@@ -102,6 +112,9 @@ async function start() {
     } else if (k === 'f' || k === 'F') {
       clock.speed = clock.speed === 1 ? fastSpeed : 1;
       toast.show(clock.speed === 1 ? 'Velocidade normal' : `Modo acelerado ×${fastSpeed}`);
+    } else if (k === 'e' || k === 'E') {
+      const name = events.triggerNext(clock.t);
+      toast.show(name ? `Evento: ${name}` : 'Não há eventos configurados');
     } else if (k === 'g' || k === 'G') {
       jumpBox.show();
     } else if (k === 't' || k === 'T') {
@@ -130,7 +143,7 @@ async function start() {
   let lastDraw = -Infinity;
   const trackNames = [...timeline.tracks.keys()];
   const trackValues = trackNames.map((n) => [n, 0]); // reutilizado (sem alocar por frame)
-  const debugInfo = { t: 0, phase: '', theme: '', speed: 1, tracks: trackValues };
+  const debugInfo = { t: 0, phase: '', theme: '', speed: 1, tracks: trackValues, events: null };
 
   function frame(now) {
     requestAnimationFrame(frame);
@@ -147,8 +160,13 @@ async function start() {
 
     // Camadas, de trás para a frente.
     sky.drawBackground(ctx, layout);
-    sky.drawStars(ctx, t, timeline.value('estrelas', minute), layout);
+    const starsVisible = timeline.value('estrelas', minute);
+    sky.drawStars(ctx, t, starsVisible, layout);
+    shooting.draw(ctx, t, starsVisible, layout);
     star.draw(ctx, t, timeline.value('estrelaBelem', minute), layout);
+    angel.draw(ctx, t, timeline.value('anjo', minute), layout);
+    shepherds.draw(ctx, t, layout);
+    magi.draw(ctx, t, layout);
     family.draw(ctx, t, timeline.value('luzManjedoura', minute), layout);
 
     if (brightness < 1) {
@@ -166,13 +184,14 @@ async function start() {
       debugInfo.theme = themeName;
       debugInfo.speed = clock.speed;
       for (const tv of trackValues) tv[1] = timeline.value(tv[0], minute);
+      debugInfo.events = events;
     }
     debug.frame(now, debugInfo);
   }
   requestAnimationFrame(frame);
 
   // Acesso pela consola do browser, útil para testes.
-  window.presepio = { clock, timeline, layout, calibration, applyTheme };
+  window.presepio = { clock, timeline, layout, calibration, applyTheme, events };
 }
 
 start();

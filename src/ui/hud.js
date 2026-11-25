@@ -57,6 +57,10 @@ export class DebugOverlay {
       '',
     ];
     for (const [name, v] of info.tracks) lines.push(`${name.padEnd(14)} ${v.toFixed(2)}`);
+    if (info.events) {
+      const active = info.events.activeList(info.t);
+      lines.push('', `eventos: ${active.length ? active.join(', ') : '—'}`);
+    }
     this.el.textContent = lines.join('\n');
   }
 }

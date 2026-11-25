@@ -10,7 +10,7 @@ export const MARIA = {
   name: 'maria',
   height: 70,
   parts: [
-    { id: 'aureola', role: 'aureola', halo: true, evenodd: true, d: ring(9, -57, 15, 3) },
+    { id: 'aureola', group: 'cabeca', role: 'aureola', halo: true, evenodd: true, d: ring(9, -57, 15, 3) },
     {
       id: 'manto',
       role: 'manto_maria',
@@ -37,7 +37,7 @@ export const JOSE = {
   name: 'jose',
   height: 104,
   parts: [
-    { id: 'aureola', role: 'aureola', halo: true, evenodd: true, d: ring(1, -88, 16, 3) },
+    { id: 'aureola', group: 'cabeca', role: 'aureola', halo: true, evenodd: true, d: ring(1, -88, 16, 3) },
     {
       id: 'cajado',
       role: 'madeira',
@@ -57,6 +57,7 @@ export const JOSE = {
     { id: 'cabeca', role: 'pele', pivot: [0, -78], d: circle(0, -86, 9) },
     {
       id: 'cabelo',
+      group: 'cabeca',
       role: 'cabelo',
       pivot: [0, -78],
       d: 'M -8 -90 C -6 -99 8 -99 10 -89 C 11 -82 10 -77 7 -74 C 6 -81 4 -88 -8 -90 Z M -9 -83 C -10 -74 -2 -70 5 -76 C 2 -79 -2 -81 -4 -84 Z',
@@ -87,7 +88,7 @@ export const MANJEDOURA = {
       role: 'palha',
       d: 'M -32 -30 Q -25 -40 -17 -33 Q -9 -42 0 -33 Q 9 -42 17 -33 Q 25 -40 32 -30 Z',
     },
-    { id: 'aureola', role: 'aureola', halo: true, evenodd: true, d: ring(-14, -38, 10.5, 2.5) },
+    { id: 'aureola', group: 'cabeca', role: 'aureola', halo: true, evenodd: true, d: ring(-14, -38, 10.5, 2.5) },
     { id: 'panos', role: 'panos', d: ellipse(3, -36, 15, 6.5) },
     { id: 'cabeca', role: 'pele', pivot: [-14, -38], d: circle(-14, -38, 5.5) },
   ],

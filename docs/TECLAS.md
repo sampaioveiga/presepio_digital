@@ -9,7 +9,8 @@
 | `1`…`5` | saltar para o início da fase 1…5 da linha do tempo |
 | `0` | saltar para o minuto 0 |
 | `→` / `←` | avançar / recuar 1 minuto (com Shift: 5 minutos) |
-| `T` | alternar o tema (noite / crepúsculo) |
+| `T` | alternar o tema (noite → crepúsculo → madrugada → contraste) |
+| `E` | forçar um evento agora, para testar (cada toque passa ao seguinte: estrela cadente, ovelha a pastar, orelhas do burro, cabeça do boi) |
 | `D` | mostrar ou esconder o overlay de debug (minuto, fase, FPS, tema, valores das pistas) |
 | `C` | entrar ou sair do modo de calibração |
 

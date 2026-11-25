@@ -12,13 +12,13 @@ o programa ignora-as.
 | Chave | Significado |
 |---|---|
 | `resolucao.largura` / `altura` | resolução interna do desenho. Usar a resolução **nativa** do projetor |
-| `tema` | tema ao arrancar (`noite` ou `crepusculo`) |
+| `tema` | tema ao arrancar (`noite`, `crepusculo`, `madrugada` ou `contraste`) |
 | `temas` | temas disponíveis para a tecla T (um ficheiro por tema em `config/themes/`) |
 | `brilhoGlobal` | 0–1, escurece tudo por igual |
 | `fpsMaximo` | limite de FPS (30 poupa o Pi; 0 = sem limite) |
 | `minutoInicial` | onde começa o ciclo ao arrancar |
 | `velocidadeRapida` | multiplicador da tecla F (24 = 1 h em 2,5 min) |
-| `semente` | muda a disposição das estrelas (e, mais tarde, dos eventos aleatórios) |
+| `semente` | muda a disposição das estrelas e os momentos dos eventos aleatórios |
 | `debugAoArrancar` | mostra o overlay de debug logo ao arrancar |
 
 ## `timeline.json`: linha do tempo
@@ -36,7 +36,8 @@ o programa ignora-as.
 | `estrelas` | fração de estrelas visíveis (as estrelas aparecem uma a uma) |
 | `estrelaBelem` | intensidade da Estrela de Belém |
 | `luzManjedoura` | brilho à volta do Menino |
-| `anjo`, `pastores`, `magos` | presença e progresso das visitas (marco 2) |
+| `anjo` | presença do anjo (0 = invisível, 1 = presente; aparece e desaparece suavemente) |
+| `pastores`, `magos` | progresso das procissões: 0 = fora do ecrã, 1 = no lugar. Quando a pista sobe, entram; quando desce, viram-se e saem |
 
 ## `scene.json`: posições
 
@@ -53,6 +54,45 @@ Outras chaves: `horizonte` (linha do chão), `estrelas` (quantidade, tamanhos,
 velocidade de cintilação, margem livre à volta da casota) e `estrelaBelem`
 (posição e tamanho).
 
+| Bloco | O que tem |
+|---|---|
+| `sagradaFamilia` | `maria`, `jose`, `manjedoura` |
+| `animais` | `boi` e `burro` (deitados atrás da manjedoura); `mostrar: false` esconde um |
+| `microAnimacoes.intensidade` | multiplica os movimentos lentos das figuras (0 = paradas) |
+| `anjo` | posição dos pés (`x`, `y`), `altura`, `espelhar` |
+| `pastores`, `magos` | procissões (ver abaixo) |
+
+### Procissões (`pastores`, `magos`)
+
+- `pista`: pista da linha do tempo que controla o progresso.
+- `lado`: `esquerda` ou `direita`, o lado do ecrã por onde entram e saem.
+- `passoSeg`: duração de um passo, em segundos.
+- `membros`: lista de figuras. `figura` é uma de `pastor1` (com cajado),
+  `pastor2` (com lanterna), `ovelha`, `mago1` (ouro), `mago2` (incenso),
+  `mago3` (mirra). `x`, `y` e `altura` são a posição **final**, junto à
+  casota. `atraso` (0 a 0.9) faz essa figura chegar mais tarde e sair mais
+  cedo. As figuras com `y` maior ficam à frente.
+- O espaço livre ao lado da casota depende da calibração. Se uma figura
+  ficar cortada pela borda, aproximar o seu `x` de 0 (esquerda) ou de 1
+  (direita), ou reduzir a `altura`.
+
+## `eventos.json`: eventos ocasionais
+
+Cada evento tem `ativo`, `intervaloSeg`, `probabilidade` (0 a 1),
+`duracaoSeg` e, opcionalmente, `minutos: [início, fim]`. O ciclo divide-se em
+janelas de `intervaloSeg` segundos; em cada janela há um evento com a
+probabilidade dada, num instante sorteado. O sorteio depende só da `semente`,
+por isso o mesmo minuto mostra sempre o mesmo e a emenda 60→0 não salta.
+
+| Evento | O que acontece |
+|---|---|
+| `estrelaCadente` | um risco luminoso no céu, longe da casota |
+| `ovelhaPasta` | uma ovelha baixa a cabeça (só com os pastores no lugar) |
+| `burroOrelhas` | o burro abana as orelhas |
+| `boiCabeca` | o boi levanta a cabeça devagar |
+
+Para testar sem esperar: tecla `E`.
+
 ## `themes/*.json`: temas
 
 | Chave | Significado |
@@ -66,6 +106,24 @@ velocidade de cintilação, margem livre à volta da casota) e `estrelaBelem`
 | `figuras.aureolas` | `true` / `false` |
 | `figuras.contorno` | linha escura entre as partes (`largura` 0 = sem linha) |
 | `luzManjedoura` | `cor`, `brilho` e `raio` do brilho do Menino |
+| `anjo` | `corBrilho`, `brilho` e `raio` da luz à volta do anjo |
+| `lanterna` | `cor`, `brilho` e `raio` da luz da lanterna do pastor |
+| `estrelaCadente` | `cor`, `brilho`, `espessura` |
+
+Papéis de cor novos no marco 2: `pelo_boi`, `chifre`, `focinho`,
+`pelo_burro`, `focinho_burro`, `crina`, `olho`, `la`, `cara_ovelha`,
+`patas_ovelha`, `pernas`, `cinto`, `metal`, `luz_lanterna`,
+`tunica_pastor1/2`, `capa_pastor1/2`, `lenco_pastor1/2`,
+`veste_mago1/2/3`, `manto_mago1/2/3`, `pele_mago1/2/3`, `barba_mago1/3`,
+`presente_mago1/2/3`, `ouro`, `veste_anjo`, `asas`, `asa_tras`,
+`cabelo_anjo`.
+
+Um papel que não esteja no tema usa a cor `padrao` (o tema crepúsculo usa-a
+para pôr tudo em silhueta). Sem `padrao`, aparece a magenta, para se notar.
+
+Temas incluídos: **noite** (fundo preto), **crepusculo** (degradê azul e
+silhuetas), **madrugada** (degradê azul-noite com figuras de cor suave) e
+**contraste** (cores mais claras e contorno grosso, para projetores fracos).
 
 Para criar um tema novo, copiar um dos ficheiros, mudar as cores e
 acrescentar o nome à lista `temas` em `settings.json`.
