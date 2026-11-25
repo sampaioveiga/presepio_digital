@@ -54,7 +54,9 @@
         72,
         84
       ],
-      "_climaxSeg": "Dentro da ação: segundos em que a manjedoura e o feixe ficam no máximo."
+      "_climaxSeg": "Dentro da ação: segundos em que a manjedoura e o feixe ficam no máximo.",
+      "intervaloReisSeg": 18,
+      "_intervaloReisSeg": "Segundos entre cada Rei se ajoelhar (um a um)."
     },
     {
       "id": "retirada",
@@ -91,5 +93,13 @@
     "_luz": "A fogueira ilumina as figuras próximas (luzFiguras = força; alcanceLuz em alturas da casota).",
     "fumo": 0.16,
     "tamanhoNotas": 0.05
+  },
+  "efeitosReis": {
+    "ouro": 0.8,
+    "incenso": 0.35,
+    "mirra": 0.6,
+    "incensoMax": 12,
+    "luzClimax": 1.25,
+    "_nota": "Intensidade dos efeitos dos presentes (ouro a cintilar, incenso em espiral, mirra âmbar), máximo de partículas do incenso e brilho da manjedoura no clímax."
   }
 }

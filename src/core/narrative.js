@@ -187,6 +187,17 @@ export function derivedTracks(nar) {
   };
   return {
     anjo: (t) => presence('anunciacao', t),
+    // Clímax dos Reis: manjedoura e feixe no máximo durante alguns segundos.
+    climax: (t) => {
+      const r = nar.get('reis');
+      if (!r) return 0;
+      const [c0, c1] = Array.isArray(r.params.climaxSeg) ? r.params.climaxSeg : [r.act * 0.75, r.act * 0.9];
+      const a = r.actStart + c0, b = r.actStart + c1;
+      if (t < a - 5 || t > b + 7) return 0;
+      if (t < a) return ease((t - (a - 5)) / 5);
+      if (t <= b) return 1;
+      return 1 - ease((t - b) / 7);
+    },
     pastores: group('caminhada', 'retirada', false),
     magos: group('reis', 'retirada', true),
     reforcoEstrela: (t) => {

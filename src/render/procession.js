@@ -69,6 +69,7 @@ export class Procession {
         y: Number(m.y ?? 1),
         h: Number(m.altura ?? 0.5),
         delay: clamp(Number(m.atraso ?? 0), 0, 0.9),
+        cfg: m, // linha original da config (o realizador lê campos próprios, ex.: 'monta')
         phase: i * 1.7 + hash01(salt, i) * 2,
         wStep: loopFrequency(this.passoSeg * (STEP_K[kindOf(m.figura)] ?? 1), cycleSeconds),
         stepK: STEP_K[kindOf(m.figura)] ?? 1,
@@ -199,6 +200,7 @@ export class Procession {
       const q = this._progress(p, m.delay);
       const amp = this._amp(m, t);
       m.visible = this.director ? true : q > 0 || amp > 0;
+      m.sortY = m.y;
       if (!m.visible) continue;
 
       // Ao longe anda-se "mais devagar" (perspetiva): x segue u = 1-(1-q)^k.
@@ -209,7 +211,16 @@ export class Procession {
       m.hp = hp;
       const raise = depthOn ? (1 - m.depth) * Number(D.elevacaoLonge ?? 0.1) * layout.ch : 0;
       const plx = plxOn ? lerp(fLonge, fCasota, m.depth) : 0;
-      if (this.hills && this.cfg.origem === 'colinas') {
+      if (this.cfg.origem === 'longe') {
+        // Origem ao longe (sem colinas): pequeno, mais alto, a aproximar-se.
+        const C = this.cfg.longe || {};
+        const far = Number(C.escala ?? 0.42);
+        const fx = layout.px(Number(C.x ?? 1.6) + (m.x - this.groupX) * far * Number(C.espalhar ?? 0.8));
+        const fy = layout.py(m.y) - Number(C.elevacao ?? 0.12) * layout.ch;
+        m.px = lerp(fx, layout.px(m.x), u) + v.camX * plx;
+        m.py = lerp(fy, layout.py(m.y), u) + v.camY * plx;
+        m.hp = layout.size(m.h) * (depthOn ? lerp(far, 1, m.depth) : 1);
+      } else if (this.hills && this.cfg.origem === 'colinas') {
         // Origem nas colinas: o grupo, encolhido, está sobre a crista.
         const C = this.cfg.colinas || {};
         const far = Number(C.escala ?? 0.5);
@@ -367,31 +378,6 @@ export class Procession {
     this._ly = m.py + y * s;
   }
 
-  // Posição da luz da lanterna, seguindo o braço e o corpo.
-  _lightPoint(m) {
-    const fig = m.fig;
-    const s = m.hp / fig.height;
-    let x = fig.luz[0], y = fig.luz[1];
-    const arm = m.pose.braco;
-    if (arm && arm.rot) {
-      const px = 2, py = -66; // pivô do braço (visitors.js)
-      const c = Math.cos(arm.rot), n = Math.sin(arm.rot);
-      const dx = x - px, dy = y - py;
-      x = px + dx * c - dy * n;
-      y = py + dx * n + dy * c;
-    }
-    const b = m.pose._corpo;
-    if (b) {
-      y *= b.sy || 1;
-      const c = Math.cos(b.rot || 0), n = Math.sin(b.rot || 0);
-      const xx = x * c - y * n + (b.dx || 0);
-      y = x * n + y * c + (b.dy || 0);
-      x = xx;
-    }
-    this._lx = m.px + x * s * (m.flip ? -1 : 1);
-    this._ly = m.py + y * s;
-  }
-
   _drawLight(ctx, t, m, v, alpha = 1) {
     const L = this.lightCfg;
     const flick = v.is('luz')
@@ -400,7 +386,7 @@ export class Procession {
     const far = v.is('profundidade') ? lerp(Number(v.p('profundidade').brilhoLonge ?? 0.65), 1, m.depth) : 1;
     const I = Number(L.brilho ?? 0.8) * flick * far * alpha;
     if (I <= 0.001) return;
-    this._lightPoint(m);
+    this.pointOf(m, m.fig.luz, m.fig.luzGrupo, m.fig.luzPivo);
     const R = m.hp * Number(L.raio ?? 0.45);
     ctx.globalCompositeOperation = 'lighter';
     if (v.is('brilhoLargo')) {
@@ -419,7 +405,7 @@ export class Procession {
 // Ordenação estável e sem alocar: mais longe primeiro; depois por y.
 function byDepth(a, b) {
   const da = Math.round(a.depth * 20), db = Math.round(b.depth * 20);
-  return da !== db ? da - db : a.y - b.y;
+  return da !== db ? da - db : a.sortY - b.sortY;
 }
 
 // Ordenação no próprio array (poucas figuras; não aloca).
@@ -452,5 +438,5 @@ function makePose(name) {
     }
     return p;
   }
-  return { _corpo: r(), pe_tras: r(), pe_frente: r(), capa: r(), braco: r(), cabeca: r() };
+  return { _corpo: r(), pe_tras: r(), pe_frente: r(), capa: r(), braco: r(), cabeca: r(), presente: r() };
 }

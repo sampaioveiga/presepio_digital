@@ -149,48 +149,82 @@
     }
   },
   "magos": {
-    "_nota": "Os três Reis Magos, a entrar pela direita, com dois camelos atrás (y menor = mais atrás). Para tirar um camelo, apagar a linha dele.",
+    "_nota": "Três camelos com os Reis montados ('monta' = índice do camelo). Junto à casota desmontam e ajoelham-se nos sítios de 'ajoelhar'.",
     "pista": "magos",
     "lado": "direita",
     "passoSeg": 1.8,
     "membros": [
       {
         "figura": "camelo",
-        "x": 1.32,
-        "y": 0.96,
-        "altura": 0.62,
-        "atraso": 0.04
-      },
-      {
-        "figura": "camelo",
-        "x": 1.7,
-        "y": 0.955,
-        "altura": 0.6,
-        "atraso": 0.12
-      },
-      {
-        "figura": "mago1",
-        "x": 1.17,
-        "y": 0.995,
-        "altura": 0.6,
+        "x": 1.4,
+        "y": 0.95,
+        "altura": 0.5,
         "atraso": 0.0
       },
       {
+        "figura": "camelo",
+        "x": 1.6,
+        "y": 0.958,
+        "altura": 0.5,
+        "atraso": 0.05
+      },
+      {
+        "figura": "camelo",
+        "x": 1.8,
+        "y": 0.966,
+        "altura": 0.48,
+        "atraso": 0.1
+      },
+      {
+        "figura": "mago1",
+        "x": 1.4,
+        "y": 0.995,
+        "altura": 0.6,
+        "atraso": 0.0,
+        "monta": 0
+      },
+      {
         "figura": "mago2",
-        "x": 1.47,
+        "x": 1.6,
         "y": 0.985,
         "altura": 0.64,
-        "atraso": 0.06
+        "atraso": 0.05,
+        "monta": 1
       },
       {
         "figura": "mago3",
-        "x": 1.77,
+        "x": 1.8,
         "y": 0.99,
         "altura": 0.6,
-        "atraso": 0.12
+        "atraso": 0.1,
+        "monta": 2
       }
     ],
-    "_espaco": "Com a calibração atual há cerca de 1 largura de casota livre à direita."
+    "_espaco": "Com a calibração atual há cerca de 1 largura de casota livre à direita.",
+    "origem": "longe",
+    "_origem": "'longe': a caravana aparece pequena e esbatida ao longe (à direita) e aproxima-se; 'fora': entra pelo lado do ecrã.",
+    "longe": {
+      "x": 1.72,
+      "escala": 0.4,
+      "espalhar": 0.6,
+      "elevacao": 0.12,
+      "_nota": "Onde a caravana aparece: x (larguras da casota), tamanho lá (escala), quanto se espalha e quanto mais alta fica (elevacao, fração da altura da casota)."
+    },
+    "ajoelhar": [
+      {
+        "x": 1.07,
+        "y": 1.0
+      },
+      {
+        "x": 1.2,
+        "y": 1.0
+      },
+      {
+        "x": 1.33,
+        "y": 1.0
+      }
+    ],
+    "_ajoelhar": "Onde cada Rei se ajoelha (logo à direita da casota, virado para a manjedoura) e pousa o presente."
   },
   "coruja": {
     "x": 0.82,

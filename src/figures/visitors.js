@@ -112,6 +112,8 @@ function pastor(n, variante) {
     height: 100,
     // Centro da luz (para o brilho da lanterna), em unidades da figura.
     luz: variante === 'lanterna' ? [16, -32] : null,
+    luzGrupo: 'braco',
+    luzPivo: [2, -66],
     // Ponta da flauta (para as notas luminosas), em unidades da figura.
     flauta: variante === 'cordeiro' ? [27, -74] : null,
     parts,
@@ -176,10 +178,11 @@ function mago(n, barba, presente, coroaAlta) {
       pivot: [2, -70],
       d: 'M 2 -72 C 10 -68 15 -63 20 -60 L 18 -55 C 12 -58 6 -62 0 -64 Z',
     },
-    { id: 'presente', group: 'braco', role: `presente_mago${n}`, pivot: [2, -70], d: PRESENTES[presente] },
+    // O presente segue o braço, mas tem pose própria (para o pousar no chão).
+    { id: 'presente', parent: 'braco', role: `presente_mago${n}`, pivot: [0, 0], d: PRESENTES[presente] },
     { id: 'mao', group: 'braco', role: pele, pivot: [2, -70], d: circle(21, -57, 3.6) },
   );
-  return { name: `mago${n}`, height: 108, luz: null, parts };
+  return { name: `mago${n}`, height: 108, luz: null, presente, parts };
 }
 
 export const MAGO1 = mago(1, true, 'ouro', false);

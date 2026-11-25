@@ -35,7 +35,16 @@ export function buildFigure(def) {
     name: def.name,
     height: def.height,
     luz: def.luz || null,
+    luzGrupo: def.luzGrupo || null,
+    luzPivo: def.luzPivo || [0, 0],
     flauta: def.flauta || null,
+    sela: def.sela || null,
+    presente: def.presente || null,
+    // Parte pelo id (ex.: o presente, para o desenhar pousado no chão).
+    part(id) {
+      const p = this.parts.find((q) => q.id === id);
+      return p ? p : null;
+    },
     parts: def.parts.map((p) => ({
       id: p.id,
       key: p.group || p.id,

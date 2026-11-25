@@ -162,7 +162,20 @@ export const CAMELO = {
       d: 'M -31 -73 L -18 -73 L -18 -58 C -18 -54 -31 -54 -31 -58 Z M -4 -73 L 9 -73 L 9 -58 C 9 -54 -4 -54 -4 -58 Z',
     },
     { id: 'franja', group: 'carga', role: 'ouro', d: 'M -31 -71 L 11 -71 L 11 -69 L -31 -69 Z' },
+    // Lanterna pendurada à frente da sela: balança com a carga.
+    { id: 'lanterna_pega', group: 'carga', role: 'metal', d: 'M 13 -70 L 15 -70 L 15 -62 L 13 -62 Z' },
+    {
+      id: 'lanterna',
+      group: 'carga',
+      role: 'metal',
+      d: 'M 8 -62 L 20 -62 L 18 -59 L 19 -59 L 19 -49 L 20 -49 L 20 -47 L 8 -47 L 8 -49 L 9 -49 L 9 -59 L 10 -59 Z',
+    },
+    { id: 'lanterna_vidro', group: 'carga', role: 'luz_lanterna', d: 'M 10.5 -57.5 L 17.5 -57.5 L 17.5 -50.5 L 10.5 -50.5 Z' },
   ],
+  luz: [14, -54],
+  luzGrupo: 'carga',
+  luzPivo: [-10, -90],
+  sela: [-9, -86],
 };
 
 // Cão do pastor.

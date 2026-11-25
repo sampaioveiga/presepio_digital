@@ -19,6 +19,7 @@ import { Clouds } from './render/clouds.js';
 import { HolyFamily } from './render/holy-family.js';
 import { Hills } from './render/hills.js';
 import { ShepherdDirector } from './render/shepherds.js';
+import { MagiDirector } from './render/magi.js';
 import { Moon } from './render/moon.js';
 import { NightBirds } from './render/night-birds.js';
 import { Procession } from './render/procession.js';
@@ -101,8 +102,10 @@ async function start() {
   const shepherdDirector = new ShepherdDirector(narrative, cfg.scene, cfg.narrativa, vida, events, seed, cycleSeconds);
   shepherds.director = shepherdDirector;
   shepherds.hills = hills;
+  const magiDirector = new MagiDirector(narrative, cfg.scene, cfg.narrativa, vida, seed, cycleSeconds);
+  magi.director = magiDirector;
   const birds = new NightBirds(cfg.scene, events, vida, seed, cycleSeconds);
-  const themed = [sky, shooting, star, moon, clouds, hills, angel, shepherds, shepherdDirector, magi, family, birds];
+  const themed = [sky, shooting, star, moon, clouds, hills, angel, shepherds, shepherdDirector, magi, magiDirector, family, birds];
 
   // ---------- temas ----------
   // Um tema por ciclo (1-2-3-4-1…), com transição suave na emenda.
@@ -230,12 +233,16 @@ async function start() {
     shooting.draw(ctx, t, starsVisible, layout, star);
     birds.drawSky(ctx, t, layout, starsVisible);
     hills.draw(ctx, layout);
-    star.drawBack(ctx, t, timeline.value('feixe', minute), layout);
+    // Clímax dos Reis: feixe e manjedoura no máximo (sobe e desce devagar).
+    const climax = timeline.value('climax', minute);
+    const feixe = timeline.value('feixe', minute);
+    star.drawBack(ctx, t, feixe + (1 - feixe) * climax, layout);
     star.drawCore(ctx, t);
     angel.draw(ctx, t, timeline.value('anjo', minute), layout);
     shepherds.draw(ctx, t, layout);
     magi.draw(ctx, t, layout);
-    family.draw(ctx, t, timeline.value('luzManjedoura', minute), layout);
+    const luzM = timeline.value('luzManjedoura', minute);
+    family.draw(ctx, t, luzM + (Number(cfg.narrativa.efeitosReis?.luzClimax ?? 1.25) - luzM) * climax, layout);
     birds.drawOwl(ctx, t, layout);
 
     if (brightness < 1) {
