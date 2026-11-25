@@ -1,7 +1,17 @@
 {
   "_nota": "Gerado pelo modo de calibração (tecla C, depois S para gravar). Pode ser editado à mão.",
-  "cantos": [[0, 0], [1, 0], [1, 1], [0, 1]],
+  "cantos": [
+    [0, 0],
+    [1, 0],
+    [1, 1],
+    [0, 1]
+  ],
   "_cantos": "Cantos da imagem no ecrã (superior esq., superior dir., inferior dir., inferior esq.), em frações da janela.",
-  "casota": { "x": 0.4, "y": 0.42, "w": 0.2, "h": 0.4 },
+  "casota": {
+    "x": 0.4,
+    "y": 0.42,
+    "w": 0.2,
+    "h": 0.4
+  },
   "_casota": "Retângulo da casota em frações da imagem (x, y = canto superior esquerdo; w, h = largura e altura)."
 }
