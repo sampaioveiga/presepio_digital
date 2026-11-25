@@ -27,6 +27,7 @@ import { Procession } from './render/procession.js';
 import { ShootingStar } from './render/shooting-star.js';
 import { Sky } from './render/sky.js';
 import { Calibration } from './ui/calibration.js';
+import { CompositionView } from './ui/composition.js';
 import { AgendaView, Benchmark, DebugOverlay, JumpBox, Toast, showError } from './ui/hud.js';
 
 const $ = (id) => document.getElementById(id);
@@ -142,6 +143,8 @@ async function start() {
   };
   const jumpBox = new JumpBox($('saltar'), jumpTo);
   const agendaView = new AgendaView($('agenda'), cycleSeconds);
+  const composition = new CompositionView(cfg.aldeia);
+  if (params.has('composicao')) composition.toggle();
   if (params.has('agenda')) agendaView.toggle();
 
   window.addEventListener('keydown', (e) => {
@@ -164,6 +167,9 @@ async function start() {
     } else if (k === 'b' || k === 'B') {
       bench.start(vida.on ? 'vida ligada' : 'vida desligada');
       toast.show('A medir durante 10 s… (não mexer)', 3000);
+    } else if (k === 'k' || k === 'K') {
+      composition.toggle();
+      toast.show(composition.visible ? 'Composição: visível (K para esconder)' : 'Composição: escondida');
     } else if (k === 'l' || k === 'L') {
       agendaView.toggle();
     } else if (k === 'e' || k === 'E') {
@@ -255,6 +261,7 @@ async function start() {
       ctx.globalAlpha = 1;
     }
 
+    composition.draw(ctx, layout, cfg.scene, cfg.ceu, hills);
     calibration.drawScene(ctx, layout);
     bench.frame(now, performance.now() - t0);
 
