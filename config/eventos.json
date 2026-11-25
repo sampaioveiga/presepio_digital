@@ -1,104 +1,175 @@
 {
-  "_nota": "Eventos ocasionais. Ver docs/CONFIG.md. O ciclo é dividido em janelas de 'intervaloSeg'; em cada janela há um evento com a 'probabilidade' dada, num instante sorteado (sempre igual para a mesma 'semente' em settings.json). A tecla E força um evento para testar.",
-  "_campos": "ativo (true/false), intervaloSeg, probabilidade (0 a 1), duracaoSeg, minutos ([início, fim] em que pode acontecer; opcional).",
+  "_nota": "Eventos aleatórios (ambiente). A agenda é calculada no início de cada ciclo com a semente e estas regras (ver docs/CONFIG.md e narrativa.json → agenda). A tecla E força um evento para testar; L mostra a agenda do ciclo.",
+  "_campos": "ativo; mediaSeg = intervalo médio entre ocorrências; intervaloMinSeg = intervalo mínimo; duracaoSeg = número ou [mín, máx]; zona (ceu, casota, telhado, esquerda, direita): dois eventos não podem ocupar a mesma zona ao mesmo tempo; peso: micro (não conta nem bloqueia; continua durante os momentos-chave), pequeno, medio (só um de cada vez); janelas = lista de [minInício, minFim] do ciclo (se início > fim, dá a volta); requer = condição (ceuVisivel, rebanhoEmCena, pastoresNasColinas, pastoresNoLugar, reisNoLugar); forcavel = pode ser usado para preencher silêncios (por omissão: os pequenos).",
   "estrelaCadente": {
     "ativo": true,
-    "intervaloSeg": 60,
-    "probabilidade": 0.55,
-    "duracaoSeg": 1.6,
-    "_nota": "Em média uma a cada ~110 s (intervaloSeg / probabilidade). Comprimento, ângulo e velocidade em ceu.json → estrelasCadentes."
+    "mediaSeg": 100,
+    "intervaloMinSeg": 40,
+    "duracaoSeg": [
+      1.2,
+      1.6
+    ],
+    "zona": "ceu",
+    "peso": "pequeno",
+    "requer": "ceuVisivel",
+    "_nota": "Estrela cadente avulsa (aspeto em ceu.json → estrelasCadentes)."
+  },
+  "bandoAves": {
+    "ativo": true,
+    "mediaSeg": 260,
+    "intervaloMinSeg": 150,
+    "duracaoSeg": [
+      24,
+      30
+    ],
+    "zona": "ceu",
+    "peso": "pequeno",
+    "janelas": [
+      [
+        8.6,
+        15
+      ],
+      [
+        0,
+        2.9
+      ]
+    ],
+    "requer": "ceuVisivel",
+    "_nota": "Bando de pássaros ao longe (fora do tempo do anjo)."
   },
   "ovelhaPasta": {
     "ativo": true,
-    "intervaloSeg": 45,
-    "probabilidade": 0.6,
-    "duracaoSeg": 9,
-    "minutos": [
-      6.75,
-      12.75
+    "mediaSeg": 45,
+    "intervaloMinSeg": 20,
+    "duracaoSeg": [
+      8,
+      10
     ],
-    "_nota": "Uma ovelha baixa a cabeça para pastar. Só com os pastores no lugar."
+    "zona": "esquerda",
+    "peso": "micro",
+    "requer": "rebanhoEmCena",
+    "_nota": "Uma ovelha baixa a cabeça para pastar."
   },
   "burroOrelhas": {
     "ativo": true,
-    "intervaloSeg": 40,
-    "probabilidade": 0.5,
-    "duracaoSeg": 1.6
+    "mediaSeg": 40,
+    "intervaloMinSeg": 15,
+    "duracaoSeg": [
+      1.4,
+      1.8
+    ],
+    "zona": "casota",
+    "peso": "micro",
+    "_nota": "O burro abana as orelhas."
   },
   "boiCabeca": {
     "ativo": true,
-    "intervaloSeg": 120,
-    "probabilidade": 0.5,
-    "duracaoSeg": 7,
-    "_nota": "O boi levanta a cabeça devagar, como se olhasse para a estrela."
+    "mediaSeg": 110,
+    "intervaloMinSeg": 50,
+    "duracaoSeg": [
+      6,
+      8
+    ],
+    "zona": "casota",
+    "peso": "pequeno",
+    "_nota": "O boi levanta a cabeça devagar."
   },
   "mariaInclina": {
     "ativo": true,
-    "intervaloSeg": 70,
-    "probabilidade": 0.6,
-    "duracaoSeg": 9,
-    "_nota": "Maria inclina a cabeça para o Menino (fase 1; desliga-se também com vida.json → gestos)."
+    "mediaSeg": 100,
+    "intervaloMinSeg": 50,
+    "duracaoSeg": [
+      8,
+      10
+    ],
+    "zona": "casota",
+    "peso": "pequeno",
+    "_nota": "Maria inclina a cabeça para o Menino."
   },
   "josePeso": {
     "ativo": true,
-    "intervaloSeg": 55,
-    "probabilidade": 0.6,
-    "duracaoSeg": 7,
-    "_nota": "José muda o peso de uma perna para a outra."
+    "mediaSeg": 60,
+    "intervaloMinSeg": 25,
+    "duracaoSeg": [
+      6,
+      8
+    ],
+    "zona": "casota",
+    "peso": "micro",
+    "_nota": "José muda o peso de perna."
   },
   "burroCabeca": {
     "ativo": true,
-    "intervaloSeg": 95,
-    "probabilidade": 0.5,
-    "duracaoSeg": 8,
+    "mediaSeg": 130,
+    "intervaloMinSeg": 60,
+    "duracaoSeg": [
+      7,
+      9
+    ],
+    "zona": "casota",
+    "peso": "pequeno",
     "_nota": "O burro baixa a cabeça devagar."
   },
-  "_intervalos": "O tempo entre dois eventos do mesmo tipo varia ao acaso entre pouco mais do que 'duracaoSeg' e cerca de 2 × 'intervaloSeg'. Em média há um evento a cada intervaloSeg / probabilidade segundos.",
   "caoCorre": {
     "ativo": true,
-    "intervaloSeg": 50,
-    "probabilidade": 0.5,
-    "duracaoSeg": 5,
-    "_nota": "O cão dá uma corrida curta para fora e volta (só com os pastores no lugar)."
+    "mediaSeg": 90,
+    "intervaloMinSeg": 40,
+    "duracaoSeg": [
+      4.5,
+      5.5
+    ],
+    "zona": "esquerda",
+    "peso": "pequeno",
+    "requer": "pastoresNoLugar",
+    "_nota": "O cão dá uma corrida curta e volta."
   },
   "caoCauda": {
     "ativo": true,
-    "intervaloSeg": 25,
-    "probabilidade": 0.6,
-    "duracaoSeg": 3,
+    "mediaSeg": 35,
+    "intervaloMinSeg": 12,
+    "duracaoSeg": [
+      2.5,
+      3.5
+    ],
+    "zona": "esquerda",
+    "peso": "micro",
+    "requer": "rebanhoEmCena",
     "_nota": "O cão abana muito a cauda."
   },
   "corujaPisca": {
     "ativo": true,
-    "intervaloSeg": 12,
-    "probabilidade": 0.7,
-    "duracaoSeg": 0.35,
-    "_nota": "A coruja pisca os olhos (às vezes duas vezes)."
+    "mediaSeg": 14,
+    "intervaloMinSeg": 4,
+    "duracaoSeg": [
+      0.3,
+      0.4
+    ],
+    "zona": "telhado",
+    "peso": "micro",
+    "_nota": "A coruja pisca os olhos."
   },
   "corujaVira": {
     "ativo": true,
-    "intervaloSeg": 40,
-    "probabilidade": 0.6,
-    "duracaoSeg": 6,
-    "_nota": "A coruja vira a cabeça para um lado e volta."
+    "mediaSeg": 70,
+    "intervaloMinSeg": 30,
+    "duracaoSeg": [
+      5,
+      7
+    ],
+    "zona": "telhado",
+    "peso": "pequeno",
+    "_nota": "A coruja vira a cabeça para um lado."
   },
   "corujaAsas": {
     "ativo": true,
-    "intervaloSeg": 90,
-    "probabilidade": 0.4,
-    "duracaoSeg": 1.2,
-    "_nota": "A coruja sacode as asas."
-  },
-  "bandoAves": {
-    "ativo": true,
-    "intervaloSeg": 200,
-    "probabilidade": 0.55,
-    "duracaoSeg": 28,
-    "_nota": "Um bando de pássaros atravessa o céu ao longe.",
-    "minutos": [
-      8.6,
-      2.9
+    "mediaSeg": 120,
+    "intervaloMinSeg": 50,
+    "duracaoSeg": [
+      1,
+      1.4
     ],
-    "_minutos": "Fora do tempo do anjo (3 a 8.5). Se início > fim, a janela dá a volta pelo minuto 0."
+    "zona": "telhado",
+    "peso": "micro",
+    "_nota": "A coruja sacode as asas."
   }
 }

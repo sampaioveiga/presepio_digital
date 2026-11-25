@@ -1,0 +1,53 @@
+{
+  "_nota": "Fase 3 — narrativa (eventos guiados) e regras da agenda de eventos aleatórios. Tempos de 'inicio' em minutos do ciclo (15); durações em segundos. Ver docs/CONFIG.md.",
+
+  "momentos": [
+    {
+      "id": "colinas", "nome": "Pastores nas colinas",
+      "inicio": 1.0, "entradaSeg": 30, "acaoSeg": 90, "saidaSeg": 0,
+      "contaComoAcontecimento": false,
+      "_nota": "Os pastores aparecem ao longe, nas colinas, a dormitar junto às ovelhas."
+    },
+    {
+      "id": "anunciacao", "nome": "Anunciação aos pastores",
+      "inicio": 3.0, "entradaSeg": 20, "acaoSeg": 50, "saidaSeg": 20,
+      "pausaAmbiente": true,
+      "_nota": "Entrada: a estrela intensifica-se e aparece o anjo com uma explosão suave de luz. Ação: junta-se o coro; os pastores acordam (sobressalto) e acalmam. Saída: os anjos desvanecem."
+    },
+    {
+      "id": "caminhada", "nome": "Pastores a caminho",
+      "depoisDe": "anunciacao", "atrasoSeg": 0, "entradaSeg": 6, "acaoSeg": 68, "saidaSeg": 6,
+      "_nota": "Os pastores descem das colinas até junto da casota (aproximação com profundidade)."
+    },
+    {
+      "id": "fogueira", "nome": "Fogueira dos pastores",
+      "depoisDe": "caminhada", "atrasoSeg": 4, "entradaSeg": 20, "acaoSeg": 150, "saidaSeg": 30,
+      "_nota": "Entrada: um pastor acende a fogueira. Ação: aquece as mãos, outro toca flauta. Saída: o fogo baixa; fica a fumegar até os pastores partirem."
+    },
+    {
+      "id": "reis", "nome": "Chegada e adoração dos Reis",
+      "inicio": 9.5, "entradaSeg": 66, "acaoSeg": 96, "saidaSeg": 18,
+      "pausaAmbiente": true,
+      "_nota": "Entrada: a caravana aproxima-se, de longe. Ação: desmontam, ajoelham-se um a um, pousam os presentes; clímax. Saída: levantam-se e voltam aos camelos.",
+      "climaxSeg": [72, 84],
+      "_climaxSeg": "Dentro da ação: segundos em que a manjedoura e o feixe ficam no máximo."
+    },
+    {
+      "id": "retirada", "nome": "Retirada",
+      "inicio": 12.5, "entradaSeg": 0, "acaoSeg": 100, "saidaSeg": 20,
+      "_nota": "Pastores e Reis afastam-se, encolhem e esbatem-se na distância. Termina antes do fim do ciclo."
+    }
+  ],
+  "_momentos": "Cada momento: 'inicio' (minuto) OU 'depoisDe' (id de outro momento) + 'atrasoSeg'; fases entradaSeg, acaoSeg, saidaSeg; 'pausaAmbiente': true suspende os eventos aleatórios enquanto dura; 'contaComoAcontecimento': false = não conta para a regra dos 30-60 s (ex.: pastores a dormir); 'ativo': false desliga-o.",
+
+  "agenda": {
+    "silencioMaxSeg": 45,
+    "_silencioMaxSeg": "Se passar este tempo sem nada a acontecer, a agenda força um evento pequeno (regra dos 30-60 s).",
+    "fimSemEventosMin": 0.6,
+    "_fimSemEventosMin": "Nos últimos minutos do ciclo não se lançam eventos aleatórios (emenda limpa).",
+    "margemFimMin": 0.25,
+    "_margemFimMin": "Os momentos guiados têm de acabar pelo menos este tempo antes do fim do ciclo (aviso se não).",
+    "novaAgendaPorCiclo": true,
+    "_novaAgendaPorCiclo": "true = cada ciclo tem uma agenda diferente (reproduzível: semente + número do ciclo); false = todos os ciclos iguais."
+  }
+}

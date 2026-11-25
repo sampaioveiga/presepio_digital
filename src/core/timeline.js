@@ -23,6 +23,7 @@ export class Timeline {
       .sort((a, b) => a.start - b.start);
 
     this._missing = new Set();
+    this.derived = new Map(); // pistas calculadas a partir da narrativa
     for (const w of this.warnings) console.warn('[linha do tempo]', w);
   }
 
@@ -54,8 +55,20 @@ export class Timeline {
     return keys.length ? keys : null;
   }
 
+  // Pista calculada por uma função do tempo (segundos do ciclo). Tem
+  // prioridade sobre a pista com o mesmo nome em timeline.json.
+  derive(name, fn) {
+    this.derived.set(name, fn);
+    if (!this.tracks.has(name)) this.tracks.set(name, [{ m: 0, v: 0, linear: false }]);
+  }
+
   // Valor da pista no minuto dado (circular).
   value(name, minute) {
+    const fn = this.derived.get(name);
+    if (fn) {
+      const d = this.duration;
+      return fn((((minute % d) + d) % d) * 60);
+    }
     const keys = this.tracks.get(name);
     if (!keys) {
       if (!this._missing.has(name)) {

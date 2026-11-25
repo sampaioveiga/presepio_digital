@@ -4,24 +4,8 @@
   "duracaoMinutos": 15,
   "fases": [
     {
-      "inicio": 0.0,
+      "inicio": 0,
       "nome": "Noite calma"
-    },
-    {
-      "inicio": 2.5,
-      "nome": "Estrela e anjo"
-    },
-    {
-      "inicio": 5.0,
-      "nome": "Pastores"
-    },
-    {
-      "inicio": 8.75,
-      "nome": "Reis Magos"
-    },
-    {
-      "inicio": 12.5,
-      "nome": "Despedida"
     }
   ],
   "pistas": {
@@ -47,52 +31,20 @@
       [13.75, 0.65]
     ],
     "_luzManjedoura": "Intensidade do brilho da manjedoura (0 a 1).",
-    "anjo": [
-      [0.0, 0],
-      [3.0, 0],
-      [3.75, 1],
-      [7.5, 1],
-      [8.5, 0]
-    ],
-    "_anjo": "Presença do anjo (0 a 1).",
-    "pastores": [
-      [0.0, 0],
-      [5.0, 0],
-      [6.75, 1],
-      [12.75, 1],
-      [14.25, 0]
-    ],
-    "_pastores": "Progresso da chegada dos pastores (0 = fora de cena, 1 = junto à casota).",
-    "magos": [
-      [0.0, 0],
-      [8.75, 0],
-      [10.75, 1],
-      [13.0, 1],
-      [14.5, 0]
-    ],
-    "_magos": "Progresso da chegada dos Reis Magos.",
     "feixe": [
       [0, 0.15],
       [2.5, 0.2],
-      [3.4, 0.55],
-      [4.0, 0.9],
-      [5.2, 0.45],
-      [8.8, 0.45],
-      [10.5, 1.0],
-      [11.5, 0.6],
+      [3.2, 0.6],
+      [3.6, 0.9],
+      [4.6, 0.45],
+      [9.4, 0.45],
+      [11.6, 1.0],
+      [12.3, 0.6],
       [13.5, 0.3],
       [14.5, 0.15]
     ],
     "_feixe": "Força do feixe de luz da Estrela de Belém até ao telhado (0 a 1). Mais forte na anunciação (~4) e na chegada dos Reis (~10.5).",
-    "reforcoEstrela": [
-      [0, 0],
-      [3.2, 0],
-      [3.8, 1],
-      [4.8, 0],
-      [10.0, 0],
-      [10.6, 1],
-      [11.6, 0]
-    ],
-    "_reforcoEstrela": "Reforço do brilho da Estrela de Belém nos momentos-chave (0 a 1; a força está em ceu.json → estrelaBelem.reforco)."
-  }
+    "_derivadas": "As pistas anjo, pastores, magos e reforcoEstrela são calculadas a partir dos momentos de narrativa.json (não se definem aqui)."
+  },
+  "_fases": "Os momentos da história estão em narrativa.json (teclas 1-6)."
 }

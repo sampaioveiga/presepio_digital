@@ -7,6 +7,7 @@
 import { Clock } from './core/clock.js';
 import { loadConfig } from './core/config.js';
 import { Events } from './core/events.js';
+import { Narrative, derivedTracks } from './core/narrative.js';
 import { ThemeRotation } from './core/themes.js';
 import { Vida } from './core/vida.js';
 import { Layout } from './core/layout.js';
@@ -22,7 +23,7 @@ import { Procession } from './render/procession.js';
 import { ShootingStar } from './render/shooting-star.js';
 import { Sky } from './render/sky.js';
 import { Calibration } from './ui/calibration.js';
-import { Benchmark, DebugOverlay, JumpBox, Toast, showError } from './ui/hud.js';
+import { AgendaView, Benchmark, DebugOverlay, JumpBox, Toast, showError } from './ui/hud.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -62,6 +63,15 @@ async function start() {
 
   const seed = Number(settings.semente) || 1;
   const events = new Events(cfg.events, seed, cycleSeconds);
+  const narrative = new Narrative(cfg.narrativa, cycleSeconds);
+  for (const w of narrative.warnings) toast.show(`Narrativa: ${w}`, 8000);
+  // anjo, pastores, magos e reforcoEstrela passam a vir da narrativa.
+  for (const [name, fn] of Object.entries(derivedTracks(narrative))) timeline.derive(name, fn);
+  // Condições da agenda que dependem da linha do tempo (o resto é da narrativa).
+  events.setContext(narrative, (name, tt) =>
+    name === 'ceuVisivel' ? timeline.value('estrelas', tt / 60) >= 0.35 : narrative.condition(name, tt),
+  );
+  events.ensure(0);
   const vida = new Vida(cfg.vida, seed, cycleSeconds);
   if (params.has('semvida')) vida.on = false;
   // ?sem=luzNasFiguras,brilhoLargo desliga efeitos individuais (para medir).
@@ -116,9 +126,11 @@ async function start() {
   const debug = new DebugOverlay($('debug'), params.has('debug') || !!settings.debugAoArrancar);
   const jumpTo = (minute) => {
     clock.jump(minute * 60);
-    toast.show(`Minuto ${minute.toFixed(minute % 1 ? 2 : 0)} — ${timeline.phaseAt(clock.minute).name}`);
+    toast.show(`Minuto ${minute.toFixed(minute % 1 ? 2 : 0)} — ${narrative.phaseName(clock.t) || 'calma'}`);
   };
   const jumpBox = new JumpBox($('saltar'), jumpTo);
+  const agendaView = new AgendaView($('agenda'), cycleSeconds);
+  if (params.has('agenda')) agendaView.toggle();
 
   window.addEventListener('keydown', (e) => {
     if (jumpBox.open) return;
@@ -140,6 +152,8 @@ async function start() {
     } else if (k === 'b' || k === 'B') {
       bench.start(vida.on ? 'vida ligada' : 'vida desligada');
       toast.show('A medir durante 10 s… (não mexer)', 3000);
+    } else if (k === 'l' || k === 'L') {
+      agendaView.toggle();
     } else if (k === 'e' || k === 'E') {
       const name = events.triggerNext(clock.t);
       toast.show(name ? `Evento: ${name}` : 'Não há eventos configurados');
@@ -157,8 +171,9 @@ async function start() {
     } else if (k >= '0' && k <= '9') {
       // 1..n = início de cada fase; 0 = minuto 0
       const n = Number(k);
+      // 1..n = início de cada momento guiado; 0 = minuto 0
       if (n === 0) jumpTo(0);
-      else if (timeline.phases[n - 1]) jumpTo(timeline.phases[n - 1].start);
+      else if (narrative.moments[n - 1]) jumpTo(narrative.moments[n - 1].start / 60);
       else return;
     } else {
       return;
@@ -187,6 +202,7 @@ async function start() {
     const t = clock.t;
     const minute = t / 60;
     vida.update(t, H / 720);
+    events.ensure(clock.loops);
     const nextTheme = rotation.update(t, clock.loops, cycleSeconds);
     if (nextTheme) applyTheme(nextTheme);
 
@@ -226,7 +242,7 @@ async function start() {
 
     if (debug.visible) {
       debugInfo.t = t;
-      debugInfo.phase = timeline.phaseAt(minute).name;
+      debugInfo.phase = narrative.phaseName(t);
       debugInfo.theme = rotation.current;
       debugInfo.speed = clock.speed;
       for (const tv of trackValues) tv[1] = timeline.value(tv[0], minute);
@@ -235,13 +251,14 @@ async function start() {
       debugInfo.bench = bench.last;
     }
     debug.frame(now, debugInfo);
+    agendaView.frame(now, t, events, narrative);
   }
   requestAnimationFrame(frame);
   // ?medir: mede 10 s logo ao arrancar (útil no Pi, sem teclado).
   if (params.has('medir')) setTimeout(() => bench.start(vida.on ? 'vida ligada' : 'vida desligada'), 3000);
 
   // Acesso pela consola do browser, útil para testes.
-  window.presepio = { moon, clouds, star, clock, timeline, layout, calibration, applyTheme, rotation, events, vida, bench };
+  window.presepio = { narrative, moon, clouds, star, clock, timeline, layout, calibration, applyTheme, rotation, events, vida, bench };
 }
 
 start();
