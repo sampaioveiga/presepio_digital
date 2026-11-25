@@ -27,7 +27,7 @@ export function hash01(a, b = 0) {
 
 // Frequência angular (rad/s) de um período "arredondado" para dividir o
 // ciclo exatamente. Assim qualquer oscilação termina o ciclo na mesma fase
-// em que começou, e a emenda 60→0 é invisível.
+// em que começou, e a emenda fim→início é invisível.
 export function loopFrequency(periodSeconds, cycleSeconds = 3600) {
   const k = Math.max(1, Math.round(cycleSeconds / periodSeconds));
   return (TAU * k) / cycleSeconds;

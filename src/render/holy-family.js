@@ -18,14 +18,16 @@ import { BOI, BURRO } from '../figures/animals.js';
 import { buildFigure, drawFigure, figureStyle } from '../figures/figure.js';
 import { JOSE, MANJEDOURA, MARIA, MENINO_CENTRO } from '../figures/holy-family.js';
 
-const W_GLOW = loopFrequency(8);
-const W_MARIA = loopFrequency(14);
-const W_JOSE = loopFrequency(17);
-const W_MENINO = loopFrequency(7);
-const W_RUMINAR = loopFrequency(2.4);
-const W_CAUDA = loopFrequency(11);
-const W_BURRO = loopFrequency(13);
-const W_ORELHAS = loopFrequency(5);
+// Frequências (rad/s) com períodos que dividem o ciclo; calculadas no
+// construtor, porque dependem da duração do ciclo (timeline.json).
+let W_GLOW = 0;
+let W_MARIA = 0;
+let W_JOSE = 0;
+let W_MENINO = 0;
+let W_RUMINAR = 0;
+let W_CAUDA = 0;
+let W_BURRO = 0;
+let W_ORELHAS = 0;
 
 // 0 → 1 → 0, suave (para gestos).
 const bump = (k) => {
@@ -38,6 +40,14 @@ const BREATHERS = ['maria', 'jose', 'boi', 'burro'];
 
 export class HolyFamily {
   constructor(scene, events, vida, seed, cycleSeconds) {
+    W_GLOW = loopFrequency(8, cycleSeconds);
+    W_MARIA = loopFrequency(14, cycleSeconds);
+    W_JOSE = loopFrequency(17, cycleSeconds);
+    W_MENINO = loopFrequency(7, cycleSeconds);
+    W_RUMINAR = loopFrequency(2.4, cycleSeconds);
+    W_CAUDA = loopFrequency(11, cycleSeconds);
+    W_BURRO = loopFrequency(13, cycleSeconds);
+    W_ORELHAS = loopFrequency(5, cycleSeconds);
     this.vida = vida;
     this.cfg = { ...(scene.animais || {}), ...(scene.sagradaFamilia || {}) };
     this.anim = scene.microAnimacoes || {};

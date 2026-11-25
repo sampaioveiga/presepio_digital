@@ -40,7 +40,7 @@ export class Timeline {
       }
       let m = k[0];
       if (m >= d) {
-        // Um ponto no minuto 60 é o mesmo que no minuto 0.
+        // Um ponto no fim do ciclo (ex.: minuto 15) é o mesmo que no minuto 0.
         m = m % d;
         const atZero = raw.find((o) => Array.isArray(o) && o[0] === 0);
         if (atZero) {

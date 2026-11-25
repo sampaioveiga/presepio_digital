@@ -1,7 +1,7 @@
-// Ruído suave periódico na hora ("value noise" 1D com semente).
+// Ruído suave periódico no ciclo ("value noise" 1D com semente).
 //
 // Dentro do ciclo nada se repete; no fim do ciclo o ruído volta exatamente ao
-// valor do início, por isso a emenda 60→0 continua invisível e o mesmo minuto
+// valor do início, por isso a emenda fim→início continua invisível e o mesmo minuto
 // mostra sempre o mesmo (reproduzível com a semente).
 //
 // Tudo é pré-calculado no construtor; avaliar não aloca memória.
@@ -41,7 +41,7 @@ export class Noise {
 }
 
 // Oscilação "orgânica": um seno cujo período deriva lentamente (o ruído
-// empurra a fase) e cuja amplitude respira. Periódica na hora.
+// empurra a fase) e cuja amplitude respira. Periódica no ciclo.
 export class Wobble {
   constructor(seed, periodSec, cycleSeconds = 3600, { warp = 1.2, ampMod = 0.35 } = {}) {
     const k = Math.max(1, Math.round(cycleSeconds / periodSec));

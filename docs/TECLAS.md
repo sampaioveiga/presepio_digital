@@ -4,7 +4,7 @@
 
 | Tecla | Ação |
 |---|---|
-| `F` | alterna entre o modo acelerado (×`velocidadeRapida`, por omissão 1 h em 2,5 min) e a velocidade normal |
+| `F` | alterna entre o modo acelerado (×`velocidadeRapida`, por omissão ×6: o ciclo de 15 min em 2,5 min) e a velocidade normal |
 | `G` | saltar para um minuto: escrever `22` ou `22:30` e carregar em Enter (Esc cancela) |
 | `1`…`5` | saltar para o início da fase 1…5 da linha do tempo |
 | `0` | saltar para o minuto 0 |

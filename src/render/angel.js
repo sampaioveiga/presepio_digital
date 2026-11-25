@@ -7,12 +7,17 @@ import { Wobble } from '../core/noise.js';
 import { FadeBuffer, buildFigure, figureStyle } from '../figures/figure.js';
 import { ANJO } from '../figures/visitors.js';
 
-const W_ASAS = loopFrequency(4);
-const W_PAIRAR = loopFrequency(7.5);
-const W_BRACO = loopFrequency(10);
+// Frequências (rad/s) com períodos que dividem o ciclo; calculadas no
+// construtor, porque dependem da duração do ciclo (timeline.json).
+let W_ASAS = 0;
+let W_PAIRAR = 0;
+let W_BRACO = 0;
 
 export class Angel {
   constructor(scene, vida, seed, cycleSeconds) {
+    W_ASAS = loopFrequency(4, cycleSeconds);
+    W_PAIRAR = loopFrequency(7.5, cycleSeconds);
+    W_BRACO = loopFrequency(10, cycleSeconds);
     this.vida = vida;
     this.cfg = scene.anjo || {};
     this.fig = buildFigure(ANJO);

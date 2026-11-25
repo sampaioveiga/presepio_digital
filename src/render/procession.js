@@ -22,8 +22,10 @@ import { buildFigure, drawFigure, figureStyle } from '../figures/figure.js';
 import { VISITANTES } from '../figures/visitors.js';
 
 const DEFS = { ...VISITANTES, ovelha: OVELHA };
-const W_IDLE = loopFrequency(9);
-const W_LUZ = loopFrequency(3);
+// Frequências (rad/s) com períodos que dividem o ciclo; calculadas no
+// construtor, porque dependem da duração do ciclo (timeline.json).
+let W_IDLE = 0;
+let W_LUZ = 0;
 const DM = 0.05; // minutos, para estimar a velocidade
 const FOG_LEVELS = 12; // níveis de cor pré-calculados para a distância
 const RING_TAPS = 3; // ecos do seguimento amortecido
@@ -40,6 +42,8 @@ const kindOf = (name) => (name === 'ovelha' ? 'ovelha' : name.startsWith('pastor
 
 export class Procession {
   constructor(cfg, timeline, events, cycleSeconds, vida, seed) {
+    W_IDLE = loopFrequency(9, cycleSeconds);
+    W_LUZ = loopFrequency(3, cycleSeconds);
     this.cfg = cfg || {};
     this.vida = vida;
     this.track = this.cfg.pista;

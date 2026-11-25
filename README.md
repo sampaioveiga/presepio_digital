@@ -1,6 +1,6 @@
 # Presépio Digital Projetado
 
-Animação cíclica de 60 minutos, num browser, projetada numa parede e
+Animação cíclica de 15 minutos (configurável em `config/timeline.json`), num browser, projetada numa parede e
 alinhada com uma casota física. Tudo local e offline: sem CDNs, sem
 bibliotecas externas, sem passo de build.
 
@@ -52,10 +52,10 @@ deploy/                   (marco 3) scripts para o Raspberry Pi
 
 ## Princípios
 
-- **A cena é uma função do tempo.** `t = tempo decorrido mod 3600 s`. Tudo
+- **A cena é uma função do tempo.** `t = tempo decorrido mod duração do ciclo`. Tudo
   o que se vê é calculado a partir de `t`, sem estado acumulado. Por isso
-  a emenda 60→0 não salta, e saltar ou acelerar é trivial.
-- **As oscilações e o ruído suave são periódicos na hora**: dentro da hora
+  a emenda fim→início não salta, e saltar ou acelerar é trivial.
+- **As oscilações e o ruído suave são periódicos no ciclo**: dentro do ciclo
   nada se repete, e no fim o ciclo volta exatamente ao início (emenda
   invisível; o mesmo minuto mostra sempre o mesmo, com a mesma semente).
 - **Não há alocações por frame nem alterações ao DOM durante a animação**,

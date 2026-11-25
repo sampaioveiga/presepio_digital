@@ -1,6 +1,6 @@
 // Presépio Digital — arranque e ciclo de desenho.
 //
-// Tudo o que se vê é função do tempo do ciclo (0–3600 s): o fim coincide com
+// Tudo o que se vê é função do tempo do ciclo (0 até à duração do ciclo em timeline.json, hoje 15 min): o fim coincide com
 // o início, saltar para um minuto é instantâneo e não há estado acumulado
 // (bom para correr dias seguidos sem degradar).
 

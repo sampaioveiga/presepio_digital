@@ -17,7 +17,7 @@ o programa ignora-as.
 | `brilhoGlobal` | 0–1, escurece tudo por igual |
 | `fpsMaximo` | limite de FPS (30 poupa o Pi; 0 = sem limite) |
 | `minutoInicial` | onde começa o ciclo ao arrancar |
-| `velocidadeRapida` | multiplicador da tecla F (24 = 1 h em 2,5 min) |
+| `velocidadeRapida` | multiplicador da tecla F (6 = ciclo de 15 min em 2,5 min) |
 | `semente` | muda a disposição das estrelas e os momentos dos eventos aleatórios |
 | `debugAoArrancar` | mostra o overlay de debug logo ao arrancar |
 
@@ -28,8 +28,10 @@ o programa ignora-as.
   o valor muda suavemente. Um terceiro elemento `"linear"` (`[10, 1, "linear"]`)
   torna a transição seguinte linear em vez de suave.
 - **O ciclo é circular:** depois do último ponto, o valor volta suavemente ao
-  do primeiro ponto até ao minuto 60. Por isso a emenda nunca salta, e não é
-  preciso repetir o ponto do minuto 0 no minuto 60.
+  do primeiro ponto até ao fim do ciclo. Por isso a emenda nunca salta, e não é
+  preciso repetir o ponto do minuto 0 no fim.
+- `duracaoMinutos`: duração do ciclo (hoje 15). Ao mudá-la, ajustar também os
+  minutos das pistas, das fases e o `minutos` de `ovelhaPasta` em `eventos.json`.
 
 | Pista | O que controla |
 |---|---|
@@ -105,7 +107,7 @@ Cada evento tem `ativo`, `intervaloSeg`, `probabilidade` (0 a 1),
 `duracaoSeg` e, opcionalmente, `minutos: [início, fim]`. O ciclo divide-se em
 janelas de `intervaloSeg` segundos; em cada janela há um evento com a
 probabilidade dada, num instante sorteado. O sorteio depende só da `semente`,
-por isso o mesmo minuto mostra sempre o mesmo e a emenda 60→0 não salta.
+por isso o mesmo minuto mostra sempre o mesmo e a emenda fim→início não salta.
 
 | Evento | O que acontece |
 |---|---|

@@ -4,7 +4,9 @@
 import { glowSprite, loopFrequency } from '../core/math.js';
 import { Noise } from '../core/noise.js';
 
-const W_PULSE = loopFrequency(6); // pulsação lenta, divide a hora
+// Frequências (rad/s) com períodos que dividem o ciclo; calculadas no
+// construtor, porque dependem da duração do ciclo (timeline.json).
+let W_PULSE = 0;
 
 // Raios em unidades do núcleo (1 = tamanho configurado).
 // [ângulo em graus (0 = para cima, sentido horário), comprimento, largura]
@@ -36,6 +38,7 @@ function buildRays() {
 
 export class BethlehemStar {
   constructor(scene, vida, seed, cycleSeconds) {
+    W_PULSE = loopFrequency(6, cycleSeconds);
     this.vida = vida;
     this.cfg = scene.estrelaBelem || {};
     // Pulsação irregular e cintilar dos raios (fase 1).

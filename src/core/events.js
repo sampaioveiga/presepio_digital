@@ -2,7 +2,7 @@
 // orelhas…), mas reproduzíveis: o ciclo é dividido em janelas de
 // `intervaloSeg` e, em cada janela, um hash da semente decide se há evento,
 // quando começa e os seus parâmetros. É uma função pura do tempo, como o
-// resto da cena: a emenda 60→0 não salta e saltar de minuto não estraga nada.
+// resto da cena: a emenda fim→início não salta e saltar de minuto não estraga nada.
 //
 // A tecla E força um evento (para testar sem esperar).
 
