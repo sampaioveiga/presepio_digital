@@ -134,6 +134,7 @@ export class Village {
     this.windows = [];
     this.chimneys = [];
     this.trees = [];
+    this.doors = [];
 
     // ===== Esquerda: colina do moinho, moinho, castanheiro =====
     const zm = this.zones.colinaMoinho;
@@ -316,6 +317,7 @@ export class Village {
     g.fillStyle = this._c(P.porta);
     const dx = cx + (i % 2 ? -w * 0.22 : w * 0.18);
     g.fillRect(dx - w * 0.08, base - hWall * 0.55, w * 0.16, hWall * 0.55);
+    this.doors.push({ x: dx, y: base, h: hWall });
     const nw = w > hWall * 1.3 ? 2 : 1;
     for (let j = 0; j < nw; j++) {
       const wx = cx + (nw === 1 ? (i % 2 ? w * 0.18 : -w * 0.22) : (j ? w * 0.28 : -w * 0.32));
@@ -503,12 +505,24 @@ export class Village {
     }
   }
 
-  // Quanto está acesa a janela i (0..1). A narrativa pode forçar (entrega 3).
+  // Quanto está acesa a janela i (0..1). Na anunciação acendem-se todas,
+  // uma a uma, e voltam ao normal depois (devagar, sem piscar).
   windowLight(i, t) {
     const n = this.winNoise[i % this.winNoise.length].at(t);
     const thr = Number(this.el.janelas?.limiar ?? 0.05);
     const k = clamp((n - thr) / 0.12, 0, 1);
-    return k * k * (3 - 2 * k);
+    let v = k * k * (3 - 2 * k);
+    const an = this.nar && this.nar.get('anunciacao');
+    if (an) {
+      const step = Number(this.el.janelas?.sequenciaSeg ?? 1.6);
+      const on = an.start + 2 + i * step;
+      const off = an.end + 25 + i * step * 1.5;
+      if (t > on && t < off + 4) {
+        const a = clamp((t - on) / 3, 0, 1), b = clamp((t - off) / 4, 0, 1);
+        v = Math.max(v, (a * a * (3 - 2 * a)) * (1 - b * b * (3 - 2 * b)));
+      }
+    }
+    return v;
   }
 
   _drawWindows(ctx, t, layout) {

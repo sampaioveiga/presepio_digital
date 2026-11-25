@@ -204,11 +204,11 @@
     "origem": "longe",
     "_origem": "'longe': a caravana aparece pequena e esbatida ao longe (à direita) e aproxima-se; 'fora': entra pelo lado do ecrã.",
     "longe": {
-      "x": 1.72,
-      "escala": 0.4,
-      "espalhar": 0.6,
-      "elevacao": 0.12,
-      "_nota": "Onde a caravana aparece: x (larguras da casota), tamanho lá (escala), quanto se espalha e quanto mais alta fica (elevacao, fração da altura da casota)."
+      "x": 1.6,
+      "escala": 0.3,
+      "espalhar": 0.35,
+      "elevacao": 0.28,
+      "_nota": "A caravana aparece na ponte da aldeia (x em larguras da casota, elevacao em alturas da casota acima do sítio final), pequena (escala) e junta (espalhar)."
     },
     "ajoelhar": [
       {

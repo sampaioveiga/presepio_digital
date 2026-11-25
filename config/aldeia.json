@@ -17,7 +17,9 @@
       "ativo": true,
       "brilho": 0.55,
       "limiar": -0.15,
-      "_nota": "Brilho máximo das janelas (bem abaixo da manjedoura); limiar: quanto maior, menos janelas acesas de cada vez."
+      "_nota": "Brilho máximo das janelas (bem abaixo da manjedoura); limiar: quanto maior, menos janelas acesas de cada vez.",
+      "sequenciaSeg": 1.6,
+      "_sequenciaSeg": "Na anunciação as janelas acendem-se uma a uma, com este intervalo."
     },
     "fumo": {
       "ativo": true,
@@ -329,6 +331,20 @@
     "galinhas": {
       "ativo": true
     },
-    "_nota": "Figuras da aldeia: percurso (pontos em 'percursos'), plano (fundo/meio: tamanho e cor), altura (fração da altura da casota), modo (ida, idaVolta, fixo). Frequência e duração em eventos.json."
+    "_nota": "Figuras da aldeia: percurso (pontos em 'percursos'), plano (fundo/meio: tamanho e cor), altura (fração da altura da casota), modo (ida, idaVolta, fixo). Frequência e duração em eventos.json.",
+    "portas": {
+      "ativo": true,
+      "quem": [
+        {
+          "casa": 1,
+          "figura": "aguadeiro"
+        },
+        {
+          "casa": 3,
+          "figura": "moleiro"
+        }
+      ],
+      "_nota": "Aldeões que saem à porta na anunciação (olham para o céu) e quando os Reis passam (seguem-nos com o olhar)."
+    }
   }
 }

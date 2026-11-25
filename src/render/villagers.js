@@ -25,7 +25,8 @@ const HIDE = -1e5;
 const ease = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 
 export class VillageFigures {
-  constructor(cfg, events, vida, seed, cycleSeconds, village) {
+  constructor(cfg, events, vida, seed, cycleSeconds, village, narrative) {
+    this.nar = narrative;
     this.cfg = cfg || {};
     this.vida = vida;
     this.village = village;
@@ -62,6 +63,35 @@ export class VillageFigures {
     this.henFig = buildFigure(GALINHA);
     this.henPose = [{ cabeca: r() }, { cabeca: r() }];
     this.styles = {};
+    // Aldeões à porta (reagem à narrativa): olham para o céu na anunciação e
+    // seguem a caravana dos Reis com o olhar.
+    this.watchers = (F.portas?.ativo ?? true) === false ? [] : (F.portas?.quem || [{ casa: 1, figura: 'aguadeiro' }, { casa: 3, figura: 'moleiro' }]).map((w) => ({
+      casa: Number(w.casa ?? 0),
+      fig: buildFigure(ALDEOES[w.figura] || ALDEOES.aguadeiro),
+      kind: w.figura,
+      pose: { _corpo: r(), cabeca: r(), braco: r(), saco: r(), cantaro: r(), pe_tras: r(), pe_frente: r(), perna_tras: r(), perna_frente: r() },
+    }));
+    this.magiGroup = null;
+  }
+
+  // Presença dos aldeões à porta (0..1) e o que estão a ver.
+  _watch(t) {
+    const nar = this.nar;
+    if (!nar) return null;
+    const an = nar.get('anunciacao'), rs = nar.get('reis');
+    const w = this._w || (this._w = { k: 0, what: 0 });
+    w.k = 0;
+    w.what = 0;
+    const span = (a, b) => (t <= a || t >= b ? 0 : Math.min(1, (t - a) / 3, (b - t) / 3));
+    if (an) {
+      const k = span(an.start + 4, an.end + 10);
+      if (k > w.k) { w.k = k; w.what = 1; }
+    }
+    if (rs) {
+      const k = span(rs.start, rs.actStart + 25);
+      if (k > w.k) { w.k = k; w.what = 2; }
+    }
+    return w;
   }
 
   setTheme(theme) {
@@ -182,6 +212,37 @@ export class VillageFigures {
         drawFigure(ctx, this.henFig, st, x, y, layout.ch * 0.035, i === 1, this.henPose[i]);
       }
     }
+    // Aldeões à porta.
+    const w = this._watch(t);
+    if (w && w.k > 0.01 && this.village && this.village.doors) {
+      const doors = this.village.doors;
+      const st = this.styles.fundo;
+      for (let i = 0; i < this.watchers.length; i++) {
+        const a = this.watchers[i];
+        const d = doors[a.casa % Math.max(1, doors.length)];
+        if (!d) continue;
+        const P = a.pose;
+        P.saco.dx = HIDE;
+        P.cantaro.dx = HIDE;
+        let flip = i % 2 === 1;
+        if (w.what === 1) {
+          // Anunciação: olham para o céu (um aponta).
+          P.cabeca.rot = -0.35 * w.k;
+          P.braco.rot = a.kind === 'aguadeiro' ? -0.5 * w.k : 0;
+          flip = true; // virados para o lado do anjo (esquerda)
+        } else {
+          // Reis: seguem a caravana com a cabeça.
+          const cx = this.magiX ?? d.x;
+          flip = cx < d.x;
+          P.cabeca.rot = -0.08 + 0.05 * Math.sin(t * 0.7 + i);
+          P.braco.rot = 0;
+        }
+        ctx.globalAlpha = w.k;
+        drawFigure(ctx, a.fig, st, d.x + this.village.ox, d.y + this.village.oy, d.h * 0.95, flip, P);
+        ctx.globalAlpha = 1;
+      }
+    }
+
     for (const p of this.people) {
       if (p.alpha <= 0.01) continue;
       const st = this.styles[p.plane] || this.styles.meio;
