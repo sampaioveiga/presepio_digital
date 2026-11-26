@@ -1,10 +1,14 @@
 # Presépio Digital Projetado
 
-Animação cíclica de 15 minutos (configurável em `config/timeline.json`), num browser, projetada numa parede e
-alinhada com uma casota física. Tudo local e offline: sem CDNs, sem
-bibliotecas externas, sem passo de build.
+Um presépio tradicional português animado, projetado numa parede à volta de
+uma casota real. A animação corre num browser (Chromium), num Raspberry Pi 4
+ligado a um projetor, e repete-se num ciclo de **15 minutos** sem emendas
+visíveis.
 
-## Arrancar (no PC ou no Pi)
+Tudo é local e offline: sem CDNs, sem bibliotecas externas, sem passo de
+build. Só HTML, CSS, JavaScript (módulos ES) e um pequeno servidor em Python.
+
+## Arrancar
 
 ```sh
 python3 server/serve.py
@@ -14,57 +18,122 @@ Depois abrir **http://127.0.0.1:8765/** no Chromium (F11 para ecrã inteiro).
 
 O servidor é necessário porque o Chromium não lê ficheiros JSON a partir de
 `file://`, e é ele que grava a calibração em `config/calibration.json`. Só
-escuta em `127.0.0.1` e não faz pedidos para fora.
+escuta em `127.0.0.1`, não faz pedidos para fora e desativa a cache (basta F5
+depois de editar a configuração). Opções: `--port`, `--host`, `--verbose`.
 
-### Parâmetros úteis no URL
+Se a raiz do sistema estiver em modo só de leitura (overlay do
+`raspi-config`), o servidor recusa gravar a calibração, porque a gravação se
+perderia ao reiniciar; nesse caso o browser descarrega o `calibration.json`.
+
+## Primeira vez na parede
+
+1. **Calibrar** (tecla `C`):
+   - arrastar os 4 círculos até a imagem ficar direita na parede;
+   - ajustar o retângulo amarelo à casota real;
+   - `M` → arrastar os pontos ciano para o contorno real da casota (máscara:
+     esconde o que passa por trás e marca o telhado, onde acaba o feixe da
+     estrela);
+   - `M` → arrastar os pontos laranja para a porta/janelas (por onde sai a
+     luz da manjedoura);
+   - `S` para gravar.
+2. **Ver o ciclo depressa**: `F` (15 minutos em 2,5) ou `1`…`6` para saltar
+   para cada momento.
+3. **Verificar**: `K` mostra a composição, `L` a agenda do ciclo inteiro,
+   `D` o painel de debug.
+4. **Medir o desempenho**: `B` (10 s), ou abrir `?minuto=11.9&medir` (o
+   momento mais carregado).
+
+Todas as teclas: [docs/TECLAS.md](docs/TECLAS.md).
+
+## O que acontece num ciclo
+
+| Minutos | Momento |
+|---|---|
+| 0 – 1 | Noite calma: as estrelas aparecem por camadas, a lua nasce |
+| 1 – 3 | Os pastores aparecem ao longe, a dormir nas colinas |
+| 3 – 4,5 | **Anunciação**: a estrela intensifica-se, o anjo aparece com uma explosão suave de luz, junta-se o coro; os pastores acordam; as janelas da aldeia acendem-se |
+| 4,5 – 5,8 | Os pastores descem até à casota |
+| 5,9 – 9,2 | **Fogueira**: chamas, faúlhas, fumo, flauta; o fogo baixa e fica a fumegar |
+| 9,5 – 12,5 | **Reis**: a caravana chega pela ponte da aldeia; os Reis ajoelham-se e pousam ouro, incenso e mirra; clímax com a manjedoura e o feixe no máximo |
+| 12,5 – 14,5 | **Retirada**: todos se afastam e desvanecem |
+| 14,5 – 15 | Só a Sagrada Família, como no início |
+
+Pelo meio, uma agenda de eventos de ambiente garante que há sempre algo a
+acontecer dentro de 30–60 s (estrelas cadentes, coruja, cordeiro fujão,
+pirilampos, padeira, lavadeira, viajante…), um de cada vez. O tema muda no
+fim de cada ciclo (noite → crepúsculo → madrugada → contraste), com
+transição suave.
+
+## Parâmetros no endereço
+
+Juntam-se com `&`: `?minuto=11.9&debug&medir`.
 
 | Parâmetro | Efeito |
 |---|---|
-| `?minuto=22` | começa no minuto 22 |
-| `?tema=crepusculo` | tema do primeiro ciclo (depois os temas rodam a cada ciclo) |
-| `?debug` | mostra o overlay de debug |
+| `?minuto=7.5` | começa nesse minuto do ciclo |
+| `?tema=crepusculo` | tema do primeiro ciclo |
+| `?debug` | painel de debug aberto |
 | `?calibrar` | arranca no modo de calibração |
-| `?semvida` | arranca com os efeitos de vida desligados (como a tecla V) |
-| `?sem=luzNasFiguras,parallax` | desliga só esses efeitos de `vida.json` |
-| `?semceu=nuvens,lua` | desliga só esses elementos do céu (`ceu.json`); `?semceu=tudo` desliga o céu novo todo |
-| `?composicao` | abre a vista de composição (como a tecla K) |
-| `?semaldeia` | arranca sem a aldeia (para comparar/medir) |
-| `?agenda` | abre a vista do ciclo (como a tecla L) |
-| `?medir` | mede o desempenho 10 s depois de arrancar (útil no Pi, sem teclado) |
+| `?agenda` | vista do ciclo aberta (como `L`) |
+| `?composicao` | vista de composição aberta (como `K`) |
+| `?medir` | mede o desempenho durante 10 s, 3 s depois de arrancar |
+| `?semvida` | sem os efeitos de "vida" (como `V`) |
+| `?sem=luzNasFiguras,parallax` | desliga efeitos de `vida.json` em separado |
+| `?semceu=nuvens,lua` | desliga elementos do céu (`?semceu=tudo` desliga todos) |
+| `?semaldeia` | sem a aldeia |
 
-Podem combinar-se: `?minuto=40&tema=crepusculo&debug`.
+## Configuração
 
-## Documentação
+Tudo o que se afina está em `config/` (JSON comentado: as chaves que começam
+por `_` são notas). Detalhes em [docs/CONFIG.md](docs/CONFIG.md).
 
-- [docs/TECLAS.md](docs/TECLAS.md): todas as teclas
-- [docs/CONFIG.md](docs/CONFIG.md): o que se pode afinar em cada ficheiro de `config/`
-  (incluindo `vida.json`, movimento/profundidade/luz, e `ceu.json`, o céu)
+| Ficheiro | Conteúdo |
+|---|---|
+| `settings.json` | resolução, temas e rotação, FPS máximo, semente, velocidade do modo rápido |
+| `timeline.json` | duração do ciclo e pistas contínuas (estrelas, luzes, feixe) |
+| `narrativa.json` | momentos da história (minutos, fases, dependências), regras da agenda, efeitos |
+| `eventos.json` | eventos de ambiente: frequência, intervalo mínimo, janelas, zona, peso |
+| `scene.json` | posições e tamanhos das figuras (relativos à casota) |
+| `vida.json` | movimento orgânico, profundidade, parallax, luz (cada efeito com flag) |
+| `ceu.json` | estrelas, Estrela de Belém (cauda, feixe), lua, nuvens, estrelas cadentes |
+| `aldeia.json` | aldeia: zonas, percursos, figuras, vento, luz das aberturas |
+| `themes/*.json` | cores e brilhos de cada tema |
+| `calibration.json` | cantos da projeção, casota, máscara e aberturas (gravado com `S`) |
 
 ## Estrutura
 
 ```
-index.html, css/          página e estilos
-config/                   tudo o que se afina (JSON)
-src/core/                 relógio, linha do tempo, narrativa, agenda de eventos,
-                          layout, ruído, matemática
-src/render/               camadas: céu (estrelas, lua, nuvens, estrelas cadentes),
-                          Estrela de Belém (cauda, feixe), anjo,
-                          procissões (pastores, cão, Magos, camelos), casota
-                          (família e animais), aves noturnas (coruja, bando),
-                          colinas, realizadores dos pastores (fogueira) e dos
-                          Reis (presentes), pirilampos, aldeia (paisagem e figuras)
-src/figures/              figuras em path SVG, por partes (família, animais, visitantes)
-src/ui/                   calibração (homografia), debug, mensagens
-server/serve.py           servidor local (só biblioteca standard do Python)
+index.html, css/       página e estilos
+config/                tudo o que se afina (JSON)
+docs/                  TECLAS.md, CONFIG.md
+server/serve.py        servidor local (só biblioteca standard do Python)
+src/main.js            arranque, teclas e ciclo de desenho (ordem das camadas)
+src/core/              relógio, linha do tempo, narrativa, agenda de eventos,
+                       ruído periódico, temas, "vida", layout, matemática
+src/figures/           figuras em path SVG, por partes (família, animais,
+                       visitantes, aldeões)
+src/render/            camadas: céu, lua, nuvens, Estrela de Belém, estrelas
+                       cadentes, aldeia, colinas, anjo, procissões, realizadores
+                       dos pastores (fogueira) e dos Reis (presentes), casota,
+                       pirilampos, aves
+src/ui/                calibração (homografia, máscara), debug, agenda,
+                       composição
 ```
 
 ## Princípios
 
-- **A cena é uma função do tempo.** `t = tempo decorrido mod duração do ciclo`. Tudo
-  o que se vê é calculado a partir de `t`, sem estado acumulado. Por isso
-  a emenda fim→início não salta, e saltar ou acelerar é trivial.
-- **As oscilações e o ruído suave são periódicos no ciclo**: dentro do ciclo
-  nada se repete, e no fim o ciclo volta exatamente ao início (emenda
-  invisível; o mesmo minuto mostra sempre o mesmo, com a mesma semente).
-- **Não há alocações por frame nem alterações ao DOM durante a animação**,
-  para poder correr dias seguidos sem degradar.
+- **A cena é uma função do tempo.** `t = tempo decorrido mod duração do
+  ciclo`; tudo o que se vê é calculado a partir de `t`, sem estado
+  acumulado. Saltar, acelerar e a emenda fim→início funcionam por
+  construção.
+- **Tudo é periódico no ciclo**: oscilações, ruído suave, partículas e a
+  agenda. Dentro do ciclo nada se repete de forma mecânica; no fim volta
+  exatamente ao início. Com a mesma semente, o mesmo minuto mostra sempre o
+  mesmo.
+- **Nada se aloca por frame** e o DOM não muda durante a animação: o que é
+  estático é pré-desenhado em canvas fora do ecrã, as partículas têm número
+  fixo. Pode correr dias seguidos.
+- **Posições relativas à casota**: ao recalibrar, tudo acompanha.
+- **Projetor fraco e de baixa resolução**: formas largas, brilhos suaves,
+  nada de detalhe fino nem luz intermitente rápida. Nada é mais brilhante do
+  que a manjedoura e a Estrela de Belém.
