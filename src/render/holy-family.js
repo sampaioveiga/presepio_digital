@@ -143,6 +143,11 @@ export class HolyFamily {
   setTheme(theme) {
     this.style = figureStyle(theme.figuras || {}, scaleColor);
     this.glowCfg = theme.luzManjedoura || {};
+    this.vaporSprite = glowSprite(64, (theme.vapor && theme.vapor.cor) || '#c9d4e6', [
+      [0, 0.8],
+      [0.5, 0.3],
+      [1, 0],
+    ]);
     this.glow = glowSprite(256, this.glowCfg.cor || '#ffc76a', [
       [0, 0.85],
       [0.2, 0.5],
@@ -323,6 +328,50 @@ export class HolyFamily {
     }
   }
 
+  // Bafo do boi e do burro: sopros que saem do focinho e sobem para o Menino.
+  // Função pura do tempo da cena: o sopro j nasce em (tau - idade) e só existe
+  // se esse instante estava dentro da janela de emissão.
+  _drawVapor(ctx, layout) {
+    const D = this.director;
+    if (!D || !this.vaporSprite || !D.steam.length) return;
+    const V = D.vapor;
+    const period = Math.max(0.2, Number(V.periodoSeg ?? 1.1));
+    const life = Math.max(period, Number(V.vidaSeg ?? 3.6));
+    const n = Math.ceil(life / period);
+    const maxA = Number(V.alfa ?? 0.3);
+    const size = layout.size(Number(V.tamanho ?? 0.06));
+    for (let i = 0; i < D.steam.length; i++) {
+      const rec = D.steam[i];
+      if (!rec.on) continue;
+      const name = rec.actor;
+      const fig = this.figs[name];
+      if (!fig) continue;
+      const p = this._place(name, layout);
+      if (!p.visible) continue;
+      const mz = figureAnchor(fig, 'focinho', this.poses[name], p.x, p.y, p.h, p.flip, this._ptA);
+      const ox = mz[0], oy = mz[1];
+      const tx = this.menino.x, ty = this.menino.y;
+      const seed = name === 'boi' ? 0 : 3;
+      for (let j = 0; j < n; j++) {
+        // idade do sopro j (período `life` por sopro, desfasados de `period`).
+        const u0 = (rec.tau - j * period) / life;
+        const cyc = Math.floor(u0);
+        const u = u0 - cyc;
+        const birth = rec.tau - u * life;
+        if (birth < rec.a || birth > rec.b) continue;
+        const e = Math.sin(Math.PI * u);
+        const drift = 0.55 * u;
+        const w = Math.sin((cyc * 7 + j * 3 + seed) * 1.7 + u * 5) * size * 0.25;
+        const x = ox + (tx - ox) * drift + w;
+        const y = oy + (ty - oy) * drift - u * size * 1.6;
+        const R = size * (0.6 + 0.9 * u);
+        ctx.globalAlpha = maxA * e * e;
+        ctx.drawImage(this.vaporSprite, x - R, y - R, R * 2, R * 2);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
   _drawMenino(ctx) {
     const M = this.menino;
     if (!M.visible) return;
@@ -401,7 +450,7 @@ export class HolyFamily {
     const flickOn = v.is('luz');
     const fl = flickOn ? 1 + Number(v.p('luz').tremeluzir ?? 0.09) * this.flicker.at(t) : 1 + 0.06 * Math.sin(W_GLOW * t);
     const km = this.evMaria.at(t);
-    const boost = km >= 0 ? 1 + 0.45 * gesture(km, 0.3, 0.35, 0) : 1;
+    const boost = (km >= 0 ? 1 + 0.45 * gesture(km, 0.3, 0.35, 0) : 1) + (this.director ? this.director.glow * 0.3 : 0);
     const I = glowIntensity * Number(this.glowCfg.brilho ?? 1) * fl * boost;
     const R = layout.size(this.glowCfg.raio ?? 0.5);
     this.lastI = I; // (para a luz que sai pelas aberturas da casota)
@@ -418,6 +467,7 @@ export class HolyFamily {
       this._drawGlow(ctx);
       this._drawList(ctx, this.front, layout);
       this._drawMenino(ctx);
+      this._drawVapor(ctx, layout);
       return;
     }
 
@@ -448,5 +498,6 @@ export class HolyFamily {
 
     this._drawGlow(ctx);
     ctx.drawImage(this.off, b.x, b.y);
+    this._drawVapor(ctx, layout);
   }
 }

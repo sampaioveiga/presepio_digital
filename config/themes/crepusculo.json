@@ -142,5 +142,8 @@
     "janela": "#ffb45c",
     "reflexo": "#cfdcff",
     "fumo": "#8a90a0"
+  },
+  "vapor": {
+    "cor": "#a9b4c8"
   }
 }

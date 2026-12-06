@@ -15,6 +15,9 @@
 //     mudança de titular a posição interpola entre as duas âncoras durante
 //     `entregaSeg`, sem saltos.
 //   - `osc` acrescenta uma oscilação (embalar) com entrada e saída suaves.
+//   - `brilho` (0..1) realça o brilho da manjedoura durante o passo;
+//     `vapor` (["boi","burro"]) faz esses animais deitar o bafo para o Menino;
+//     os objetos podem ter `alfa` (aparecem/desaparecem sem saltos).
 //   - `olha` ({ personagem: alvo }) manda no olhar da personagem durante o
 //     passo (o alvo 'agenda' ou null devolve o olhar à agenda de atenção);
 //     o olhar muda do alvo anterior para o novo em `misturaSeg`.
@@ -79,11 +82,19 @@ export class SceneBook {
   constructor(cfg, posesCfg) {
     this.warnings = [];
     this.lib = new PoseLibrary(posesCfg, this.warnings);
-    this.props = {}; // objetos: id -> { titular, ancora, rot } em repouso
+    this.props = {}; // objetos: id -> { titular, ancora, rot, alfa } em repouso
+    this.propCfg = {};
     for (const [id, o] of Object.entries((cfg && cfg.objetos) || {})) {
       if (id.startsWith('_')) continue;
-      this.props[id] = { holder: o.repouso?.titular || 'manjedoura', anchor: o.repouso?.ancora || '', rot: Number(o.repouso?.rot ?? 0) };
+      this.props[id] = {
+        holder: o.repouso?.titular || 'manjedoura',
+        anchor: o.repouso?.ancora || '',
+        rot: Number(o.repouso?.rot ?? 0),
+        alpha: Number(o.repouso?.alfa ?? 1),
+      };
+      this.propCfg[id] = o;
     }
+    this.vaporCfg = (cfg && cfg.vapor) || {};
     this.scenes = [];
     const raw = (cfg && cfg.cenas) || {};
     for (const id of Object.keys(raw)) {
@@ -108,6 +119,9 @@ export class SceneBook {
       for (const o of Object.keys(st.objetos || {})) propIds.add(o);
     }
     const prevPose = {}, prevObj = {}, prevLook = {};
+    let prevGlow = 0;
+    const vaporOpen = {}; // ator -> { actor, a, b }
+    const vapor = [];
     for (const a of actors) prevPose[a] = this.lib.get(a, 'repouso');
     for (const o of propIds) prevObj[o] = { ...(this.props[o] || { holder: 'manjedoura', anchor: '', rot: 0 }) };
     let t0 = 0;
@@ -115,7 +129,18 @@ export class SceneBook {
     for (const st of steps) {
       const dur = Math.max(0.1, Number(st.dur ?? 1));
       const trans = clamp(Number(st.transSeg ?? dur), 0.05, dur);
-      const step = { start: t0, dur, trans, from: {}, to: {}, osc: [], objs: [], looks: [] };
+      const step = { start: t0, dur, trans, from: {}, to: {}, osc: [], objs: [], looks: [], glowFrom: prevGlow, glowTo: Number(st.brilho ?? 0) };
+      prevGlow = step.glowTo;
+      // Vapor: intervalos contínuos por animal.
+      const emitting = new Set(st.vapor || []);
+      for (const a of emitting) {
+        if (vaporOpen[a]) vaporOpen[a].b = t0 + dur;
+        else {
+          vaporOpen[a] = { actor: a, a: t0, b: t0 + dur };
+          vapor.push(vaporOpen[a]);
+        }
+      }
+      for (const a of Object.keys(vaporOpen)) if (!emitting.has(a)) delete vaporOpen[a];
       // Olhares: { personagem: alvo|null }; o que não vem mantém o anterior.
       for (const a of Object.keys(st.olha || {})) {
         if (!(a in prevLook)) prevLook[a] = null;
@@ -137,7 +162,12 @@ export class SceneBook {
         const given = st.objetos && st.objetos[o];
         const from = prevObj[o];
         const to = given
-          ? { holder: given.titular ?? from.holder, anchor: given.ancora ?? from.anchor, rot: Number(given.rot ?? from.rot) }
+          ? {
+              holder: given.titular ?? from.holder,
+              anchor: given.ancora ?? from.anchor,
+              rot: Number(given.rot ?? from.rot),
+              alpha: Number(given.alfa ?? from.alpha),
+            }
           : from;
         step.objs.push({ id: o, from, to, deliver: clamp(Number(st.entregaSeg ?? 0.9), 0.05, dur) });
         prevObj[o] = to;
@@ -169,6 +199,7 @@ export class SceneBook {
       steps: out,
       actors: [...actors],
       propIds: [...propIds],
+      vapor,
       cfg: c,
       event: EVENT_PREFIX + id,
     };
@@ -202,7 +233,19 @@ export class SceneBook {
 
 // Estado de um objeto (reutilizado): quem o segura agora e para onde vai.
 function makePropState(rest) {
-  return { active: false, fromHolder: rest.holder, fromAnchor: rest.anchor, toHolder: rest.holder, toAnchor: rest.anchor, k: 1, fromRot: rest.rot, toRot: rest.rot };
+  return {
+    active: false,
+    fromHolder: rest.holder,
+    fromAnchor: rest.anchor,
+    toHolder: rest.holder,
+    toAnchor: rest.anchor,
+    k: 1,
+    fromRot: rest.rot,
+    toRot: rest.rot,
+    fromAlpha: rest.alpha,
+    toAlpha: rest.alpha,
+    alpha: rest.alpha,
+  };
 }
 
 export class SceneDirector {
@@ -213,6 +256,18 @@ export class SceneDirector {
     for (const s of this.scenes) s.track = events.get(s.event);
     this.props = {};
     for (const id of Object.keys(book.props)) this.props[id] = makePropState(book.props[id]);
+    // Atores com cena ativa neste frame (convidados só se desenham então).
+    this.active = {};
+    for (const s of this.scenes) for (const a of s.actors) this.active[a] = false;
+    this._actorKeys = Object.keys(this.active);
+    // Brilho extra da manjedoura pedido pelas cenas (0..1).
+    this.glow = 0;
+    // Vapor: um registo por intervalo configurado (reutilizados).
+    this.steam = [];
+    for (const s of this.scenes) {
+      for (const v of s.vapor) this.steam.push({ scene: s, actor: v.actor, a: v.a, b: v.b, on: false, tau: 0 });
+    }
+    this.vapor = book.vaporCfg;
     this._propList = Object.values(this.props); // para repor sem alocar
     this.list = this.scenes.map((s) => s.id);
     // Olhares: nomes → índices (alvo e personagem), uma vez.
@@ -238,6 +293,9 @@ export class SceneDirector {
   // atualiza os objetos. Chamar DEPOIS das micro-animações.
   apply(t, poses) {
     for (let i = 0; i < this._propList.length; i++) this._propList[i].active = false;
+    for (let i = 0; i < this._actorKeys.length; i++) this.active[this._actorKeys[i]] = false;
+    for (let i = 0; i < this.steam.length; i++) this.steam[i].on = false;
+    this.glow = 0;
     for (let n = 0; n < this.scenes.length; n++) {
       const s = this.scenes[n];
       const p = s.track.at(t);
@@ -249,6 +307,15 @@ export class SceneDirector {
       const st = steps[i];
       const local = tau - st.start;
       const k = ease(local / st.trans);
+      for (let n3 = 0; n3 < s.actors.length; n3++) this.active[s.actors[n3]] = true;
+      const gl = st.glowFrom + (st.glowTo - st.glowFrom) * k;
+      if (gl > this.glow) this.glow = gl;
+      for (let n3 = 0; n3 < this.steam.length; n3++) {
+        const rec = this.steam[n3];
+        if (rec.scene !== s) continue;
+        rec.tau = tau;
+        rec.on = tau >= rec.a && tau <= rec.b + 3; // +3 s: os últimos sopros acabam de subir
+      }
       for (let n2 = 0; n2 < s.actors.length; n2++) {
         const actor = s.actors[n2];
         const target = poses[actor];
@@ -298,7 +365,10 @@ export class SceneDirector {
         ps.toHolder = ob.to.holder;
         ps.toAnchor = ob.to.anchor;
         ps.toRot = ob.to.rot;
+        ps.fromAlpha = ob.from.alpha;
+        ps.toAlpha = ob.to.alpha;
         ps.k = ease(local / ob.deliver);
+        ps.alpha = ps.fromAlpha + (ps.toAlpha - ps.fromAlpha) * ps.k;
       }
     }
   }

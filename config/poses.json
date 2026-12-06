@@ -4,23 +4,136 @@
     "repouso": {},
     "atencao": {
       "_nota": "Olha para o Menino (cabeça inclinada).",
-      "cabeca": { "rot": 0.12 }
+      "cabeca": {
+        "rot": 0.12
+      }
     },
     "estender": {
       "_nota": "Inclina-se sobre a manjedoura (kx = inclinação com os pés no chão), com o antebraço a descer: o colo fica em cima do Menino (valores calculados com a casota por omissão; se a calibração mudar muito, afinar kx/dx e os ângulos do braço).",
-      "_corpo": { "kx": -0.4, "dx": 8 },
-      "braco": { "rot": 0.05 },
-      "antebraco": { "rot": 0.85 },
-      "cabeca": { "rot": -0.08 }
+      "_corpo": {
+        "kx": -0.4,
+        "dx": 8
+      },
+      "braco": {
+        "rot": 0.05
+      },
+      "antebraco": {
+        "rot": 0.85
+      },
+      "cabeca": {
+        "rot": -0.08
+      }
     },
     "ao_colo": {
       "_nota": "Direita, com o Menino no cotovelo; a cabeça inclina-se para ele.",
-      "braco": { "rot": 0.2 },
-      "antebraco": { "rot": -0.5 },
-      "cabeca": { "rot": 0.2 }
+      "braco": {
+        "rot": 0.2
+      },
+      "antebraco": {
+        "rot": -0.5
+      },
+      "cabeca": {
+        "rot": 0.2
+      }
     }
   },
   "jose": {
-    "repouso": {}
+    "repouso": {},
+    "atencao": {
+      "_nota": "Inclina um pouco a cabeça para o Menino.",
+      "cabeca": {
+        "rot": 0.1
+      }
+    },
+    "receber": {
+      "_nota": "Inclina-se e estende o braço para receber o Menino (valores a afinar na parede).",
+      "_corpo": {
+        "kx": 0.12,
+        "dx": -26
+      },
+      "braco": {
+        "rot": -0.4
+      },
+      "antebraco": {
+        "rot": -0.3
+      }
+    },
+    "ao_colo": {
+      "_nota": "Com o Menino ao colo: braço dobrado, cabeça inclinada.",
+      "_corpo": {
+        "kx": 0.05,
+        "dx": -14
+      },
+      "braco": {
+        "rot": -0.35
+      },
+      "antebraco": {
+        "rot": -0.55
+      },
+      "cabeca": {
+        "rot": 0.12
+      }
+    },
+    "vigia": {
+      "_nota": "Corpo ligeiramente inclinado para trás, atento à porta.",
+      "_corpo": {
+        "kx": -0.05
+      },
+      "cabeca": {
+        "rot": -0.06
+      }
+    },
+    "afasta": {
+      "_nota": "Inclina-se e leva a mão ao focinho do burro para o afastar da manjedoura.",
+      "_corpo": {
+        "kx": 0.3,
+        "dx": -24
+      },
+      "braco": {
+        "rot": -0.8
+      },
+      "antebraco": {
+        "rot": -0.15
+      }
+    }
+  },
+  "burro": {
+    "repouso": {},
+    "baixa": {
+      "_nota": "Baixa a cabeça até ao Menino (a palha da manjedoura).",
+      "cabeca": {
+        "rot": 0.5
+      },
+      "orelhas": {
+        "rot": 0.12
+      }
+    },
+    "bafo": {
+      "_nota": "Baixa levemente a cabeça para soprar o bafo para o Menino.",
+      "cabeca": {
+        "rot": 0.1
+      }
+    }
+  },
+  "boi": {
+    "repouso": {},
+    "bafo": {
+      "_nota": "Baixa levemente a cabeça para soprar o bafo para o Menino.",
+      "cabeca": {
+        "rot": 0.1
+      }
+    }
+  },
+  "menino": {
+    "repouso": {},
+    "bracos_cima": {
+      "_nota": "Estende os bracinhos (saem de trás dos panos).",
+      "braco_a": {
+        "rot": -1.2
+      },
+      "braco_b": {
+        "rot": -1.0
+      }
+    }
   }
 }

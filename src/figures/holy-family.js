@@ -34,6 +34,7 @@ export const MARIA = {
     colo: { x: 23, y: -38, key: 'antebraco', parent: 'braco' }, // o Menino ao colo
     maoD: { x: 29.5, y: -45.5, key: 'antebraco', parent: 'braco' },
     cabeca: { x: 10, y: -55, key: 'cabeca' },
+    ombro: { x: 12, y: -46 }, // onde pousa a manta
   },
 };
 
@@ -106,6 +107,10 @@ export const MENINO = {
   height: 46,
   parts: [
     { id: 'aureola', group: 'cabeca', role: 'aureola', halo: true, evenodd: true, d: ring(-14, -38, 10.5, 2.5) },
+    // Bracinhos: em repouso ficam escondidos atrás dos panos; ao estender
+    // (pose 'bracos_cima') sobem e vêem-se as mãos.
+    { id: 'braco_a', role: 'pele', pivot: [-8, -36], d: `${limb(-8, -36, 3, -36, 3.2, 2.6)} ${circle(4, -36, 2.4)}` },
+    { id: 'braco_b', role: 'pele', pivot: [-4, -36], d: `${limb(-4, -36, 7, -36, 3.2, 2.6)} ${circle(8, -36, 2.4)}` },
     { id: 'panos', role: 'panos', d: ellipse(3, -36, 15, 6.5) },
     { id: 'cabeca', role: 'pele', pivot: [-14, -38], d: circle(-14, -38, 5.5) },
   ],

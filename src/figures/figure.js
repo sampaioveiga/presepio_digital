@@ -152,6 +152,7 @@ export function drawFigure(ctx, fig, style, x, y, heightPx, flip = false, pose =
     ctx.translate(root.dx || 0, root.dy || 0);
     if (root.rot) ctx.rotate(root.rot);
     if (root.sy && root.sy !== 1) ctx.scale(1, root.sy);
+    if (root.sx !== undefined && root.sx !== 1) ctx.scale(root.sx, 1);
     if (root.kx) ctx.transform(1, 0, root.kx, 1, 0, 0);
   }
   ctx.lineJoin = 'round';

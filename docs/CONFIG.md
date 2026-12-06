@@ -286,7 +286,23 @@ entre as duas âncoras, sem saltos); `osc` = lista de oscilações
 `{ ator, parte, campo, amp, periodoSeg, fase }` (ex.: embalar), com entrada e
 saída suaves. A cena começa e acaba em `repouso`.
 
-Mini-cenas atuais: `mariaEmbala` (~30 s, a cada ~5 min).
+Mini-cenas atuais (Sagrada Família e animais), com a frequência média:
+
+| Cena | Duração | Frequência | O que acontece |
+|---|---|---|---|
+| `mariaEmbala` | ~30 s | ~5 min | Maria pega no Menino, embala-o e deita-o |
+| `passaJose` | ~36 s | ~18 min (máx. 3/ciclo) | Maria passa o Menino a José, que o embala e devolve |
+| `joseVigia` | ~19 s | ~12 min | José olha para a porta, a estrela e Maria |
+| `meninoEstende` | ~10 s | ~15 min (máx. 2) | O Menino estende os bracinhos; a manjedoura brilha um pouco mais |
+| `bafoAnimais` | ~17 s | ~13 min | Boi e burro sopram bafo quente para o Menino (vapor) |
+| `burroPalha` | ~12 s | ~25 min (máx. 1) | Humor: o burro quer a palha e José afasta-lhe o focinho |
+
+Passos novos: `brilho` (0..1, realça a manjedoura) e `vapor` (`["boi","burro"]`,
+atores com pose no passo). O bloco `vapor` de `cenas.json` afina o bafo
+(`periodoSeg`, `vidaSeg`, `tamanho`, `alfa`) e a cor vem do tema (`vapor.cor`).
+Os bracinhos do Menino (`menino.bracos_cima`) estão escondidos atrás dos panos
+em repouso. Ficam para as entregas seguintes: lenha/água pela porta, ovelha
+na casota, camelo à janela.
 Teclas: `J` força a cena seguinte da lista (o overlay `D` mostra o passo).
 Para testar uma cena sem esperar: `?minuto=20&cena=mariaEmbala&cenat=12`
 (arranca no segundo 12 dela); com `&congelar` o relógio pára.

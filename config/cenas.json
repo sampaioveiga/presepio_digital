@@ -1,9 +1,15 @@
 {
   "_nota": "Fase 5 — mini-cenas: sequências curtas de poses, objetos e olhares. A agenda de eventos (eventos.json + narrativa.json → agenda) decide QUANDO acontecem (cada cena é um evento 'cena_<id>'); aqui define-se O QUE acontece. Ver docs/CONFIG.md.",
   "_cena": "Cada cena: ativo; nome; zona e peso (como em eventos.json: dois eventos da mesma zona não se sobrepõem; 'medio' = só uma de cada vez); mediaSeg/intervaloMinSeg (frequência); maxPorCiclo (0 = sem limite; usar 1-2 nos momentos de humor); janelas (minutos do ciclo); requer; passos.",
-  "_passo": "Cada passo: dur (segundos); poses = { personagem: pose } (só os que mudam; os outros mantêm a pose anterior); transSeg = tempo a chegar à pose (resto = mantém); objetos = { menino: { titular, ancora, rot } } (titular: 'manjedoura', 'maria' ou 'jose'; ancora: ponto da figura, ver anchors em src/figures/holy-family.js; rot em radianos); entregaSeg = tempo que o objeto demora a passar para o novo titular; osc = [{ ator, parte, campo, amp, periodoSeg, fase }] (oscilação com entrada e saída suaves, ex.: embalar). A cena começa e acaba em 'repouso'. olha = { personagem: alvo } manda no olhar da personagem (alvos: menino, maria, jose, boi, burro, porta, estrela, cadente, coruja, anjo, pastor, camelo; 'agenda' devolve o olhar ao sistema de atenção).",
+  "_passo": "Cada passo: dur (segundos); poses = { personagem: pose } (só os que mudam; os outros mantêm a pose anterior); transSeg = tempo a chegar à pose (resto = mantém); objetos = { menino: { titular, ancora, rot } } (titular: 'manjedoura', 'maria' ou 'jose'; ancora: ponto da figura, ver anchors em src/figures/holy-family.js; rot em radianos); entregaSeg = tempo que o objeto demora a passar para o novo titular; osc = [{ ator, parte, campo, amp, periodoSeg, fase }] (oscilação com entrada e saída suaves, ex.: embalar). A cena começa e acaba em 'repouso'. olha = { personagem: alvo } manda no olhar da personagem (alvos: menino, maria, jose, boi, burro, porta, estrela, cadente, coruja, anjo, pastor, camelo; 'agenda' devolve o olhar ao sistema de atenção). brilho (0..1) realça a manjedoura durante o passo; vapor = ['boi','burro'] faz esses animais soprar o bafo para o Menino (os atores do vapor têm de ter pose no passo).",
   "objetos": {
-    "menino": { "repouso": { "titular": "manjedoura", "ancora": "menino", "rot": 0 } }
+    "menino": {
+      "repouso": {
+        "titular": "manjedoura",
+        "ancora": "menino",
+        "rot": 0
+      }
+    }
   },
   "cenas": {
     "mariaEmbala": {
@@ -15,47 +21,541 @@
       "intervaloMinSeg": 180,
       "_nota": "Maria olha para o Menino, pega-lhe ao colo, embala-o e volta a deitá-lo na manjedoura.",
       "passos": [
-        { "dur": 2.5, "transSeg": 1.6, "poses": { "maria": "atencao" }, "olha": { "maria": "menino" } },
-        { "dur": 3.0, "transSeg": 2.4, "poses": { "maria": "estender" } },
+        {
+          "dur": 2.5,
+          "transSeg": 1.6,
+          "poses": {
+            "maria": "atencao"
+          },
+          "olha": {
+            "maria": "menino"
+          }
+        },
+        {
+          "dur": 3.0,
+          "transSeg": 2.4,
+          "poses": {
+            "maria": "estender"
+          }
+        },
         {
           "dur": 1.6,
           "transSeg": 0.1,
-          "poses": { "maria": "estender" },
-          "objetos": { "menino": { "titular": "maria", "ancora": "colo", "rot": 0 } },
+          "poses": {
+            "maria": "estender"
+          },
+          "objetos": {
+            "menino": {
+              "titular": "maria",
+              "ancora": "colo",
+              "rot": 0
+            }
+          },
           "entregaSeg": 1.2
         },
         {
           "dur": 3.2,
           "transSeg": 2.6,
-          "poses": { "maria": "ao_colo" },
-          "objetos": { "menino": { "titular": "maria", "ancora": "colo", "rot": 0.35 } },
+          "poses": {
+            "maria": "ao_colo"
+          },
+          "objetos": {
+            "menino": {
+              "titular": "maria",
+              "ancora": "colo",
+              "rot": 0.35
+            }
+          },
           "entregaSeg": 2.6
         },
         {
           "dur": 12,
           "transSeg": 0.1,
-          "poses": { "maria": "ao_colo" },
+          "poses": {
+            "maria": "ao_colo"
+          },
           "osc": [
-            { "ator": "maria", "parte": "braco", "campo": "rot", "amp": 0.14, "periodoSeg": 2.6 },
-            { "ator": "maria", "parte": "_corpo", "campo": "kx", "amp": 0.03, "periodoSeg": 2.6, "fase": 0.6 }
+            {
+              "ator": "maria",
+              "parte": "braco",
+              "campo": "rot",
+              "amp": 0.14,
+              "periodoSeg": 2.6
+            },
+            {
+              "ator": "maria",
+              "parte": "_corpo",
+              "campo": "kx",
+              "amp": 0.03,
+              "periodoSeg": 2.6,
+              "fase": 0.6
+            }
           ]
         },
         {
           "dur": 2.8,
           "transSeg": 2.6,
-          "poses": { "maria": "estender" },
-          "objetos": { "menino": { "titular": "maria", "ancora": "colo", "rot": 0 } },
+          "poses": {
+            "maria": "estender"
+          },
+          "objetos": {
+            "menino": {
+              "titular": "maria",
+              "ancora": "colo",
+              "rot": 0
+            }
+          },
           "entregaSeg": 2.6
         },
         {
           "dur": 1.6,
           "transSeg": 0.1,
-          "poses": { "maria": "estender" },
-          "objetos": { "menino": { "titular": "manjedoura", "ancora": "menino", "rot": 0 } },
+          "poses": {
+            "maria": "estender"
+          },
+          "objetos": {
+            "menino": {
+              "titular": "manjedoura",
+              "ancora": "menino",
+              "rot": 0
+            }
+          },
           "entregaSeg": 1.2
         },
-        { "dur": 3.0, "transSeg": 2.4, "poses": { "maria": "repouso" }, "olha": { "maria": "agenda" } }
+        {
+          "dur": 3.0,
+          "transSeg": 2.4,
+          "poses": {
+            "maria": "repouso"
+          },
+          "olha": {
+            "maria": "agenda"
+          }
+        }
+      ]
+    },
+    "passaJose": {
+      "ativo": true,
+      "nome": "Maria passa o Menino a José",
+      "zona": "casota",
+      "peso": "medio",
+      "mediaSeg": 1100,
+      "intervaloMinSeg": 420,
+      "maxPorCiclo": 3,
+      "_nota": "Maria pega no Menino e passa-o a José, que o embala um momento e o devolve.",
+      "passos": [
+        {
+          "dur": 2.4,
+          "transSeg": 1.6,
+          "poses": {
+            "maria": "atencao"
+          },
+          "olha": {
+            "maria": "menino"
+          }
+        },
+        {
+          "dur": 2.4,
+          "transSeg": 2.2,
+          "poses": {
+            "maria": "estender"
+          }
+        },
+        {
+          "dur": 1.6,
+          "transSeg": 0.1,
+          "poses": {
+            "maria": "estender"
+          },
+          "objetos": {
+            "menino": {
+              "titular": "maria",
+              "ancora": "colo",
+              "rot": 0
+            }
+          },
+          "entregaSeg": 1.2
+        },
+        {
+          "dur": 3.2,
+          "transSeg": 2.6,
+          "poses": {
+            "maria": "ao_colo",
+            "jose": "atencao"
+          },
+          "olha": {
+            "jose": "menino"
+          },
+          "objetos": {
+            "menino": {
+              "titular": "maria",
+              "ancora": "colo",
+              "rot": 0.3
+            }
+          },
+          "entregaSeg": 2.6
+        },
+        {
+          "dur": 3.2,
+          "transSeg": 2.6,
+          "poses": {
+            "maria": "atencao",
+            "jose": "receber"
+          },
+          "olha": {
+            "maria": "jose"
+          }
+        },
+        {
+          "dur": 3.2,
+          "transSeg": 2.8,
+          "poses": {
+            "maria": "atencao",
+            "jose": "ao_colo"
+          },
+          "objetos": {
+            "menino": {
+              "titular": "jose",
+              "ancora": "colo",
+              "rot": -0.3
+            }
+          },
+          "entregaSeg": 2.8
+        },
+        {
+          "dur": 9,
+          "transSeg": 0.1,
+          "poses": {
+            "jose": "ao_colo"
+          },
+          "olha": {
+            "jose": "menino",
+            "maria": "menino"
+          },
+          "osc": [
+            {
+              "ator": "jose",
+              "parte": "braco",
+              "campo": "rot",
+              "amp": 0.06,
+              "periodoSeg": 3.2
+            }
+          ]
+        },
+        {
+          "dur": 3.2,
+          "transSeg": 2.8,
+          "poses": {
+            "maria": "estender",
+            "jose": "receber"
+          },
+          "olha": {
+            "jose": "maria"
+          }
+        },
+        {
+          "dur": 2.8,
+          "transSeg": 2.6,
+          "poses": {
+            "maria": "estender",
+            "jose": "receber"
+          },
+          "objetos": {
+            "menino": {
+              "titular": "maria",
+              "ancora": "colo",
+              "rot": 0
+            }
+          },
+          "entregaSeg": 2.6
+        },
+        {
+          "dur": 2.0,
+          "transSeg": 0.1,
+          "poses": {
+            "maria": "estender",
+            "jose": "atencao"
+          },
+          "objetos": {
+            "menino": {
+              "titular": "manjedoura",
+              "ancora": "menino",
+              "rot": 0
+            }
+          },
+          "entregaSeg": 1.2
+        },
+        {
+          "dur": 3.0,
+          "transSeg": 2.4,
+          "poses": {
+            "maria": "repouso",
+            "jose": "repouso"
+          },
+          "olha": {
+            "maria": "agenda",
+            "jose": "agenda"
+          }
+        }
+      ]
+    },
+    "joseVigia": {
+      "ativo": true,
+      "nome": "José vigia a porta",
+      "zona": "casota",
+      "peso": "medio",
+      "mediaSeg": 700,
+      "intervaloMinSeg": 300,
+      "_nota": "José endireita-se, olha para a porta, depois para a estrela e por fim para Maria e o Menino.",
+      "passos": [
+        {
+          "dur": 2.5,
+          "transSeg": 2.0,
+          "poses": {
+            "jose": "vigia"
+          },
+          "olha": {
+            "jose": "porta"
+          }
+        },
+        {
+          "dur": 6,
+          "transSeg": 0.1,
+          "poses": {
+            "jose": "vigia"
+          },
+          "olha": {
+            "jose": "porta"
+          },
+          "osc": [
+            {
+              "ator": "jose",
+              "parte": "cabeca",
+              "campo": "rot",
+              "amp": 0.05,
+              "periodoSeg": 3.0
+            }
+          ]
+        },
+        {
+          "dur": 4,
+          "transSeg": 0.1,
+          "poses": {
+            "jose": "vigia"
+          },
+          "olha": {
+            "jose": "estrela"
+          }
+        },
+        {
+          "dur": 4,
+          "transSeg": 0.1,
+          "poses": {
+            "jose": "vigia"
+          },
+          "olha": {
+            "jose": "maria"
+          }
+        },
+        {
+          "dur": 2.6,
+          "transSeg": 2.2,
+          "poses": {
+            "jose": "repouso"
+          },
+          "olha": {
+            "jose": "agenda"
+          }
+        }
+      ]
+    },
+    "meninoEstende": {
+      "ativo": true,
+      "nome": "O Menino estende os bracinhos",
+      "zona": "casota",
+      "peso": "pequeno",
+      "mediaSeg": 900,
+      "intervaloMinSeg": 400,
+      "maxPorCiclo": 2,
+      "_nota": "O Menino estende os bracinhos; a manjedoura brilha um pouco mais e Maria e José olham.",
+      "passos": [
+        {
+          "dur": 2.5,
+          "transSeg": 1.8,
+          "poses": {
+            "menino": "bracos_cima",
+            "maria": "atencao",
+            "jose": "atencao"
+          },
+          "olha": {
+            "maria": "menino",
+            "jose": "menino"
+          },
+          "brilho": 0.6
+        },
+        {
+          "dur": 5,
+          "transSeg": 0.1,
+          "poses": {
+            "menino": "bracos_cima",
+            "maria": "atencao",
+            "jose": "atencao"
+          },
+          "brilho": 0.6,
+          "osc": [
+            {
+              "ator": "menino",
+              "parte": "braco_a",
+              "campo": "rot",
+              "amp": 0.12,
+              "periodoSeg": 1.7
+            },
+            {
+              "ator": "menino",
+              "parte": "braco_b",
+              "campo": "rot",
+              "amp": 0.12,
+              "periodoSeg": 1.7,
+              "fase": 1.3
+            }
+          ]
+        },
+        {
+          "dur": 2.8,
+          "transSeg": 2.4,
+          "poses": {
+            "menino": "repouso",
+            "maria": "repouso",
+            "jose": "repouso"
+          },
+          "olha": {
+            "maria": "agenda",
+            "jose": "agenda"
+          },
+          "brilho": 0
+        }
+      ]
+    },
+    "bafoAnimais": {
+      "ativo": true,
+      "nome": "O boi e o burro aquecem o Menino",
+      "zona": "casota",
+      "peso": "pequeno",
+      "mediaSeg": 800,
+      "intervaloMinSeg": 360,
+      "_nota": "O boi e o burro baixam a cabeça e sopram o bafo quente para o Menino (nuvenzinhas que sobem).",
+      "passos": [
+        {
+          "dur": 2.5,
+          "transSeg": 2.0,
+          "poses": {
+            "boi": "bafo",
+            "burro": "bafo"
+          },
+          "olha": {
+            "boi": "menino",
+            "burro": "menino"
+          },
+          "vapor": [
+            "boi",
+            "burro"
+          ]
+        },
+        {
+          "dur": 11,
+          "transSeg": 0.1,
+          "poses": {
+            "boi": "bafo",
+            "burro": "bafo"
+          },
+          "vapor": [
+            "boi",
+            "burro"
+          ]
+        },
+        {
+          "dur": 3.0,
+          "transSeg": 2.4,
+          "poses": {
+            "boi": "repouso",
+            "burro": "repouso"
+          },
+          "olha": {
+            "boi": "agenda",
+            "burro": "agenda"
+          }
+        }
+      ]
+    },
+    "burroPalha": {
+      "ativo": true,
+      "nome": "O burro quer a palha",
+      "zona": "casota",
+      "peso": "medio",
+      "mediaSeg": 1500,
+      "intervaloMinSeg": 600,
+      "maxPorCiclo": 1,
+      "_nota": "Humor raro: o burro baixa a cabeça para a palha da manjedoura e José afasta-lhe o focinho com a mão; o burro recua, envergonhado.",
+      "passos": [
+        {
+          "dur": 2.0,
+          "transSeg": 2.0,
+          "poses": {
+            "burro": "baixa"
+          },
+          "olha": {
+            "burro": "menino"
+          }
+        },
+        {
+          "dur": 2.5,
+          "transSeg": 0.1,
+          "poses": {
+            "burro": "baixa"
+          },
+          "olha": {
+            "jose": "burro"
+          }
+        },
+        {
+          "dur": 2.6,
+          "transSeg": 2.2,
+          "poses": {
+            "burro": "baixa",
+            "jose": "afasta"
+          }
+        },
+        {
+          "dur": 2.2,
+          "transSeg": 1.8,
+          "poses": {
+            "burro": "repouso",
+            "jose": "afasta"
+          },
+          "olha": {
+            "burro": "jose"
+          }
+        },
+        {
+          "dur": 2.6,
+          "transSeg": 2.2,
+          "poses": {
+            "burro": "repouso",
+            "jose": "repouso"
+          },
+          "olha": {
+            "burro": "agenda",
+            "jose": "agenda"
+          }
+        }
       ]
     }
+  },
+  "vapor": {
+    "_nota": "Bafo do boi e do burro: periodoSeg entre sopros, vidaSeg que cada sopro demora a subir e a desvanecer, tamanho (fração da altura da casota), alfa (opacidade máx.), cor no tema (vapor.cor).",
+    "periodoSeg": 1.1,
+    "vidaSeg": 3.6,
+    "tamanho": 0.06,
+    "alfa": 0.3
   }
 }
