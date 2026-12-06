@@ -11,12 +11,16 @@
 //   - luzNasFiguras: a luz pinta as figuras (só as figuras, com
 //                    'source-atop' num canvas fora do ecrã), mais do lado do
 //                    Menino.
+//
+// Fase 5: as mini-cenas (core/cenas.js) somam poses a Maria e a José por cima
+// das micro-animações, e o Menino é um objeto que pode estar na manjedoura ou
+// nos braços de quem o pega (prendido a uma âncora da figura).
 
 import { TAU, glowSprite, hash01, loopFrequency, makeCanvas, scaleColor } from '../core/math.js';
 import { Flicker, Wobble, gesture } from '../core/noise.js';
 import { BOI, BURRO } from '../figures/animals.js';
-import { buildFigure, drawFigure, figureStyle } from '../figures/figure.js';
-import { JOSE, MANJEDOURA, MARIA, MENINO_CENTRO } from '../figures/holy-family.js';
+import { buildFigure, drawFigure, figureAnchor, figureStyle, makePose, resetPose } from '../figures/figure.js';
+import { JOSE, MANJEDOURA, MARIA, MENINO, MENINO_CENTRO } from '../figures/holy-family.js';
 
 // Frequências (rad/s) com períodos que dividem o ciclo; calculadas no
 // construtor, porque dependem da duração do ciclo (timeline.json).
@@ -35,11 +39,12 @@ const bump = (k) => {
   return s * s;
 };
 
-const r = () => ({ rot: 0, dx: 0, dy: 0, sy: 1 });
+const r = () => ({ rot: 0, dx: 0, dy: 0, sy: 1, sx: 1, kx: 0 });
 const BREATHERS = ['maria', 'jose', 'boi', 'burro'];
 
 export class HolyFamily {
-  constructor(scene, events, vida, seed, cycleSeconds) {
+  constructor(scene, events, vida, seed, cycleSeconds, director = null) {
+    this.director = director; // realizador das mini-cenas (opcional)
     W_GLOW = loopFrequency(8, cycleSeconds);
     W_MARIA = loopFrequency(14, cycleSeconds);
     W_JOSE = loopFrequency(17, cycleSeconds);
@@ -57,6 +62,7 @@ export class HolyFamily {
       maria: buildFigure(MARIA),
       jose: buildFigure(JOSE),
       manjedoura: buildFigure(MANJEDOURA),
+      menino: buildFigure(MENINO),
     };
     this.behind = ['boi', 'burro'];
     this.front = ['jose', 'maria', 'manjedoura'];
@@ -69,13 +75,17 @@ export class HolyFamily {
     this.evBurroCab = events.get('burroCabeca');
     // Poses reutilizadas (sem alocar por frame).
     this.poses = {
-      maria: { _corpo: r(), cabeca: r() },
-      jose: { _corpo: r(), cabeca: r() },
-      manjedoura: { cabeca: r() },
+      maria: makePose(this.figs.maria),
+      jose: makePose(this.figs.jose),
+      menino: makePose(this.figs.menino),
       boi: { _corpo: r(), cabeca: r(), cauda: r() },
       burro: { _corpo: r(), cabeca: r(), orelhas: r(), cauda: r() },
     };
     this._p = { x: 0, y: 0, h: 0, flip: false, visible: true };
+    // Posição e rotação do Menino neste frame (e pontos auxiliares).
+    this.menino = { x: 0, y: 0, rot: 0, visible: true, s: 1, flip: false, h: 0 };
+    this._ptA = [0, 0];
+    this._ptB = [0, 0];
 
     // Oscilações orgânicas: cada uma com período próprio (±20 % do base).
     const V = vida.p('variacao');
@@ -154,6 +164,9 @@ export class HolyFamily {
     const A = Number(this.anim.intensidade ?? 1);
     const P = this.poses;
     const W = this.wob;
+    resetPose(P.maria);
+    resetPose(P.jose);
+    resetPose(P.menino);
     const org = v.is('variacao');
     const osc = this._osc;
     this._org = org;
@@ -161,7 +174,7 @@ export class HolyFamily {
 
     P.maria.cabeca.rot = A * 0.05 * osc(W.maria, W_MARIA, 0);
     P.jose.cabeca.rot = A * 0.04 * osc(W.jose, W_JOSE, 1.3);
-    P.manjedoura.cabeca.dx = A * 0.8 * osc(W.menino, W_MENINO, 0);
+    P.menino.cabeca.dx = A * 0.8 * osc(W.menino, W_MENINO, 0);
 
     // Boi: rumina e de vez em quando levanta a cabeça para a estrela.
     let boiHead = A * 0.015 * osc(W.ruminar, W_RUMINAR, 0);
@@ -222,8 +235,59 @@ export class HolyFamily {
     for (const name of list) {
       const p = this._place(name, layout);
       if (!p.visible) continue;
-      drawFigure(ctx, this.figs[name], this.style, p.x, p.y, p.h, p.flip, this.poses[name]);
+      drawFigure(ctx, this.figs[name], this.style, p.x, p.y, p.h, p.flip, this.poses[name] || null);
     }
+  }
+
+  // Ponto (px) onde está a âncora `anchor` de `holder` neste frame. A
+  // manjedoura é o titular por omissão (o Menino deitado).
+  _holderPoint(holder, anchor, layout, restX, restY, out) {
+    const fig = this.figs[holder];
+    if (!fig || holder === 'manjedoura') {
+      out[0] = restX;
+      out[1] = restY;
+      return out;
+    }
+    const p = this._place(holder, layout);
+    return figureAnchor(fig, anchor, this.poses[holder], p.x, p.y, p.h, p.flip, out);
+  }
+
+  // Onde está o Menino neste frame: na manjedoura ou a caminho/nas mãos de
+  // quem o pega (interpola entre as âncoras do titular anterior e do novo).
+  _placeMenino(layout) {
+    const m = this._place('manjedoura', layout);
+    const s = m.h / this.figs.manjedoura.height;
+    const sg = m.flip ? -1 : 1;
+    const M = this.menino;
+    M.s = s;
+    M.h = m.h;
+    M.flip = m.flip;
+    M.visible = m.visible;
+    const restX = m.x + MENINO_CENTRO[0] * s * sg;
+    const restY = m.y + MENINO_CENTRO[1] * s;
+    const st = this.director ? this.director.prop('menino') : null;
+    M.rot = 0;
+    if (!st || !st.active) {
+      M.x = restX;
+      M.y = restY;
+      return;
+    }
+    const A = this._holderPoint(st.fromHolder, st.fromAnchor, layout, restX, restY, this._ptA);
+    const B = this._holderPoint(st.toHolder, st.toAnchor, layout, restX, restY, this._ptB);
+    M.x = A[0] + (B[0] - A[0]) * st.k;
+    M.y = A[1] + (B[1] - A[1]) * st.k;
+    M.rot = (st.fromRot + (st.toRot - st.fromRot) * st.k) * sg;
+  }
+
+  _drawMenino(ctx) {
+    const M = this.menino;
+    if (!M.visible) return;
+    const sg = M.flip ? -1 : 1;
+    ctx.save();
+    ctx.translate(M.x, M.y);
+    if (M.rot) ctx.rotate(M.rot);
+    drawFigure(ctx, this.figs.menino, this.style, -MENINO_CENTRO[0] * M.s * sg, -MENINO_CENTRO[1] * M.s, M.h, M.flip, this.poses.menino);
+    ctx.restore();
   }
 
   // Caixa (em píxeis) que contém a casota e os animais que saem dela.
@@ -282,13 +346,12 @@ export class HolyFamily {
   draw(ctx, t, glowIntensity, layout) {
     const v = this.vida;
     this._animate(t);
+    if (this.director) this.director.apply(t, this.poses);
+    this._placeMenino(layout);
 
-    // Brilho da manjedoura (posição do Menino).
-    const m = this._place('manjedoura', layout);
-    const fig = this.figs.manjedoura;
-    const s = m.h / fig.height;
-    const bx = m.x + MENINO_CENTRO[0] * s * (m.flip ? -1 : 1);
-    const by = m.y + MENINO_CENTRO[1] * s;
+    // Brilho da manjedoura (acompanha o Menino, esteja onde estiver).
+    const bx = this.menino.x;
+    const by = this.menino.y;
     const flickOn = v.is('luz');
     const fl = flickOn ? 1 + Number(v.p('luz').tremeluzir ?? 0.09) * this.flicker.at(t) : 1 + 0.06 * Math.sin(W_GLOW * t);
     const km = this.evMaria.at(t);
@@ -308,6 +371,7 @@ export class HolyFamily {
       this._drawList(ctx, this.behind, layout);
       this._drawGlow(ctx);
       this._drawList(ctx, this.front, layout);
+      this._drawMenino(ctx);
       return;
     }
 
@@ -322,6 +386,7 @@ export class HolyFamily {
     g.setTransform(1, 0, 0, 1, -b.x, -b.y);
     this._drawList(g, this.behind, layout);
     this._drawList(g, this.front, layout);
+    this._drawMenino(g);
 
     const L = v.p('luzNasFiguras');
     const LI = glowIntensity * Number(L.intensidade ?? 0.5) * fl * boost;

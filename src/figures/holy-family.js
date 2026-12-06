@@ -3,7 +3,7 @@
 // pensadas para um projetor de baixa resolução.
 // A ordem das partes é a ordem de desenho (de trás para a frente).
 
-import { circle, ellipse, ring } from './figure.js';
+import { circle, ellipse, limb, ring } from './figure.js';
 
 // Maria ajoelhada, virada para a direita (para a manjedoura).
 export const MARIA = {
@@ -23,13 +23,18 @@ export const MARIA = {
       d: 'M 6 -44 C 12 -46 18 -44 20 -36 C 23 -24 27 -10 29 0 L 10 0 C 10 -14 6 -30 6 -44 Z',
     },
     { id: 'cabeca', role: 'pele', pivot: [8, -48], d: circle(10, -55, 7.5) },
-    {
-      id: 'maos',
-      role: 'pele',
-      pivot: [18, -38],
-      d: 'M 16 -38 C 21 -42 26 -47 30 -47 C 31 -43 28 -37 20 -33 Z',
-    },
+    // Braço em dois segmentos (ombro → cotovelo → pulso) e mão. O antebraço
+    // e a mão acompanham o braço (parent) e o cotovelo.
+    { id: 'braco', role: 'manto_maria', pivot: [10, -45], d: limb(10, -45, 17, -36, 7, 6) },
+    { id: 'antebraco', parent: 'braco', role: 'manto_maria', pivot: [17, -36], d: limb(17, -36, 27, -44, 6, 5) },
+    { id: 'mao', group: 'antebraco', parent: 'braco', role: 'pele', d: circle(29.5, -45.5, 3.4) },
   ],
+  // Pontos de ligação (seguem a pose): ver config/poses.json e cenas.json.
+  anchors: {
+    colo: { x: 23, y: -38, key: 'antebraco', parent: 'braco' }, // o Menino ao colo
+    maoD: { x: 29.5, y: -45.5, key: 'antebraco', parent: 'braco' },
+    cabeca: { x: 10, y: -55, key: 'cabeca' },
+  },
 };
 
 // José de pé com cajado, virado para a esquerda (para a manjedoura).
@@ -62,17 +67,18 @@ export const JOSE = {
       pivot: [0, -78],
       d: 'M -8 -90 C -6 -99 8 -99 10 -89 C 11 -82 10 -77 7 -74 C 6 -81 4 -88 -8 -90 Z M -9 -83 C -10 -74 -2 -70 5 -76 C 2 -79 -2 -81 -4 -84 Z',
     },
-    {
-      id: 'braco',
-      role: 'veste_jose',
-      pivot: [-4, -64],
-      d: 'M -4 -68 C -12 -65 -19 -61 -24 -59 L -22 -52 C -16 -54 -9 -57 -2 -59 Z',
-    },
-    { id: 'mao', role: 'pele', pivot: [-4, -64], d: circle(-25, -56, 4) },
+    { id: 'braco', role: 'veste_jose', pivot: [-4, -64], d: limb(-4, -64, -13, -59, 8, 7) },
+    { id: 'antebraco', parent: 'braco', role: 'veste_jose', pivot: [-13, -59], d: limb(-13, -59, -24, -56, 7, 6) },
+    { id: 'mao', group: 'antebraco', parent: 'braco', role: 'pele', d: circle(-25.5, -56, 4) },
   ],
+  anchors: {
+    colo: { x: -19, y: -54, key: 'antebraco', parent: 'braco' }, // o Menino ao colo
+    maoE: { x: -25.5, y: -56, key: 'antebraco', parent: 'braco' },
+    cabeca: { x: 0, y: -86, key: 'cabeca' },
+  },
 };
 
-// Manjedoura com o Menino.
+// Manjedoura (o Menino é um objeto à parte, mais abaixo).
 export const MANJEDOURA = {
   name: 'manjedoura',
   height: 46,
@@ -88,11 +94,22 @@ export const MANJEDOURA = {
       role: 'palha',
       d: 'M -32 -30 Q -25 -40 -17 -33 Q -9 -42 0 -33 Q 9 -42 17 -33 Q 25 -40 32 -30 Z',
     },
+  ],
+  anchors: { menino: { x: -4, y: -37 } },
+};
+
+// O Menino é um objeto à parte: deitado na manjedoura ou nos braços de
+// quem o pega. Usa as unidades da manjedoura (mesma escala); o ponto
+// MENINO_CENTRO é o que se prende às mãos e ao brilho.
+export const MENINO = {
+  name: 'menino',
+  height: 46,
+  parts: [
     { id: 'aureola', group: 'cabeca', role: 'aureola', halo: true, evenodd: true, d: ring(-14, -38, 10.5, 2.5) },
     { id: 'panos', role: 'panos', d: ellipse(3, -36, 15, 6.5) },
     { id: 'cabeca', role: 'pele', pivot: [-14, -38], d: circle(-14, -38, 5.5) },
   ],
 };
 
-// Posição do Menino dentro da figura da manjedoura (para o brilho).
+// Posição do Menino dentro da figura (para o brilho e para o prender às mãos).
 export const MENINO_CENTRO = [-4, -37];

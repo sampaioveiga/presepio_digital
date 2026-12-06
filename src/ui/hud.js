@@ -59,6 +59,7 @@ export class DebugOverlay {
     for (const [name, v] of info.tracks) lines.push(`${name.padEnd(14)} ${v.toFixed(2)}`);
     if (info.vida) lines.push('', `vida: ${info.vida}`);
     if (info.bench) lines.push(`medição: ${info.bench}`);
+    if (info.cenas && info.cenas.length) lines.push('', ...info.cenas.map((c) => `cena: ${c}`));
     if (info.events) {
       const ev = info.events;
       const active = ev.activeList(info.t);

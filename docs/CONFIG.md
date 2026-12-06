@@ -244,6 +244,53 @@ colinas, árvores, água, reflexos, janelas, fumo) e papéis de cor das figuras
 `tunica_aldeia1/2/3`, `capa_viajante`, `barrete`, `trouxa`, `cantaro`,
 `saco`, `pao`, `galinha`, `crista`).
 
+## `cenas.json` e `poses.json`: mini-cenas (fase 5)
+
+As personagens interagem em **mini-cenas**: sequências curtas (20–60 s) de
+poses, objetos que passam de mão em mão e (nas entregas seguintes) olhares.
+A agenda de eventos decide **quando** acontecem; estes ficheiros dizem **o
+quê**. Cada cena entra na agenda como um evento `cena_<id>`, por isso respeita
+a zona, o peso (só uma cena `medio` de cada vez), as janelas, o `requer`, as
+pausas dos momentos-chave e a emenda do ciclo. Ver a vista do ciclo (`L`).
+
+**`poses.json`**: por personagem (`maria`, `jose`), poses com nome. Cada pose
+é um **desvio em relação ao repouso**, por parte: `rot` (radianos; positivo
+roda no sentido dos ponteiros do relógio), `dx`/`dy` (unidades da figura),
+`sy`/`sx` (escala; `sx: -1` espelha), `kx` (inclinação lateral com os pés no
+chão: negativo = inclina para a direita do ecrã). `_corpo` = a figura inteira.
+As partes têm hierarquia (ombro → cotovelo → mão: o antebraço acompanha o
+braço). As poses somam-se às micro-animações (respiração…), por isso a
+figura nunca fica parada. Os ângulos que fazem a mão chegar ao Menino foram
+calculados para a casota por omissão: se a tua calibração mudar muito as
+proporções, afina `kx`/`dx` e os ângulos do braço em `estender`.
+
+**`cenas.json`**:
+
+| Campo | O que é |
+|---|---|
+| `objetos` | objetos transportáveis e o seu titular em repouso (`menino`: `manjedoura`) |
+| `cenas.<id>.ativo` | liga/desliga a cena |
+| `nome`, `zona`, `peso` | como em `eventos.json` (dois eventos da mesma zona não se sobrepõem; `medio` = só um de cada vez) |
+| `mediaSeg`, `intervaloMinSeg` | frequência média e intervalo mínimo |
+| `maxPorCiclo` | máximo por ciclo (0 = sem limite); usar 1–2 nos momentos de humor |
+| `janelas`, `requer` | minutos do ciclo em que pode acontecer; condição (como em `eventos.json`) |
+| `passos` | lista de passos (ver abaixo); a duração da cena é a soma |
+
+Cada **passo**: `dur` (s); `poses` = `{ personagem: pose }` (só as que mudam;
+as outras mantêm a anterior); `transSeg` (tempo a chegar à pose; o resto do
+passo mantém-na); `objetos` = `{ menino: { titular, ancora, rot } }` (o
+titular é `manjedoura`, `maria` ou `jose`; a âncora é um ponto da figura:
+`colo`, `maoD`, `maoE`, `cabeca`; `rot` inclina o objeto); `entregaSeg`
+(tempo que o objeto demora a passar para o novo titular: a posição interpola
+entre as duas âncoras, sem saltos); `osc` = lista de oscilações
+`{ ator, parte, campo, amp, periodoSeg, fase }` (ex.: embalar), com entrada e
+saída suaves. A cena começa e acaba em `repouso`.
+
+Mini-cenas atuais: `mariaEmbala` (~30 s, a cada ~5 min).
+Teclas: `J` força a cena seguinte da lista (o overlay `D` mostra o passo).
+Para testar uma cena sem esperar: `?minuto=20&cena=mariaEmbala&cenat=12`
+(arranca no segundo 12 dela); com `&congelar` o relógio pára.
+
 ## `themes/*.json`: temas
 
 | Chave | Significado |

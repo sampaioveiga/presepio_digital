@@ -1,0 +1,26 @@
+{
+  "_nota": "Fase 5 — biblioteca de poses por personagem. Cada pose é um DESVIO em relação ao repouso: por parte, rot (radianos; positivo = roda no sentido dos ponteiros do relógio, ou seja, a parte de cima inclina-se para a direita do ecrã), dx/dy (unidades da figura), sy/sx (escala; sx -1 espelha a parte, para olhar para trás). '_corpo' = a figura inteira (roda à volta dos pés). Partes que não aparecem ficam em repouso. As poses somam-se às micro-animações (respiração…), por isso a figura nunca fica parada. Ver docs/CONFIG.md.",
+  "maria": {
+    "repouso": {},
+    "atencao": {
+      "_nota": "Olha para o Menino (cabeça inclinada).",
+      "cabeca": { "rot": 0.12 }
+    },
+    "estender": {
+      "_nota": "Inclina-se sobre a manjedoura (kx = inclinação com os pés no chão), com o antebraço a descer: o colo fica em cima do Menino (valores calculados com a casota por omissão; se a calibração mudar muito, afinar kx/dx e os ângulos do braço).",
+      "_corpo": { "kx": -0.4, "dx": 8 },
+      "braco": { "rot": 0.05 },
+      "antebraco": { "rot": 0.85 },
+      "cabeca": { "rot": -0.08 }
+    },
+    "ao_colo": {
+      "_nota": "Direita, com o Menino no cotovelo; a cabeça inclina-se para ele.",
+      "braco": { "rot": 0.2 },
+      "antebraco": { "rot": -0.5 },
+      "cabeca": { "rot": 0.2 }
+    }
+  },
+  "jose": {
+    "repouso": {}
+  }
+}

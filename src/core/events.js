@@ -37,6 +37,10 @@ class EventTrack {
     this.windows = (Array.isArray(cfg.janelas) ? cfg.janelas : [[0, cycle / 60]]).map(([a, b]) => [a * 60, b * 60]);
     this.requires = cfg.requer || null;
     this.forcible = cfg.forcavel !== undefined ? !!cfg.forcavel : this.weight === 1;
+    // Mini-cenas: `atores` (duas ocorrências não partilham atores ao mesmo
+    // tempo) e `maxPorCiclo` (0 = sem limite; para os momentos de humor).
+    this.actors = Array.isArray(cfg.atores) ? cfg.atores : [];
+    this.maxPerCycle = Math.max(0, Math.floor(Number(cfg.maxPorCiclo ?? 0)));
     this.cycle = cycle;
     // Ocorrências deste ciclo (arrays paralelos, sem objetos por ocorrência).
     this.starts = new Float64Array(0);
@@ -177,9 +181,11 @@ export class Events {
     // 2) Aceitação gulosa com todas as regras.
     const accepted = [];
     const lastEnd = new Map();
+    const counts = new Map();
     const can = (c, relaxGap = 1) => {
       const tr = c.tr;
       if (c.end > tail) return false;
+      if (tr.maxPerCycle > 0 && (counts.get(tr) || 0) >= tr.maxPerCycle) return false;
       if (!tr.inWindow(c.start, c.end)) return false;
       if (tr.requires && !(this.cond(tr.requires, c.start) && this.cond(tr.requires, c.end))) return false;
       const le = lastEnd.get(tr);
@@ -191,6 +197,7 @@ export class Events {
           if (o.ghost || o.tr.weight === 0 || o.end <= c.start || o.start >= c.end) continue;
           if (o.tr.zone === tr.zone) return false;
           if (tr.weight === 2 && o.tr.weight === 2) return false;
+          if (tr.actors.length && o.tr.actors && o.tr.actors.some((a) => tr.actors.includes(a))) return false;
           if (++sim >= maxSim) return false;
         }
       } else {
@@ -203,6 +210,7 @@ export class Events {
       if (can(c)) {
         accepted.push(c);
         lastEnd.set(c.tr, c.end);
+        counts.set(c.tr, (counts.get(c.tr) || 0) + 1);
       }
     }
 

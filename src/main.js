@@ -6,6 +6,7 @@
 
 import { Clock } from './core/clock.js';
 import { loadConfig } from './core/config.js';
+import { SceneBook, SceneDirector } from './core/cenas.js';
 import { Events } from './core/events.js';
 import { Narrative, derivedTracks } from './core/narrative.js';
 import { ThemeRotation } from './core/themes.js';
@@ -67,9 +68,20 @@ async function start() {
   const startMinute = Number(params.get('minuto') ?? settings.minutoInicial ?? 0);
   const clock = new Clock(cycleSeconds, startMinute * 60);
   const fastSpeed = Number(settings.velocidadeRapida) || 24;
+  // ?congelar pára o relógio (para capturas de ecrã em instantes exatos).
+  if (params.has('congelar')) clock.speed = 0;
 
   const seed = Number(settings.semente) || 1;
-  const events = new Events(cfg.events, seed, cycleSeconds);
+  // Mini-cenas (fase 5): cada uma entra na agenda como um evento 'cena_<id>'.
+  const sceneBook = new SceneBook(cfg.cenas, cfg.poses);
+  for (const w of sceneBook.warnings) toast.show(`Cenas: ${w}`, 8000);
+  const events = new Events({ ...cfg.events, ...sceneBook.eventConfig() }, seed, cycleSeconds);
+  const sceneDirector = new SceneDirector(sceneBook, events);
+  // ?cena=id (e opcionalmente &cenat=segundos) arranca uma mini-cena logo ao
+  // carregar, já nesse segundo da cena (para testes e capturas).
+  const sceneParam = params.get('cena');
+  const sceneStart = sceneParam ? sceneBook.scenes.find((s) => s.id === sceneParam) : null;
+  if (sceneStart) events.get(sceneStart.event).trigger(clock.t - Number(params.get('cenat') ?? 0));
   const narrative = new Narrative(cfg.narrativa, cycleSeconds);
   for (const w of narrative.warnings) toast.show(`Narrativa: ${w}`, 8000);
   // anjo, pastores, magos e reforcoEstrela passam a vir da narrativa.
@@ -108,7 +120,7 @@ async function start() {
   const firstCamel = magi.members.find((m) => m.kind === 'camelo') || null;
   // Máscara da casota (calibração): recorta o que passa por trás dela.
   const casotaMask = { clipOutside: (c, l) => l.clipOutside(c) };
-  const family = new HolyFamily(cfg.scene, events, vida, seed, cycleSeconds);
+  const family = new HolyFamily(cfg.scene, events, vida, seed, cycleSeconds, sceneDirector);
   // Os pastores seguem a narrativa (colinas, anunciação, fogueira, retirada).
   const shepherdDirector = new ShepherdDirector(narrative, cfg.scene, cfg.narrativa, vida, events, seed, cycleSeconds);
   shepherds.director = shepherdDirector;
@@ -187,6 +199,9 @@ async function start() {
     } else if (k === 'e' || k === 'E') {
       const name = events.triggerNext(clock.t);
       toast.show(name ? `Evento: ${name}` : 'Não há eventos configurados');
+    } else if (k === 'j' || k === 'J') {
+      const name = sceneDirector.triggerNext(clock.t, events);
+      toast.show(name ? `Mini-cena: ${name}` : 'Não há mini-cenas configuradas');
     } else if (k === 'g' || k === 'G') {
       jumpBox.show();
     } else if (k === 't' || k === 'T') {
@@ -218,7 +233,7 @@ async function start() {
   let lastDraw = -Infinity;
   const trackNames = [...timeline.tracks.keys()];
   const trackValues = trackNames.map((n) => [n, 0]); // reutilizado (sem alocar por frame)
-  const debugInfo = { t: 0, phase: '', theme: '', speed: 1, tracks: trackValues, events: null, vida: '', bench: '' };
+  const debugInfo = { t: 0, phase: '', theme: '', speed: 1, tracks: trackValues, events: null, cenas: null, vida: '', bench: '' };
   const bench = new Benchmark((result) => toast.show(result, 12000));
 
   function frame(now) {
@@ -292,6 +307,7 @@ async function start() {
       debugInfo.speed = clock.speed;
       for (const tv of trackValues) tv[1] = timeline.value(tv[0], minute);
       debugInfo.events = events;
+      debugInfo.cenas = sceneDirector.describe(t);
       debugInfo.vida = vida.status();
       debugInfo.bench = bench.last;
     }
@@ -303,7 +319,7 @@ async function start() {
   if (params.has('medir')) setTimeout(() => bench.start(vida.on ? 'vida ligada' : 'vida desligada'), 3000);
 
   // Acesso pela consola do browser, útil para testes.
-  window.presepio = { village, narrative, moon, clouds, star, clock, timeline, layout, calibration, applyTheme, rotation, events, vida, bench };
+  window.presepio = { sceneDirector, family, village, narrative, moon, clouds, star, clock, timeline, layout, calibration, applyTheme, rotation, events, vida, bench };
 }
 
 start();
