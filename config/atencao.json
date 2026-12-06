@@ -163,6 +163,27 @@
       "limiteTrasGraus": 30,
       "podeOlharAtras": true,
       "_nota": "Idem."
+    },
+    "mago1": {
+      "ativo": true,
+      "frente": 1,
+      "limiteFrenteGraus": 35,
+      "limiteTrasGraus": 30,
+      "podeOlharAtras": true
+    },
+    "mago2": {
+      "ativo": true,
+      "frente": 1,
+      "limiteFrenteGraus": 35,
+      "limiteTrasGraus": 30,
+      "podeOlharAtras": true
+    },
+    "mago3": {
+      "ativo": true,
+      "frente": 1,
+      "limiteFrenteGraus": 35,
+      "limiteTrasGraus": 30,
+      "podeOlharAtras": true
     }
   },
   "reacoes": [
@@ -285,5 +306,5 @@
     }
   ],
   "_momentos": "Igual às reações, mas ligado a um momento da narrativa e a uma fase dele (entrada, acao, saida ou tudo).",
-  "_alvos": "Alvos: menino, maria, jose, boi, burro, porta, estrela, cadente, coruja, anjo, pastor, camelo, pastor1-3, fogueira, ovelha, cao."
+  "_alvos": "Alvos: menino, maria, jose, boi, burro, porta, estrela, cadente, coruja, anjo, pastor, camelo, pastor1-3, fogueira, ovelha, cao. Reis: mago1-3, camelo1-3."
 }

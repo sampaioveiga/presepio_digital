@@ -183,7 +183,7 @@ function mago(n, barba, presente, coroaAlta) {
     { id: 'presente', parent: 'braco', role: `presente_mago${n}`, pivot: [0, 0], d: PRESENTES[presente] },
     { id: 'mao', group: 'braco', role: pele, pivot: [2, -70], d: circle(21, -57, 3.6) },
   );
-  return { name: `mago${n}`, height: 108, luz: null, presente, parts };
+  return { name: `mago${n}`, height: 108, luz: null, presente, anchors: { cabeca: { x: 1, y: -86, key: 'cabeca' } }, parts };
 }
 
 export const MAGO1 = mago(1, true, 'ouro', false);

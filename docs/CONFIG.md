@@ -312,6 +312,19 @@ Os pastores só têm braço de um segmento: os gestos são o braço, a cabeça e
 inclinação do corpo (o antebraço fica para uma revisão do desenho).
 Os pastores também olham (`atencao.json`, `pastor1-3`), por ordem das cenas.
 
+Cenas dos Reis (`grupo: "reis"`, zona `direita`):
+
+| Cena | Quando | O que acontece |
+|---|---|---|
+| `reisOlham` (~13 s) | durante a adoração (min 39,97–40,6) | Ajoelhados, olham o Menino e depois uns para os outros |
+| `reiReverencia` (~12 s) | durante a adoração | O mais velho curva-se mais; outro leva a mão ao peito |
+| `reisConversam` (~14 s) | depois, até à retirada (41,1–49,6) | Em pé junto aos camelos, dois acenam; o terceiro olha o camelo |
+| `camelosEspreitam` (~14 s) | idem | Um camelo estica o pescoço para a casota, outro baixa a cabeça |
+
+`ignoraPausa: true` deixa a cena acontecer durante um momento com
+`pausaAmbiente` (as da adoração); `requer: "reisAteRetirada"` = Reis em cena.
+Os Reis olham (`atencao.json`, `mago1-3`). Alvos novos: `mago1-3`, `camelo1-3`.
+
 Passos novos: `brilho` (0..1, realça a manjedoura) e `vapor` (`["boi","burro"]`,
 atores com pose no passo). O bloco `vapor` de `cenas.json` afina o bafo
 (`periodoSeg`, `vidaSeg`, `tamanho`, `alfa`) e a cor vem do tema (`vapor.cor`).

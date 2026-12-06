@@ -14,12 +14,18 @@
 
 import { clamp, glowSprite, hash01, lerp, makeCanvas, rgba } from '../core/math.js';
 import { Flicker, Noise } from '../core/noise.js';
+import { figureAnchor } from '../figures/figure.js';
 
 const ease = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 const HIDE = -1e5;
 
 export class MagiDirector {
-  constructor(narrative, scene, cfg, vida, seed, cycleSeconds) {
+  constructor(narrative, scene, cfg, vida, seed, cycleSeconds, scenes = null, attention = null) {
+    this.scenes = scenes; // mini-cenas do grupo 'reis'
+    this.attention = attention;
+    this._head = [0, 0];
+    this._gaze = { rot: 0, sx: 1, lean: 0, ears: 0 };
+    this._grp = null;
     this.nar = narrative;
     this.vida = vida;
     this.cfg = scene.magos || {};
@@ -117,6 +123,49 @@ export class MagiDirector {
   // ---------- poses ----------
 
   apply(m, t, layout, proc) {
+    this._applyMember(m, t, layout, proc);
+    // Mini-cenas e olhares: uma vez por frame, depois do último membro.
+    if (m === proc.members[proc.members.length - 1]) this._scenesAndGaze(t, layout, proc);
+  }
+
+  _scenesAndGaze(t, layout, proc) {
+    if (!this._grp) {
+      const kings = proc.members.filter((q) => q.kind === 'mago');
+      const camels = proc.members.filter((q) => q.kind === 'camelo');
+      this._grp = { kings, camels, map: {} };
+      kings.forEach((q) => (this._grp.map[q.name] = q.pose));
+      camels.forEach((q, i) => (this._grp.map[`camelo${i + 1}`] = q.pose));
+      const att = this.attention;
+      if (att) {
+        this._kid = kings.map((q) => att.id(q.name));
+        this._kli = kings.map((q) => att.looker(q.name));
+        this._cid = camels.map((q, i) => att.id(`camelo${i + 1}`));
+      }
+    }
+    const G = this._grp;
+    if (this.scenes) this.scenes.apply(t, G.map, 'reis');
+    const att = this.attention;
+    if (!att) return;
+    for (let i = 0; i < G.kings.length; i++) {
+      const q = G.kings[i];
+      const h = figureAnchor(q.fig, 'cabeca', q.pose, q.px, q.py, q.hp, q.flip, this._head);
+      att.setPoint(this._kid[i], h[0], h[1], q.visible);
+    }
+    for (let i = 0; i < G.camels.length; i++) {
+      const q = G.camels[i];
+      const s = q.hp / q.fig.height;
+      att.setPoint(this._cid[i], q.px + (q.flip ? -1 : 1) * 56 * s, q.py - 98 * s, q.visible);
+    }
+    for (let i = 0; i < G.kings.length; i++) {
+      const q = G.kings[i];
+      if (!q.visible || this._kli[i] < 0) continue;
+      const g = att.solve(this._kli[i], t, att.px[this._kid[i]], att.py[this._kid[i]], q.flip, this._gaze);
+      q.pose.cabeca.rot += g.rot;
+      q.pose.cabeca.sx *= g.sx;
+    }
+  }
+
+  _applyMember(m, t, layout, proc) {
     if (!this.kings) this._link(proc);
     if (m.kind !== 'mago') return;
     const k = m._king;

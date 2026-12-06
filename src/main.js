@@ -132,7 +132,7 @@ async function start() {
   shepherds.director = shepherdDirector;
   shepherds.hills = hills;
   const fireflies = new Fireflies(cfg.scene, events, seed, cycleSeconds);
-  const magiDirector = new MagiDirector(narrative, cfg.scene, cfg.narrativa, vida, seed, cycleSeconds);
+  const magiDirector = new MagiDirector(narrative, cfg.scene, cfg.narrativa, vida, seed, cycleSeconds, sceneDirector, attention);
   magi.director = magiDirector;
   const birds = new NightBirds(cfg.scene, events, vida, seed, cycleSeconds);
   const themed = [sky, shooting, star, moon, clouds, village, villagers, hills, angel, shepherds, shepherdDirector, magi, magiDirector, family, birds, fireflies];

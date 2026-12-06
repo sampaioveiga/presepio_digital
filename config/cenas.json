@@ -838,6 +838,265 @@
           }
         }
       ]
+    },
+    "reisOlham": {
+      "ativo": true,
+      "nome": "Os Reis olham para o Menino",
+      "grupo": "reis",
+      "zona": "direita",
+      "peso": "medio",
+      "mediaSeg": 15,
+      "intervaloMinSeg": 10,
+      "maxPorCiclo": 1,
+      "janelas": [
+        [
+          39.97,
+          40.6
+        ]
+      ],
+      "requer": "reisAteRetirada",
+      "_nota": "Ajoelhados, os três olham para o Menino e depois uns para os outros. Acontece durante a adoração.",
+      "passos": [
+        {
+          "dur": 2.0,
+          "transSeg": 1.5,
+          "poses": {
+            "mago1": "atencao",
+            "mago2": "atencao",
+            "mago3": "atencao"
+          },
+          "olha": {
+            "mago1": "menino",
+            "mago2": "menino",
+            "mago3": "menino"
+          }
+        },
+        {
+          "dur": 5.0,
+          "transSeg": 0.1,
+          "poses": {
+            "mago1": "atencao",
+            "mago2": "atencao",
+            "mago3": "atencao"
+          },
+          "olha": {
+            "mago1": "mago2",
+            "mago2": "mago1",
+            "mago3": "menino"
+          }
+        },
+        {
+          "dur": 4.0,
+          "transSeg": 0.1,
+          "poses": {
+            "mago1": "atencao",
+            "mago2": "atencao",
+            "mago3": "atencao"
+          },
+          "olha": {
+            "mago1": "menino",
+            "mago2": "mago3",
+            "mago3": "mago2"
+          }
+        },
+        {
+          "dur": 2.0,
+          "transSeg": 1.5,
+          "poses": {
+            "mago1": "repouso",
+            "mago2": "repouso",
+            "mago3": "repouso"
+          },
+          "olha": {
+            "mago1": "agenda",
+            "mago2": "agenda",
+            "mago3": "agenda"
+          }
+        }
+      ],
+      "ignoraPausa": true
+    },
+    "reiReverencia": {
+      "ativo": true,
+      "nome": "Os Reis em reverência",
+      "grupo": "reis",
+      "zona": "direita",
+      "peso": "medio",
+      "mediaSeg": 15,
+      "intervaloMinSeg": 10,
+      "maxPorCiclo": 1,
+      "janelas": [
+        [
+          39.97,
+          40.6
+        ]
+      ],
+      "requer": "reisAteRetirada",
+      "_nota": "O Rei mais velho curva-se mais; outro leva a mão ao peito, em oração.",
+      "passos": [
+        {
+          "dur": 2.5,
+          "transSeg": 2.0,
+          "poses": {
+            "mago1": "reverencia",
+            "mago3": "maoPeito"
+          },
+          "olha": {
+            "mago1": "menino",
+            "mago3": "menino"
+          }
+        },
+        {
+          "dur": 7.0,
+          "transSeg": 0.1,
+          "poses": {
+            "mago1": "reverencia",
+            "mago3": "maoPeito"
+          }
+        },
+        {
+          "dur": 2.5,
+          "transSeg": 2.0,
+          "poses": {
+            "mago1": "repouso",
+            "mago3": "repouso"
+          },
+          "olha": {
+            "mago1": "agenda",
+            "mago3": "agenda"
+          }
+        }
+      ],
+      "ignoraPausa": true
+    },
+    "reisConversam": {
+      "ativo": true,
+      "nome": "Os Reis conversam junto aos camelos",
+      "grupo": "reis",
+      "zona": "direita",
+      "peso": "medio",
+      "mediaSeg": 240,
+      "intervaloMinSeg": 120,
+      "maxPorCiclo": 0,
+      "janelas": [
+        [
+          41.1,
+          49.6
+        ]
+      ],
+      "requer": "reisAteRetirada",
+      "_nota": "Em pé, junto aos camelos, dois Reis olham-se e acenam; o terceiro olha para o camelo.",
+      "passos": [
+        {
+          "dur": 2.0,
+          "transSeg": 1.5,
+          "poses": {
+            "mago1": "atencao",
+            "mago2": "atencao",
+            "mago3": "atencao"
+          },
+          "olha": {
+            "mago1": "mago2",
+            "mago2": "mago1",
+            "mago3": "camelo1"
+          }
+        },
+        {
+          "dur": 9.0,
+          "transSeg": 0.1,
+          "poses": {
+            "mago1": "atencao",
+            "mago2": "atencao",
+            "mago3": "atencao"
+          },
+          "osc": [
+            {
+              "ator": "mago1",
+              "parte": "cabeca",
+              "campo": "rot",
+              "amp": 0.06,
+              "periodoSeg": 2.4
+            },
+            {
+              "ator": "mago2",
+              "parte": "cabeca",
+              "campo": "rot",
+              "amp": 0.05,
+              "periodoSeg": 3.0,
+              "fase": 1.1
+            }
+          ]
+        },
+        {
+          "dur": 2.5,
+          "transSeg": 2.0,
+          "poses": {
+            "mago1": "repouso",
+            "mago2": "repouso",
+            "mago3": "repouso"
+          },
+          "olha": {
+            "mago1": "agenda",
+            "mago2": "agenda",
+            "mago3": "agenda"
+          }
+        }
+      ]
+    },
+    "camelosEspreitam": {
+      "ativo": true,
+      "nome": "Os camelos espreitam a casota",
+      "grupo": "reis",
+      "zona": "direita",
+      "peso": "medio",
+      "mediaSeg": 300,
+      "intervaloMinSeg": 120,
+      "maxPorCiclo": 0,
+      "janelas": [
+        [
+          41.1,
+          49.6
+        ]
+      ],
+      "requer": "reisAteRetirada",
+      "_nota": "Um camelo estica o pescoço para a casota, outro baixa a cabeça, a descansar, e abana a cauda.",
+      "passos": [
+        {
+          "dur": 3.0,
+          "transSeg": 2.4,
+          "poses": {
+            "camelo1": "espreita",
+            "camelo2": "baixa"
+          }
+        },
+        {
+          "dur": 8.0,
+          "transSeg": 0.1,
+          "poses": {
+            "camelo1": "espreita",
+            "camelo2": "baixa",
+            "camelo3": "abana"
+          },
+          "osc": [
+            {
+              "ator": "camelo3",
+              "parte": "cauda",
+              "campo": "rot",
+              "amp": 0.12,
+              "periodoSeg": 1.6
+            }
+          ]
+        },
+        {
+          "dur": 3.0,
+          "transSeg": 2.4,
+          "poses": {
+            "camelo1": "repouso",
+            "camelo2": "repouso",
+            "camelo3": "repouso"
+          }
+        }
+      ]
     }
   },
   "vapor": {

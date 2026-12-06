@@ -41,6 +41,9 @@ class EventTrack {
     // tempo) e `maxPorCiclo` (0 = sem limite; para os momentos de humor).
     this.actors = Array.isArray(cfg.atores) ? cfg.atores : [];
     this.maxPerCycle = Math.max(0, Math.floor(Number(cfg.maxPorCiclo ?? 0)));
+    // `ignoraPausa`: acontece mesmo durante um momento guiado com pausaAmbiente
+    // (as cenas dos Reis acompanham a própria adoração).
+    this.ignorePause = !!cfg.ignoraPausa;
     this.cycle = cycle;
     // Ocorrências deste ciclo (arrays paralelos, sem objetos por ocorrência).
     this.starts = new Float64Array(0);
@@ -191,7 +194,7 @@ export class Events {
       const le = lastEnd.get(tr);
       if (le !== undefined && c.start - le < tr.minGap * relaxGap) return false;
       if (tr.weight > 0) {
-        if (paused(c.start, c.end)) return false;
+        if (!tr.ignorePause && paused(c.start, c.end)) return false;
         let sim = 0;
         for (const o of accepted) {
           if (o.ghost || o.tr.weight === 0 || o.end <= c.start || o.start >= c.end) continue;

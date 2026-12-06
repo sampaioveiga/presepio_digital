@@ -145,6 +145,10 @@ export class Narrative {
         const c = this.byId.get('colinas'), r = this.byId.get('retirada');
         return !!c && t >= c.actStart && (!r || t < r.start);
       }
+      case 'reisAteRetirada': {
+        const k = this.byId.get('reis'), r = this.byId.get('retirada');
+        return !!k && t >= k.actStart && (!r || t < r.start);
+      }
       case 'reisNoLugar': {
         const k = this.byId.get('reis');
         return !!k && t >= k.actStart && t < k.end;

@@ -223,6 +223,7 @@ export class SceneBook {
         forcavel: false,
         atores: [...s.actors, ...s.propIds],
         maxPorCiclo: c.maxPorCiclo ?? 0,
+        ignoraPausa: !!c.ignoraPausa,
         _nota: c.nome || s.id,
       };
       if (cfg[s.event].janelas === undefined) delete cfg[s.event].janelas;
