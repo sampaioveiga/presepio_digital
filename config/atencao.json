@@ -1,0 +1,77 @@
+{
+  "_nota": "Fase 5.2 — atenção (olhar). Cada personagem da casota tem um alvo de olhar que muda com o que acontece: reage a eventos e momentos (com atrasos diferentes, para não reagirem todos ao mesmo tempo) e, em repouso, olha de vez em quando para outra personagem ou para o Menino. As mini-cenas (cenas.json → 'olha') mandam no olhar enquanto duram. Tudo é função pura do tempo do ciclo. Ver docs/CONFIG.md.",
+  "ativo": true,
+  "_ativo": "false desliga o sistema todo (as cabeças ficam só com as micro-animações).",
+  "misturaSeg": 0.7,
+  "_misturaSeg": "Tempo que a cabeça demora a passar de um alvo ao seguinte.",
+  "troncoSegue": 0.04,
+  "_troncoSegue": "Inclinação do tronco (kx) quando olha para o lado ou para trás (0 = só a cabeça).",
+  "personagens": {
+    "maria": {
+      "ativo": true,
+      "frente": 1,
+      "_frente": "Direção para onde a figura olha na arte (1 = direita, -1 = esquerda). O 'espelhar' do scene.json é aplicado automaticamente.",
+      "limiteFrenteGraus": 40,
+      "limiteTrasGraus": 28,
+      "podeOlharAtras": true,
+      "repouso": {
+        "alvos": [["menino", 5], ["jose", 2], ["estrela", 1]],
+        "cadaSeg": [9, 24],
+        "duracaoSeg": [2.5, 6],
+        "_nota": "alvos = [nome, peso]; a cada 'cadaSeg' olha uns 'duracaoSeg' para um alvo sorteado."
+      }
+    },
+    "jose": {
+      "ativo": true,
+      "frente": -1,
+      "limiteFrenteGraus": 35,
+      "limiteTrasGraus": 26,
+      "podeOlharAtras": true,
+      "repouso": {
+        "alvos": [["maria", 3], ["menino", 3], ["porta", 2], ["estrela", 1]],
+        "cadaSeg": [8, 22],
+        "duracaoSeg": [2.5, 6]
+      }
+    },
+    "boi": {
+      "ativo": true,
+      "frente": 1,
+      "limiteFrenteGraus": 28,
+      "limiteTrasGraus": 0,
+      "podeOlharAtras": false,
+      "orelhas": 0,
+      "repouso": {
+        "alvos": [["menino", 3], ["burro", 2], ["maria", 1]],
+        "cadaSeg": [14, 34],
+        "duracaoSeg": [3, 7]
+      }
+    },
+    "burro": {
+      "ativo": true,
+      "frente": 1,
+      "limiteFrenteGraus": 28,
+      "limiteTrasGraus": 0,
+      "podeOlharAtras": false,
+      "orelhas": 0.5,
+      "_orelhas": "Fração do ângulo da cabeça que as orelhas também acompanham.",
+      "repouso": {
+        "alvos": [["menino", 3], ["boi", 2], ["jose", 1]],
+        "cadaSeg": [14, 34],
+        "duracaoSeg": [3, 7]
+      }
+    }
+  },
+  "reacoes": [
+    { "evento": "estrelaCadente", "alvo": "cadente", "quem": ["maria", "jose", "boi", "burro"], "probabilidade": 0.8, "atrasoSeg": [0.2, 1.6], "extraSeg": 1.2 },
+    { "evento": "corujaVoa", "alvo": "coruja", "quem": ["maria", "jose", "boi", "burro"], "probabilidade": 0.7, "atrasoSeg": [0.4, 2.0], "extraSeg": 1.0 },
+    { "evento": "menino", "alvo": "menino", "quem": ["maria", "jose", "boi", "burro"], "probabilidade": 0.95, "atrasoSeg": [0.1, 1.2], "extraSeg": 1.5 },
+    { "evento": "burroZurra", "alvo": "burro", "quem": ["maria", "jose", "boi"], "probabilidade": 0.7, "atrasoSeg": [0.2, 1.0], "extraSeg": 0.8 }
+  ],
+  "_reacoes": "Quando o evento da agenda acontece, cada personagem em 'quem' olha para 'alvo' com a 'probabilidade' dada, depois de um atraso sorteado em 'atrasoSeg' e até 'extraSeg' depois de acabar.",
+  "momentos": [
+    { "momento": "anunciacao", "fase": "tudo", "alvo": "anjo", "quem": ["maria", "jose", "boi", "burro"], "probabilidade": 0.9, "atrasoSeg": [0.5, 3], "extraSeg": 0 },
+    { "momento": "caminhada", "fase": "tudo", "alvo": "pastor", "quem": ["maria", "jose", "boi", "burro"], "probabilidade": 0.8, "atrasoSeg": [1, 5], "extraSeg": 0 },
+    { "momento": "reis", "fase": "entrada", "alvo": "camelo", "quem": ["maria", "jose", "boi", "burro"], "probabilidade": 0.9, "atrasoSeg": [1, 6], "extraSeg": 0 }
+  ],
+  "_momentos": "Igual às reações, mas ligado a um momento da narrativa e a uma fase dele (entrada, acao, saida ou tudo)."
+}

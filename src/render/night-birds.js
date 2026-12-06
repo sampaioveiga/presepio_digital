@@ -106,6 +106,10 @@ export class NightBirds {
         P.olhos.sy = 1;
       }
     } else P._corpo.rot = 0;
+    // Posição da coruja (as personagens da casota olham para ela).
+    this.owlX = x;
+    this.owlY = y - h * 0.5;
+    this.owlOn = alpha > 0.3;
     if (alpha <= 0.01) return;
     const flying = kf >= 0 && this._mask;
     if (flying) {
@@ -159,6 +163,7 @@ export class NightBirds {
   }
 
   drawOwl(ctx, t, layout, mask) {
+    this.owlOn = false;
     this._mask = mask;
     this._drawOwl(ctx, t, layout);
   }

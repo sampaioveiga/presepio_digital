@@ -1,7 +1,7 @@
 {
   "_nota": "Fase 5 — mini-cenas: sequências curtas de poses, objetos e olhares. A agenda de eventos (eventos.json + narrativa.json → agenda) decide QUANDO acontecem (cada cena é um evento 'cena_<id>'); aqui define-se O QUE acontece. Ver docs/CONFIG.md.",
   "_cena": "Cada cena: ativo; nome; zona e peso (como em eventos.json: dois eventos da mesma zona não se sobrepõem; 'medio' = só uma de cada vez); mediaSeg/intervaloMinSeg (frequência); maxPorCiclo (0 = sem limite; usar 1-2 nos momentos de humor); janelas (minutos do ciclo); requer; passos.",
-  "_passo": "Cada passo: dur (segundos); poses = { personagem: pose } (só os que mudam; os outros mantêm a pose anterior); transSeg = tempo a chegar à pose (resto = mantém); objetos = { menino: { titular, ancora, rot } } (titular: 'manjedoura', 'maria' ou 'jose'; ancora: ponto da figura, ver anchors em src/figures/holy-family.js; rot em radianos); entregaSeg = tempo que o objeto demora a passar para o novo titular; osc = [{ ator, parte, campo, amp, periodoSeg, fase }] (oscilação com entrada e saída suaves, ex.: embalar). A cena começa e acaba em 'repouso'.",
+  "_passo": "Cada passo: dur (segundos); poses = { personagem: pose } (só os que mudam; os outros mantêm a pose anterior); transSeg = tempo a chegar à pose (resto = mantém); objetos = { menino: { titular, ancora, rot } } (titular: 'manjedoura', 'maria' ou 'jose'; ancora: ponto da figura, ver anchors em src/figures/holy-family.js; rot em radianos); entregaSeg = tempo que o objeto demora a passar para o novo titular; osc = [{ ator, parte, campo, amp, periodoSeg, fase }] (oscilação com entrada e saída suaves, ex.: embalar). A cena começa e acaba em 'repouso'. olha = { personagem: alvo } manda no olhar da personagem (alvos: menino, maria, jose, boi, burro, porta, estrela, cadente, coruja, anjo, pastor, camelo; 'agenda' devolve o olhar ao sistema de atenção).",
   "objetos": {
     "menino": { "repouso": { "titular": "manjedoura", "ancora": "menino", "rot": 0 } }
   },
@@ -15,7 +15,7 @@
       "intervaloMinSeg": 180,
       "_nota": "Maria olha para o Menino, pega-lhe ao colo, embala-o e volta a deitá-lo na manjedoura.",
       "passos": [
-        { "dur": 2.5, "transSeg": 1.6, "poses": { "maria": "atencao" } },
+        { "dur": 2.5, "transSeg": 1.6, "poses": { "maria": "atencao" }, "olha": { "maria": "menino" } },
         { "dur": 3.0, "transSeg": 2.4, "poses": { "maria": "estender" } },
         {
           "dur": 1.6,
@@ -54,7 +54,7 @@
           "objetos": { "menino": { "titular": "manjedoura", "ancora": "menino", "rot": 0 } },
           "entregaSeg": 1.2
         },
-        { "dur": 3.0, "transSeg": 2.4, "poses": { "maria": "repouso" } }
+        { "dur": 3.0, "transSeg": 2.4, "poses": { "maria": "repouso" }, "olha": { "maria": "agenda" } }
       ]
     }
   }

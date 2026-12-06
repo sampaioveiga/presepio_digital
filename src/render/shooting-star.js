@@ -111,6 +111,10 @@ export class ShootingStar {
     const hy = m.sy + m.uy * travel;
     const a = clamp(Math.min(1, k * 10) * Math.pow(1 - k, 0.7), 0, 1) * this.bright * m.bright * Math.min(1, skyVisible);
     if (a <= 0.01) return;
+    // Posição do meteoro (as personagens da casota olham para ele).
+    this.focusX = hx;
+    this.focusY = hy;
+    this.focusOn = true;
     const tail = m.len * (0.35 + 0.65 * Math.min(1, k * 3));
     const thick = (layout.H / 720) * this.thickness;
     ctx.globalAlpha = a;
@@ -120,6 +124,7 @@ export class ShootingStar {
   }
 
   draw(ctx, t, skyVisible, layout, star) {
+    this.focusOn = false;
     if (skyVisible < 0.2) return;
     ctx.globalCompositeOperation = 'lighter';
     const dr = this.cfg.duracaoSeg || [0.8, 1.6];

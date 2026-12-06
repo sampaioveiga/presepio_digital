@@ -84,6 +84,7 @@ Juntam-se com `&`: `?minuto=40.4&debug&medir`.
 | `?semceu=nuvens,lua` | desliga elementos do céu (`?semceu=tudo` desliga todos) |
 | `?semaldeia` | sem a aldeia |
 | `?cena=mariaEmbala&cenat=12` | arranca uma mini-cena logo ao carregar, já no segundo 12 dela (testes) |
+| `?olhar` | linhas de olhar visíveis (como a tecla `A`) |
 | `?congelar` | pára o relógio (para capturas de ecrã em instantes exatos) |
 
 ## Configuração
@@ -100,6 +101,7 @@ por `_` são notas). Detalhes em [docs/CONFIG.md](docs/CONFIG.md).
 | `scene.json` | posições e tamanhos das figuras (relativos à casota) |
 | `cenas.json` | mini-cenas (fase 5): passos, objetos, frequência, janelas, atores |
 | `poses.json` | poses de cada personagem (desvios em relação ao repouso) |
+| `atencao.json` | para onde cada personagem olha: reações a eventos e momentos, olhares de repouso |
 | `vida.json` | movimento orgânico, profundidade, parallax, luz (cada efeito com flag) |
 | `ceu.json` | estrelas, Estrela de Belém (cauda, feixe), lua, nuvens, estrelas cadentes |
 | `aldeia.json` | aldeia: zonas, percursos, figuras, vento, luz das aberturas |

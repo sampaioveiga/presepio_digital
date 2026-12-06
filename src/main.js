@@ -6,6 +6,7 @@
 
 import { Clock } from './core/clock.js';
 import { loadConfig } from './core/config.js';
+import { Attention } from './core/attention.js';
 import { SceneBook, SceneDirector } from './core/cenas.js';
 import { Events } from './core/events.js';
 import { Narrative, derivedTracks } from './core/narrative.js';
@@ -76,7 +77,9 @@ async function start() {
   const sceneBook = new SceneBook(cfg.cenas, cfg.poses);
   for (const w of sceneBook.warnings) toast.show(`Cenas: ${w}`, 8000);
   const events = new Events({ ...cfg.events, ...sceneBook.eventConfig() }, seed, cycleSeconds);
-  const sceneDirector = new SceneDirector(sceneBook, events);
+  const attention = new Attention(cfg.atencao, seed, cycleSeconds);
+  const sceneDirector = new SceneDirector(sceneBook, events, attention);
+  if (params.has('olhar')) attention.debug = true; // ?olhar mostra as linhas de olhar (como a tecla A)
   // ?cena=id (e opcionalmente &cenat=segundos) arranca uma mini-cena logo ao
   // carregar, já nesse segundo da cena (para testes e capturas).
   const sceneParam = params.get('cena');
@@ -118,9 +121,12 @@ async function start() {
   const shepherds = new Procession(cfg.scene.pastores, timeline, events, cycleSeconds, vida, seed);
   const magi = new Procession(cfg.scene.magos, timeline, events, cycleSeconds, vida, seed + 1);
   const firstCamel = magi.members.find((m) => m.kind === 'camelo') || null;
+  const firstShepherd = shepherds.members.find((m) => m.kind === 'pastor') || null;
+  const P_ESTRELA = attention.id('estrela'), P_CADENTE = attention.id('cadente'), P_ANJO = attention.id('anjo');
+  const P_CORUJA = attention.id('coruja'), P_CAMELO = attention.id('camelo'), P_PASTOR = attention.id('pastor');
   // Máscara da casota (calibração): recorta o que passa por trás dela.
   const casotaMask = { clipOutside: (c, l) => l.clipOutside(c) };
-  const family = new HolyFamily(cfg.scene, events, vida, seed, cycleSeconds, sceneDirector);
+  const family = new HolyFamily(cfg.scene, events, vida, seed, cycleSeconds, sceneDirector, attention);
   // Os pastores seguem a narrativa (colinas, anunciação, fogueira, retirada).
   const shepherdDirector = new ShepherdDirector(narrative, cfg.scene, cfg.narrativa, vida, events, seed, cycleSeconds);
   shepherds.director = shepherdDirector;
@@ -199,6 +205,9 @@ async function start() {
     } else if (k === 'e' || k === 'E') {
       const name = events.triggerNext(clock.t);
       toast.show(name ? `Evento: ${name}` : 'Não há eventos configurados');
+    } else if (k === 'a' || k === 'A') {
+      attention.debug = !attention.debug;
+      toast.show(attention.debug ? 'Atenção: linhas de olhar visíveis (A para esconder)' : 'Atenção: linhas escondidas');
     } else if (k === 'j' || k === 'J') {
       const name = sceneDirector.triggerNext(clock.t, events);
       toast.show(name ? `Mini-cena: ${name}` : 'Não há mini-cenas configuradas');
@@ -233,7 +242,7 @@ async function start() {
   let lastDraw = -Infinity;
   const trackNames = [...timeline.tracks.keys()];
   const trackValues = trackNames.map((n) => [n, 0]); // reutilizado (sem alocar por frame)
-  const debugInfo = { t: 0, phase: '', theme: '', speed: 1, tracks: trackValues, events: null, cenas: null, vida: '', bench: '' };
+  const debugInfo = { t: 0, phase: '', theme: '', speed: 1, tracks: trackValues, events: null, cenas: null, olhar: '', vida: '', bench: '' };
   const bench = new Benchmark((result) => toast.show(result, 12000));
 
   function frame(now) {
@@ -284,6 +293,14 @@ async function start() {
     shepherds.draw(ctx, t, layout);
     magi.draw(ctx, t, layout);
     const luzM = timeline.value('luzManjedoura', minute);
+    // Atenção: pontos de interesse fora da casota (para as personagens olharem).
+    attention.ensure(events, narrative, clock.loops);
+    attention.setPoint(P_ESTRELA, star.x, star.y, true);
+    attention.setPoint(P_CADENTE, shooting.focusX || 0, shooting.focusY || 0, !!shooting.focusOn);
+    attention.setPoint(P_ANJO, angel.focusX || 0, angel.focusY || 0, !!angel.focusOn);
+    attention.setPoint(P_CORUJA, birds.owlX || 0, birds.owlY || 0, !!birds.owlOn);
+    attention.setPoint(P_CAMELO, firstCamel ? firstCamel.px : 0, firstCamel ? firstCamel.py - (firstCamel.hp || 0) * 0.7 : 0, !!firstCamel && !!firstCamel.visible && timeline.value('magos', minute) > 0.05);
+    attention.setPoint(P_PASTOR, firstShepherd ? firstShepherd.px : 0, firstShepherd ? firstShepherd.py - (firstShepherd.hp || 0) * 0.85 : 0, !!firstShepherd && !!firstShepherd.visible && timeline.value('pastores', minute) > 0.05);
     family.draw(ctx, t, luzM + (Number(cfg.narrativa.efeitosReis?.luzClimax ?? 1.25) - luzM) * climax, layout);
     family.drawSpill(ctx, layout, cfg.aldeia.luzDerrama);
     fireflies.draw(ctx, t, layout);
@@ -296,6 +313,7 @@ async function start() {
       ctx.globalAlpha = 1;
     }
 
+    if (attention.debug) attention.drawDebug(ctx);
     composition.draw(ctx, layout, cfg.scene, cfg.ceu, hills);
     calibration.drawScene(ctx, layout);
     bench.frame(now, performance.now() - t0);
@@ -308,6 +326,7 @@ async function start() {
       for (const tv of trackValues) tv[1] = timeline.value(tv[0], minute);
       debugInfo.events = events;
       debugInfo.cenas = sceneDirector.describe(t);
+      debugInfo.olhar = attention.describe();
       debugInfo.vida = vida.status();
       debugInfo.bench = bench.last;
     }
@@ -319,7 +338,7 @@ async function start() {
   if (params.has('medir')) setTimeout(() => bench.start(vida.on ? 'vida ligada' : 'vida desligada'), 3000);
 
   // Acesso pela consola do browser, útil para testes.
-  window.presepio = { sceneDirector, family, village, narrative, moon, clouds, star, clock, timeline, layout, calibration, applyTheme, rotation, events, vida, bench };
+  window.presepio = { attention, sceneDirector, family, village, narrative, moon, clouds, star, clock, timeline, layout, calibration, applyTheme, rotation, events, vida, bench };
 }
 
 start();

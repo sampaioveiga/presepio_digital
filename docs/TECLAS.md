@@ -11,6 +11,7 @@
 | `→` / `←` | avançar / recuar 1 minuto (com Shift: 5 minutos) |
 | `T` | passar já ao tema seguinte (noite → crepúsculo → madrugada → contraste); a rotação automática continua a partir dele |
 | `E` | forçar já o evento aleatório seguinte da lista (cada toque passa ao próximo tipo; o nome aparece numa mensagem) |
+| `A` | mostrar/esconder as linhas de olhar (da cabeça de cada personagem ao alvo); o overlay `D` diz quem olha para quê |
 | `J` | forçar já a mini-cena seguinte da lista (cada toque passa à próxima; o nome aparece numa mensagem; o passo atual vê-se no overlay `D`) |
 | `K` | mostrar/esconder a vista de composição (zonas da aldeia, percursos, máscara da casota) |
 | `L` | mostrar/esconder a vista do ciclo inteiro: momentos e eventos agendados, silêncios > 60 s a vermelho |

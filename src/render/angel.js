@@ -81,6 +81,7 @@ export class Angel {
   }
 
   draw(ctx, t, presence, layout) {
+    this.focusOn = false;
     if (presence <= 0.002 || this.cfg.mostrar === false) return;
     const c = this.cfg;
     const h = layout.size(c.altura ?? 0.5);
@@ -94,6 +95,10 @@ export class Angel {
     const x = layout.px(c.x ?? -0.2) + v.camX * pf;
     const y = layout.py(c.y ?? -0.1) - (org ? arrive * arrive : arrive) * h * 0.25 + hover * h * 0.025 + v.camY * pf;
     const flip = !!c.espelhar;
+    // Posição do anjo (as personagens da casota olham para ele).
+    this.focusX = x;
+    this.focusY = y - h * 0.75;
+    this.focusOn = presence > 0.3;
 
     const flap = org ? this.wAsas.at(t) : Math.sin(W_ASAS * t);
     // A asa de trás segue a da frente com atraso (follow-through).

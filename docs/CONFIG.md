@@ -291,6 +291,35 @@ Teclas: `J` força a cena seguinte da lista (o overlay `D` mostra o passo).
 Para testar uma cena sem esperar: `?minuto=20&cena=mariaEmbala&cenat=12`
 (arranca no segundo 12 dela); com `&congelar` o relógio pára.
 
+## `atencao.json`: para onde olham (fase 5.2)
+
+Maria, José, o boi e o burro olham uns para os outros e para o que acontece.
+Tudo é função pura do tempo do ciclo: no início de cada ciclo calcula-se (com
+a semente e o número do ciclo) uma agenda de olhares por personagem, e a
+cabeça passa de um alvo ao seguinte em `misturaSeg`.
+
+- `ativo`: liga/desliga o sistema todo. Cada personagem tem também `ativo`.
+- `personagens.<nome>`: `frente` (para onde olha na arte: 1 = direita, -1 =
+  esquerda; o `espelhar` do `scene.json` é automático), `limiteFrenteGraus` e
+  `limiteTrasGraus` (limites do pescoço), `podeOlharAtras` (a cabeça espelha-se
+  para olhar para trás: José a olhar para a porta), `orelhas` (fração do
+  ângulo que as orelhas acompanham: burro) e `repouso`.
+- `repouso`: `alvos` = `[nome, peso]`, `cadaSeg` e `duracaoSeg` (intervalos
+  mín–máx): de vez em quando olha para um alvo sorteado (Maria→Menino,
+  José→Maria, os animais uns para os outros).
+- `reacoes`: quando o `evento` da agenda acontece (estrela cadente, coruja a
+  voar, o Menino a brilhar, o burro a zurrar), cada personagem em `quem` olha
+  para o `alvo` com a `probabilidade` dada, depois de um atraso sorteado em
+  `atrasoSeg` (assim nem todos reagem ao mesmo tempo) e até `extraSeg` depois.
+- `momentos`: o mesmo, ligado a um momento da narrativa e a uma `fase` dele
+  (anjo na anunciação, pastores a chegar, camelos dos Reis).
+- `troncoSegue`: quanto o tronco acompanha o olhar (inclinação).
+
+Alvos: `menino`, `maria`, `jose`, `boi`, `burro`, `porta` (1.ª abertura da
+calibração), `estrela`, `cadente`, `coruja`, `anjo`, `pastor`, `camelo`. Uma
+mini-cena manda no olhar enquanto dura (`cenas.json` → `olha` em cada passo).
+Para ver quem olha para quê: tecla `A` (ou `?olhar`) e o overlay `D`.
+
 ## `themes/*.json`: temas
 
 | Chave | Significado |

@@ -41,6 +41,7 @@ export const BOI = {
     { id: 'focinho', group: 'cabeca', role: 'focinho', pivot: [20, -30], d: ellipse(53, -25, 6.5, 5.5) },
     { id: 'olho', group: 'cabeca', role: 'olho', pivot: [20, -30], d: circle(42, -38, 2) },
   ],
+  anchors: { cabeca: { x: 40, y: -33, key: 'cabeca' } },
 };
 
 // Burro deitado, orelhas compridas.
@@ -86,6 +87,7 @@ export const BURRO = {
     { id: 'focinho', group: 'cabeca', role: 'focinho_burro', pivot: [18, -26], d: ellipse(43.5, -31, 5.5, 4.5) },
     { id: 'olho', group: 'cabeca', role: 'olho', pivot: [18, -26], d: circle(35, -45, 1.8) },
   ],
+  anchors: { cabeca: { x: 36, y: -42, key: 'cabeca' } },
 };
 
 // Ovelha de pé. Patas separadas para andar.

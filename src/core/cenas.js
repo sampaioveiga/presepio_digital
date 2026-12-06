@@ -15,6 +15,9 @@
 //     mudança de titular a posição interpola entre as duas âncoras durante
 //     `entregaSeg`, sem saltos.
 //   - `osc` acrescenta uma oscilação (embalar) com entrada e saída suaves.
+//   - `olha` ({ personagem: alvo }) manda no olhar da personagem durante o
+//     passo (o alvo 'agenda' ou null devolve o olhar à agenda de atenção);
+//     o olhar muda do alvo anterior para o novo em `misturaSeg`.
 //
 // A cena começa e acaba no repouso (a última pose de cada ator é 'repouso').
 
@@ -104,7 +107,7 @@ export class SceneBook {
       for (const a of Object.keys(st.poses || {})) actors.add(a);
       for (const o of Object.keys(st.objetos || {})) propIds.add(o);
     }
-    const prevPose = {}, prevObj = {};
+    const prevPose = {}, prevObj = {}, prevLook = {};
     for (const a of actors) prevPose[a] = this.lib.get(a, 'repouso');
     for (const o of propIds) prevObj[o] = { ...(this.props[o] || { holder: 'manjedoura', anchor: '', rot: 0 }) };
     let t0 = 0;
@@ -112,7 +115,18 @@ export class SceneBook {
     for (const st of steps) {
       const dur = Math.max(0.1, Number(st.dur ?? 1));
       const trans = clamp(Number(st.transSeg ?? dur), 0.05, dur);
-      const step = { start: t0, dur, trans, from: {}, to: {}, osc: [], objs: [] };
+      const step = { start: t0, dur, trans, from: {}, to: {}, osc: [], objs: [], looks: [] };
+      // Olhares: { personagem: alvo|null }; o que não vem mantém o anterior.
+      for (const a of Object.keys(st.olha || {})) {
+        if (!(a in prevLook)) prevLook[a] = null;
+      }
+      const lookNow = {};
+      for (const a of Object.keys(prevLook)) {
+        const v = st.olha && a in st.olha ? st.olha[a] : prevLook[a];
+        lookNow[a] = v === 'agenda' ? null : v;
+      }
+      for (const a of Object.keys(lookNow)) step.looks.push({ actor: a, from: prevLook[a], to: lookNow[a] });
+      for (const a of Object.keys(lookNow)) prevLook[a] = lookNow[a];
       for (const a of actors) {
         step.from[a] = prevPose[a];
         const name = st.poses && st.poses[a];
@@ -140,6 +154,13 @@ export class SceneBook {
       }
       out.push(step);
       t0 += dur;
+    }
+    // No fim, o olhar volta à agenda de atenção (sem salto: mistura).
+    const lastLooks = out[out.length - 1].looks;
+    for (const a of Object.keys(prevLook)) {
+      if (prevLook[a] !== null && !lastLooks.some((q) => q.actor === a && q.to === null)) {
+        out[out.length - 1].looks.push({ actor: a, from: prevLook[a], to: null, endOfScene: true });
+      }
     }
     return {
       id,
@@ -185,7 +206,8 @@ function makePropState(rest) {
 }
 
 export class SceneDirector {
-  constructor(book, events) {
+  constructor(book, events, attention = null) {
+    this.attention = attention;
     this.book = book;
     this.scenes = book.scenes;
     for (const s of this.scenes) s.track = events.get(s.event);
@@ -193,6 +215,18 @@ export class SceneDirector {
     for (const id of Object.keys(book.props)) this.props[id] = makePropState(book.props[id]);
     this._propList = Object.values(this.props); // para repor sem alocar
     this.list = this.scenes.map((s) => s.id);
+    // Olhares: nomes → índices (alvo e personagem), uma vez.
+    if (attention) {
+      for (const s of this.scenes) {
+        for (const st of s.steps) {
+          for (const lk of st.looks) {
+            lk.li = attention.looker(lk.actor);
+            lk.fromId = lk.from === null ? -1 : attention.id(lk.from);
+            lk.toId = lk.to === null ? -1 : attention.id(lk.to);
+          }
+        }
+      }
+    }
     this._next = 0;
   }
 
@@ -231,6 +265,15 @@ export class SceneDirector {
           o.sy += a.sy + (b.sy - a.sy) * k - 1;
           o.sx *= a.sx + (b.sx - a.sx) * k;
           o.kx += a.kx + (b.kx - a.kx) * k;
+        }
+      }
+      // Olhares da cena sobre a agenda de atenção.
+      if (this.attention) {
+        for (let j = 0; j < st.looks.length; j++) {
+          const lk = st.looks[j];
+          if (lk.li < 0) continue;
+          // O passo final manda a personagem de volta à agenda.
+          this.attention.setScene(lk.li, lk.fromId, lk.toId, ease(local / this.attention.mix));
         }
       }
       // Oscilações (embalar…) com entrada e saída suaves.

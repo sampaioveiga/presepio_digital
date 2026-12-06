@@ -60,6 +60,7 @@ export class DebugOverlay {
     if (info.vida) lines.push('', `vida: ${info.vida}`);
     if (info.bench) lines.push(`medição: ${info.bench}`);
     if (info.cenas && info.cenas.length) lines.push('', ...info.cenas.map((c) => `cena: ${c}`));
+    if (info.olhar) lines.push('', `olhar: ${info.olhar}`);
     if (info.events) {
       const ev = info.events;
       const active = ev.activeList(info.t);

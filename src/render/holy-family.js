@@ -41,10 +41,20 @@ const bump = (k) => {
 
 const r = () => ({ rot: 0, dx: 0, dy: 0, sy: 1, sx: 1, kx: 0 });
 const BREATHERS = ['maria', 'jose', 'boi', 'burro'];
+const LOOKERS = ['maria', 'jose', 'boi', 'burro']; // quem olha (atenção)
 
 export class HolyFamily {
-  constructor(scene, events, vida, seed, cycleSeconds, director = null) {
+  constructor(scene, events, vida, seed, cycleSeconds, director = null, attention = null) {
     this.director = director; // realizador das mini-cenas (opcional)
+    this.attention = attention; // sistema de atenção/olhar (opcional)
+    if (attention) {
+      // Alvos próprios da casota e quem olha (índices, uma vez).
+      this.poi = { menino: attention.id('menino'), porta: attention.id('porta') };
+      for (const n of LOOKERS) this.poi[n] = attention.id(n);
+      this.lookIdx = LOOKERS.map((n) => attention.looker(n));
+      this.gaze = { rot: 0, sx: 1, lean: 0, ears: 0 };
+      this._head = [0, 0];
+    }
     W_GLOW = loopFrequency(8, cycleSeconds);
     W_MARIA = loopFrequency(14, cycleSeconds);
     W_JOSE = loopFrequency(17, cycleSeconds);
@@ -182,6 +192,9 @@ export class HolyFamily {
     if (kb >= 0) boiHead -= 0.28 * (org ? gesture(kb, 0.35, 0.35, 0.08) : bump(kb));
     P.boi.cabeca.rot = boiHead;
     P.boi.cauda.rot = A * 0.12 * osc(W.caudaBoi, W_CAUDA, 0);
+    // (a atenção soma o olhar por cima, em _look)
+    P.boi._corpo.kx = 0; P.boi.cabeca.sx = 1;
+    P.burro._corpo.kx = 0; P.burro.cabeca.sx = 1;
 
     // Burro: cabeça lenta; orelhas com um tremor ocasional.
     P.burro.cabeca.rot = A * 0.03 * osc(W.burro, W_BURRO, 0);
@@ -279,6 +292,37 @@ export class HolyFamily {
     M.rot = (st.fromRot + (st.toRot - st.fromRot) * st.k) * sg;
   }
 
+  // Atenção: regista os alvos da casota (Menino, porta, cabeças) e põe a cabeça
+  // de cada personagem a olhar para o alvo do momento (depois das poses do
+  // corpo, para a cabeça sair da posição final do corpo).
+  _look(t, layout) {
+    const att = this.attention;
+    const P = this.poi;
+    att.setPoint(P.menino, this.menino.x, this.menino.y, this.menino.visible);
+    // Porta: a primeira abertura da calibração (ou o lado direito da casota).
+    const op = layout.openPx && layout.openPx.length ? layout.openPx[0] : null;
+    att.setPoint(P.porta, op ? op.cx : layout.px(0.97), op ? op.cy : layout.py(0.75), true);
+    for (let i = 0; i < LOOKERS.length; i++) {
+      const name = LOOKERS[i];
+      const p = this._place(name, layout);
+      const h = figureAnchor(this.figs[name], 'cabeca', this.poses[name], p.x, p.y, p.h, p.flip, this._head);
+      att.setPoint(P[name], h[0], h[1], p.visible);
+    }
+    for (let i = 0; i < LOOKERS.length; i++) {
+      const name = LOOKERS[i];
+      const p = this._place(name, layout);
+      const pose = this.poses[name];
+      const hx = att.px[P[name]], hy = att.py[P[name]];
+      const g = att.solve(this.lookIdx[i], t, hx, hy, p.flip, this.gaze);
+      if (pose.cabeca) {
+        pose.cabeca.rot += g.rot;
+        pose.cabeca.sx *= g.sx;
+      }
+      if (pose._corpo) pose._corpo.kx += g.lean;
+      if (pose.orelhas) pose.orelhas.rot += g.ears;
+    }
+  }
+
   _drawMenino(ctx) {
     const M = this.menino;
     if (!M.visible) return;
@@ -346,8 +390,10 @@ export class HolyFamily {
   draw(ctx, t, glowIntensity, layout) {
     const v = this.vida;
     this._animate(t);
+    if (this.attention) this.attention.beginFrame();
     if (this.director) this.director.apply(t, this.poses);
     this._placeMenino(layout);
+    if (this.attention) this._look(t, layout);
 
     // Brilho da manjedoura (acompanha o Menino, esteja onde estiver).
     const bx = this.menino.x;
