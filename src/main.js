@@ -128,7 +128,7 @@ async function start() {
   const casotaMask = { clipOutside: (c, l) => l.clipOutside(c) };
   const family = new HolyFamily(cfg.scene, events, vida, seed, cycleSeconds, sceneDirector, attention);
   // Os pastores seguem a narrativa (colinas, anunciação, fogueira, retirada).
-  const shepherdDirector = new ShepherdDirector(narrative, cfg.scene, cfg.narrativa, vida, events, seed, cycleSeconds);
+  const shepherdDirector = new ShepherdDirector(narrative, cfg.scene, cfg.narrativa, vida, events, seed, cycleSeconds, sceneDirector, attention);
   shepherds.director = shepherdDirector;
   shepherds.hills = hills;
   const fireflies = new Fireflies(cfg.scene, events, seed, cycleSeconds);

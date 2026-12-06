@@ -16,6 +16,7 @@
 
 import { clamp, glowSprite, hash01, lerp, makeCanvas, rgba, scaleColor } from '../core/math.js';
 import { Flicker, Noise, gesture } from '../core/noise.js';
+import { figureAnchor } from '../figures/figure.js';
 
 const ease = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 const bump = (k) => (k <= 0 || k >= 1 ? 0 : Math.sin(Math.PI * k) ** 2);
@@ -34,7 +35,13 @@ function makePool(n, lifeA, lifeB, seed, cycle) {
 }
 
 export class ShepherdDirector {
-  constructor(narrative, scene, cfg, vida, events, seed, cycleSeconds) {
+  constructor(narrative, scene, cfg, vida, events, seed, cycleSeconds, scenes = null, attention = null) {
+    this.scenes = scenes; // realizador das mini-cenas (grupo 'pastores')
+    this.attention = attention;
+    this._last = null;
+    this._head = [0, 0];
+    this._gaze = { rot: 0, sx: 1, lean: 0, ears: 0 };
+    this._shep = null; // pastores e atenção (ligados à primeira chamada)
     this.nar = narrative;
     this.vida = vida;
     this.fireCfg = scene.fogueira || {};
@@ -67,6 +74,7 @@ export class ShepherdDirector {
     this.box = { x: 0, y: 0, w: 0, h: 0 };
     this.fireX = 0;
     this.fireY = 0;
+    this.fireCfgSize = 0;
     this.level = 0;
     this.smokeLevel = 0;
     this.light = 0;
@@ -241,6 +249,56 @@ export class ShepherdDirector {
       }
     }
     this.ambient(m, t, layout, proc);
+    // Mini-cenas dos pastores e olhares (uma vez por frame, no primeiro membro).
+    // (no último pastor, para as poses de todos já estarem calculadas)
+    if (m.kind === 'pastor' && m === this._lastShep(proc)) this._scenesAndGaze(t, layout, proc);
+  }
+
+  _lastShep(proc) {
+    if (!this._last) {
+      for (const q of proc.members) if (q.kind === 'pastor') this._last = q;
+    }
+    return this._last;
+  }
+
+  // Aplica as mini-cenas do grupo 'pastores' e o olhar dos pastores.
+  _scenesAndGaze(t, layout, proc) {
+    if (!this._shep) {
+      this._shep = proc.members.filter((q) => q.kind === 'pastor');
+      this._poseMap = {};
+      for (const q of this._shep) this._poseMap[q.name] = q.pose;
+      const att = this.attention;
+      if (att) {
+        this._ids = this._shep.map((q) => att.id(q.name));
+        this._li = this._shep.map((q) => att.looker(q.name));
+        this._pFire = att.id('fogueira');
+        this._pSheep = att.id('ovelha');
+        this._pDog = att.id('cao');
+        this._sheep = proc.members.find((q) => q.kind === 'ovelha') || null;
+        this._dog = proc.members.find((q) => q.kind === 'cao') || null;
+      }
+    }
+    if (this.scenes) this.scenes.apply(t, this._poseMap, 'pastores');
+    const att = this.attention;
+    if (!att) return;
+    const S = this._shep;
+    for (let i = 0; i < S.length; i++) {
+      const q = S[i];
+      const h = figureAnchor(q.fig, 'cabeca', q.pose, q.px, q.py, q.hp, q.flip, this._head);
+      att.setPoint(this._ids[i], h[0], h[1], q.visible);
+    }
+    att.setPoint(this._pFire, this.fireX, this.fireY - this.fireCfgSize * 0.4, this.level > 0.05);
+    const sh = this._sheep, dg = this._dog;
+    att.setPoint(this._pSheep, sh ? sh.px : 0, sh ? sh.py - sh.hp * 0.5 : 0, !!sh && sh.visible);
+    att.setPoint(this._pDog, dg ? dg.px : 0, dg ? dg.py - dg.hp * 0.5 : 0, !!dg && dg.visible);
+    for (let i = 0; i < S.length; i++) {
+      const q = S[i];
+      if (!q.visible || this._li[i] < 0) continue;
+      const g = att.solve(this._li[i], t, att.px[this._ids[i]], att.py[this._ids[i]], q.flip, this._gaze);
+      q.pose.cabeca.rot += g.rot;
+      q.pose.cabeca.sx *= g.sx;
+      q.pose._corpo.kx += g.lean;
+    }
   }
 
   // Eventos de ambiente do rebanho (agenda): cordeiro fujão e cão a juntar.
@@ -305,6 +363,7 @@ export class ShepherdDirector {
   // luz da fogueira só pintar as figuras (como a luz da manjedoura).
   target(ctx, t, layout) {
     this._fireLevels(t);
+    this.fireCfgSize = layout.ch * Number(this.fireCfg.tamanho ?? 0.16);
     this.fireX = layout.px(Number(this.fireCfg.x ?? -0.52));
     this.fireY = layout.py(Number(this.fireCfg.y ?? 1.0));
     this._fl = 1 + Number(this.fx.tremeluzir ?? 0.14) * this.flicker.at(t);

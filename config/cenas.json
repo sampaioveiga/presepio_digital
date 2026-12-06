@@ -549,6 +549,295 @@
           }
         }
       ]
+    },
+    "pastoresApontam": {
+      "ativo": true,
+      "nome": "Os pastores apontam o caminho",
+      "grupo": "pastores",
+      "zona": "esquerda",
+      "peso": "medio",
+      "mediaSeg": 600,
+      "intervaloMinSeg": 420,
+      "maxPorCiclo": 2,
+      "janelas": [
+        [
+          19,
+          37
+        ],
+        [
+          43,
+          49
+        ]
+      ],
+      "requer": "pastoresNoLugar",
+      "_nota": "Um pastor aponta com o cajado para a casota e outro ergue a lanterna.",
+      "passos": [
+        {
+          "dur": 2.5,
+          "transSeg": 1.8,
+          "poses": {
+            "pastor1": "aponta",
+            "pastor2": "atencao"
+          },
+          "olha": {
+            "pastor1": "menino",
+            "pastor2": "menino"
+          }
+        },
+        {
+          "dur": 3.0,
+          "transSeg": 2.2,
+          "poses": {
+            "pastor1": "aponta",
+            "pastor2": "ergue"
+          }
+        },
+        {
+          "dur": 6,
+          "transSeg": 0.1,
+          "poses": {
+            "pastor1": "aponta",
+            "pastor2": "ergue"
+          },
+          "olha": {
+            "pastor2": "pastor1"
+          },
+          "osc": [
+            {
+              "ator": "pastor2",
+              "parte": "braco",
+              "campo": "rot",
+              "amp": 0.05,
+              "periodoSeg": 2.4
+            }
+          ]
+        },
+        {
+          "dur": 3.0,
+          "transSeg": 2.4,
+          "poses": {
+            "pastor1": "repouso",
+            "pastor2": "repouso"
+          },
+          "olha": {
+            "pastor1": "agenda",
+            "pastor2": "agenda"
+          }
+        }
+      ]
+    },
+    "pastorTimido": {
+      "ativo": true,
+      "nome": "O pastorzinho tímido",
+      "grupo": "pastores",
+      "zona": "esquerda",
+      "peso": "medio",
+      "mediaSeg": 800,
+      "intervaloMinSeg": 500,
+      "maxPorCiclo": 2,
+      "janelas": [
+        [
+          19,
+          37
+        ],
+        [
+          43,
+          49
+        ]
+      ],
+      "requer": "pastoresNoLugar",
+      "_nota": "O pastor mais velho convida o outro a aproximar-se; ele olha para o Menino, encolhe-se e desvia o olhar para as ovelhas.",
+      "passos": [
+        {
+          "dur": 2.5,
+          "transSeg": 1.8,
+          "poses": {
+            "pastor1": "encoraja",
+            "pastor3": "atencao"
+          },
+          "olha": {
+            "pastor1": "pastor3",
+            "pastor3": "menino"
+          }
+        },
+        {
+          "dur": 3.5,
+          "transSeg": 2.6,
+          "poses": {
+            "pastor1": "encoraja",
+            "pastor3": "timido"
+          },
+          "olha": {
+            "pastor3": "menino"
+          }
+        },
+        {
+          "dur": 4.0,
+          "transSeg": 0.1,
+          "poses": {
+            "pastor1": "encoraja",
+            "pastor3": "timido"
+          },
+          "olha": {
+            "pastor3": "ovelha"
+          }
+        },
+        {
+          "dur": 3.0,
+          "transSeg": 2.4,
+          "poses": {
+            "pastor1": "repouso",
+            "pastor3": "repouso"
+          },
+          "olha": {
+            "pastor1": "agenda",
+            "pastor3": "agenda"
+          }
+        }
+      ]
+    },
+    "pastorOferece": {
+      "ativo": true,
+      "nome": "O pastor oferece o cordeiro",
+      "grupo": "pastores",
+      "zona": "esquerda",
+      "peso": "medio",
+      "mediaSeg": 1000,
+      "intervaloMinSeg": 600,
+      "maxPorCiclo": 1,
+      "janelas": [
+        [
+          19,
+          37
+        ],
+        [
+          43,
+          49
+        ]
+      ],
+      "requer": "pastoresNoLugar",
+      "_nota": "O pastor do cordeiro inclina-se para a casota e ergue o cordeiro, em oferta; os outros olham.",
+      "passos": [
+        {
+          "dur": 2.5,
+          "transSeg": 2.0,
+          "poses": {
+            "pastor3": "oferece",
+            "pastor1": "atencao"
+          },
+          "olha": {
+            "pastor3": "menino",
+            "pastor1": "pastor3"
+          }
+        },
+        {
+          "dur": 6,
+          "transSeg": 0.1,
+          "poses": {
+            "pastor3": "oferece",
+            "pastor1": "atencao"
+          },
+          "osc": [
+            {
+              "ator": "pastor3",
+              "parte": "cordeiro",
+              "campo": "rot",
+              "amp": 0.05,
+              "periodoSeg": 2.8
+            }
+          ]
+        },
+        {
+          "dur": 3.0,
+          "transSeg": 2.4,
+          "poses": {
+            "pastor3": "repouso",
+            "pastor1": "repouso"
+          },
+          "olha": {
+            "pastor3": "agenda",
+            "pastor1": "agenda"
+          }
+        }
+      ]
+    },
+    "pastoresConversam": {
+      "ativo": true,
+      "nome": "Os pastores conversam",
+      "grupo": "pastores",
+      "zona": "esquerda",
+      "peso": "medio",
+      "mediaSeg": 500,
+      "intervaloMinSeg": 300,
+      "maxPorCiclo": 0,
+      "janelas": [
+        [
+          19,
+          37
+        ],
+        [
+          43,
+          49
+        ]
+      ],
+      "requer": "pastoresNoLugar",
+      "_nota": "Dois pastores olham um para o outro e acenam com a cabeça; o terceiro olha para o fogo.",
+      "passos": [
+        {
+          "dur": 2.0,
+          "transSeg": 1.5,
+          "poses": {
+            "pastor1": "atencao",
+            "pastor3": "atencao",
+            "pastor2": "atencao"
+          },
+          "olha": {
+            "pastor1": "pastor3",
+            "pastor3": "pastor1",
+            "pastor2": "fogueira"
+          }
+        },
+        {
+          "dur": 9,
+          "transSeg": 0.1,
+          "poses": {
+            "pastor1": "atencao",
+            "pastor3": "atencao",
+            "pastor2": "atencao"
+          },
+          "osc": [
+            {
+              "ator": "pastor1",
+              "parte": "cabeca",
+              "campo": "rot",
+              "amp": 0.07,
+              "periodoSeg": 2.2
+            },
+            {
+              "ator": "pastor3",
+              "parte": "cabeca",
+              "campo": "rot",
+              "amp": 0.05,
+              "periodoSeg": 3.1,
+              "fase": 1.2
+            }
+          ]
+        },
+        {
+          "dur": 2.5,
+          "transSeg": 2.0,
+          "poses": {
+            "pastor1": "repouso",
+            "pastor3": "repouso",
+            "pastor2": "repouso"
+          },
+          "olha": {
+            "pastor1": "agenda",
+            "pastor3": "agenda",
+            "pastor2": "agenda"
+          }
+        }
+      ]
     }
   },
   "vapor": {
@@ -557,5 +846,6 @@
     "vidaSeg": 3.6,
     "tamanho": 0.06,
     "alfa": 0.3
-  }
+  },
+  "_grupo": "grupo: 'casota' (por omissão) ou 'pastores' (as cenas dos pastores são aplicadas pelo realizador dos pastores, na sua camada). Estas só acontecem depois da fogueira (janelas) e enquanto os pastores estão no lugar (requer)."
 }

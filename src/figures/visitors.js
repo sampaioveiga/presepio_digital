@@ -116,6 +116,7 @@ function pastor(n, variante) {
     luzPivo: [2, -66],
     // Ponta da flauta (para as notas luminosas), em unidades da figura.
     flauta: variante === 'cordeiro' ? [27, -74] : null,
+    anchors: { cabeca: { x: 1, y: -82, key: 'cabeca' } },
     parts,
   };
 }

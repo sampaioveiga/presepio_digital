@@ -15,9 +15,28 @@
       "limiteTrasGraus": 28,
       "podeOlharAtras": true,
       "repouso": {
-        "alvos": [["menino", 5], ["jose", 2], ["estrela", 1]],
-        "cadaSeg": [9, 24],
-        "duracaoSeg": [2.5, 6],
+        "alvos": [
+          [
+            "menino",
+            5
+          ],
+          [
+            "jose",
+            2
+          ],
+          [
+            "estrela",
+            1
+          ]
+        ],
+        "cadaSeg": [
+          9,
+          24
+        ],
+        "duracaoSeg": [
+          2.5,
+          6
+        ],
         "_nota": "alvos = [nome, peso]; a cada 'cadaSeg' olha uns 'duracaoSeg' para um alvo sorteado."
       }
     },
@@ -28,9 +47,32 @@
       "limiteTrasGraus": 26,
       "podeOlharAtras": true,
       "repouso": {
-        "alvos": [["maria", 3], ["menino", 3], ["porta", 2], ["estrela", 1]],
-        "cadaSeg": [8, 22],
-        "duracaoSeg": [2.5, 6]
+        "alvos": [
+          [
+            "maria",
+            3
+          ],
+          [
+            "menino",
+            3
+          ],
+          [
+            "porta",
+            2
+          ],
+          [
+            "estrela",
+            1
+          ]
+        ],
+        "cadaSeg": [
+          8,
+          22
+        ],
+        "duracaoSeg": [
+          2.5,
+          6
+        ]
       }
     },
     "boi": {
@@ -41,9 +83,28 @@
       "podeOlharAtras": false,
       "orelhas": 0,
       "repouso": {
-        "alvos": [["menino", 3], ["burro", 2], ["maria", 1]],
-        "cadaSeg": [14, 34],
-        "duracaoSeg": [3, 7]
+        "alvos": [
+          [
+            "menino",
+            3
+          ],
+          [
+            "burro",
+            2
+          ],
+          [
+            "maria",
+            1
+          ]
+        ],
+        "cadaSeg": [
+          14,
+          34
+        ],
+        "duracaoSeg": [
+          3,
+          7
+        ]
       }
     },
     "burro": {
@@ -55,23 +116,174 @@
       "orelhas": 0.5,
       "_orelhas": "Fração do ângulo da cabeça que as orelhas também acompanham.",
       "repouso": {
-        "alvos": [["menino", 3], ["boi", 2], ["jose", 1]],
-        "cadaSeg": [14, 34],
-        "duracaoSeg": [3, 7]
+        "alvos": [
+          [
+            "menino",
+            3
+          ],
+          [
+            "boi",
+            2
+          ],
+          [
+            "jose",
+            1
+          ]
+        ],
+        "cadaSeg": [
+          14,
+          34
+        ],
+        "duracaoSeg": [
+          3,
+          7
+        ]
       }
+    },
+    "pastor1": {
+      "ativo": true,
+      "frente": 1,
+      "limiteFrenteGraus": 35,
+      "limiteTrasGraus": 30,
+      "podeOlharAtras": true,
+      "_nota": "Só olham por ordem das mini-cenas (sem olhares de repouso)."
+    },
+    "pastor2": {
+      "ativo": true,
+      "frente": 1,
+      "limiteFrenteGraus": 35,
+      "limiteTrasGraus": 30,
+      "podeOlharAtras": true,
+      "_nota": "Idem."
+    },
+    "pastor3": {
+      "ativo": true,
+      "frente": 1,
+      "limiteFrenteGraus": 35,
+      "limiteTrasGraus": 30,
+      "podeOlharAtras": true,
+      "_nota": "Idem."
     }
   },
   "reacoes": [
-    { "evento": "estrelaCadente", "alvo": "cadente", "quem": ["maria", "jose", "boi", "burro"], "probabilidade": 0.8, "atrasoSeg": [0.2, 1.6], "extraSeg": 1.2 },
-    { "evento": "corujaVoa", "alvo": "coruja", "quem": ["maria", "jose", "boi", "burro"], "probabilidade": 0.7, "atrasoSeg": [0.4, 2.0], "extraSeg": 1.0 },
-    { "evento": "menino", "alvo": "menino", "quem": ["maria", "jose", "boi", "burro"], "probabilidade": 0.95, "atrasoSeg": [0.1, 1.2], "extraSeg": 1.5 },
-    { "evento": "burroZurra", "alvo": "burro", "quem": ["maria", "jose", "boi"], "probabilidade": 0.7, "atrasoSeg": [0.2, 1.0], "extraSeg": 0.8 }
+    {
+      "evento": "estrelaCadente",
+      "alvo": "cadente",
+      "quem": [
+        "maria",
+        "jose",
+        "boi",
+        "burro"
+      ],
+      "probabilidade": 0.8,
+      "atrasoSeg": [
+        0.2,
+        1.6
+      ],
+      "extraSeg": 1.2
+    },
+    {
+      "evento": "corujaVoa",
+      "alvo": "coruja",
+      "quem": [
+        "maria",
+        "jose",
+        "boi",
+        "burro"
+      ],
+      "probabilidade": 0.7,
+      "atrasoSeg": [
+        0.4,
+        2.0
+      ],
+      "extraSeg": 1.0
+    },
+    {
+      "evento": "menino",
+      "alvo": "menino",
+      "quem": [
+        "maria",
+        "jose",
+        "boi",
+        "burro"
+      ],
+      "probabilidade": 0.95,
+      "atrasoSeg": [
+        0.1,
+        1.2
+      ],
+      "extraSeg": 1.5
+    },
+    {
+      "evento": "burroZurra",
+      "alvo": "burro",
+      "quem": [
+        "maria",
+        "jose",
+        "boi"
+      ],
+      "probabilidade": 0.7,
+      "atrasoSeg": [
+        0.2,
+        1.0
+      ],
+      "extraSeg": 0.8
+    }
   ],
   "_reacoes": "Quando o evento da agenda acontece, cada personagem em 'quem' olha para 'alvo' com a 'probabilidade' dada, depois de um atraso sorteado em 'atrasoSeg' e até 'extraSeg' depois de acabar.",
   "momentos": [
-    { "momento": "anunciacao", "fase": "tudo", "alvo": "anjo", "quem": ["maria", "jose", "boi", "burro"], "probabilidade": 0.9, "atrasoSeg": [0.5, 3], "extraSeg": 0 },
-    { "momento": "caminhada", "fase": "tudo", "alvo": "pastor", "quem": ["maria", "jose", "boi", "burro"], "probabilidade": 0.8, "atrasoSeg": [1, 5], "extraSeg": 0 },
-    { "momento": "reis", "fase": "entrada", "alvo": "camelo", "quem": ["maria", "jose", "boi", "burro"], "probabilidade": 0.9, "atrasoSeg": [1, 6], "extraSeg": 0 }
+    {
+      "momento": "anunciacao",
+      "fase": "tudo",
+      "alvo": "anjo",
+      "quem": [
+        "maria",
+        "jose",
+        "boi",
+        "burro"
+      ],
+      "probabilidade": 0.9,
+      "atrasoSeg": [
+        0.5,
+        3
+      ],
+      "extraSeg": 0
+    },
+    {
+      "momento": "caminhada",
+      "fase": "tudo",
+      "alvo": "pastor",
+      "quem": [
+        "maria",
+        "jose",
+        "boi",
+        "burro"
+      ],
+      "probabilidade": 0.8,
+      "atrasoSeg": [
+        1,
+        5
+      ],
+      "extraSeg": 0
+    },
+    {
+      "momento": "reis",
+      "fase": "entrada",
+      "alvo": "camelo",
+      "quem": [
+        "maria",
+        "jose",
+        "boi",
+        "burro"
+      ],
+      "probabilidade": 0.9,
+      "atrasoSeg": [
+        1,
+        6
+      ],
+      "extraSeg": 0
+    }
   ],
-  "_momentos": "Igual às reações, mas ligado a um momento da narrativa e a uma fase dele (entrada, acao, saida ou tudo)."
+  "_momentos": "Igual às reações, mas ligado a um momento da narrativa e a uma fase dele (entrada, acao, saida ou tudo).",
+  "_alvos": "Alvos: menino, maria, jose, boi, burro, porta, estrela, cadente, coruja, anjo, pastor, camelo, pastor1-3, fogueira, ovelha, cao."
 }

@@ -135,5 +135,79 @@
         "rot": -1.0
       }
     }
+  },
+  "pastor1": {
+    "repouso": {},
+    "aponta": {
+      "_nota": "Inclina o cajado para a casota (aponta o caminho).",
+      "braco": {
+        "rot": -0.45
+      },
+      "_corpo": {
+        "kx": 0.05
+      }
+    },
+    "encoraja": {
+      "_nota": "Gesto leve com o braço, a convidar.",
+      "braco": {
+        "rot": -0.3
+      },
+      "cabeca": {
+        "rot": 0.05
+      }
+    },
+    "atencao": {
+      "cabeca": {
+        "rot": 0.05
+      }
+    }
+  },
+  "pastor2": {
+    "repouso": {},
+    "ergue": {
+      "_nota": "Ergue a lanterna (a luz sobe com ela) para mostrar o caminho.",
+      "braco": {
+        "rot": -0.65
+      },
+      "cabeca": {
+        "rot": -0.08
+      }
+    },
+    "atencao": {
+      "cabeca": {
+        "rot": 0.06
+      }
+    }
+  },
+  "pastor3": {
+    "repouso": {},
+    "timido": {
+      "_nota": "Encolhe-se, cabeça baixa, meio escondido.",
+      "_corpo": {
+        "dx": -5,
+        "kx": -0.05
+      },
+      "cabeca": {
+        "rot": 0.28
+      }
+    },
+    "oferece": {
+      "_nota": "Inclina-se para a casota e ergue o cordeiro que leva aos ombros.",
+      "_corpo": {
+        "kx": 0.1,
+        "dx": 4
+      },
+      "cordeiro": {
+        "rot": -0.2
+      },
+      "cabeca": {
+        "rot": 0.08
+      }
+    },
+    "atencao": {
+      "cabeca": {
+        "rot": 0.05
+      }
+    }
   }
 }

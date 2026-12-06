@@ -297,6 +297,21 @@ Mini-cenas atuais (Sagrada Família e animais), com a frequência média:
 | `bafoAnimais` | ~17 s | ~13 min | Boi e burro sopram bafo quente para o Menino (vapor) |
 | `burroPalha` | ~12 s | ~25 min (máx. 1) | Humor: o burro quer a palha e José afasta-lhe o focinho |
 
+Cenas dos pastores (`grupo: "pastores"`, só depois da fogueira, em 19–37 e
+43–49 min, enquanto estão no lugar; zona `esquerda`, por isso não se sobrepõem
+ao cão a juntar o rebanho):
+
+| Cena | Duração | O que acontece |
+|---|---|---|
+| `pastoresApontam` | ~15 s | Um pastor aponta o cajado à casota e outro ergue a lanterna |
+| `pastorTimido` | ~13 s | Convidado a aproximar-se, o mais novo olha o Menino, encolhe-se e desvia o olhar |
+| `pastorOferece` | ~12 s (máx. 1) | O pastor do cordeiro inclina-se e ergue o cordeiro em oferta |
+| `pastoresConversam` | ~14 s | Dois olham-se e acenam; o terceiro olha o fogo |
+
+Os pastores só têm braço de um segmento: os gestos são o braço, a cabeça e a
+inclinação do corpo (o antebraço fica para uma revisão do desenho).
+Os pastores também olham (`atencao.json`, `pastor1-3`), por ordem das cenas.
+
 Passos novos: `brilho` (0..1, realça a manjedoura) e `vapor` (`["boi","burro"]`,
 atores com pose no passo). O bloco `vapor` de `cenas.json` afina o bafo
 (`periodoSeg`, `vidaSeg`, `tamanho`, `alfa`) e a cor vem do tema (`vapor.cor`).

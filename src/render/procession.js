@@ -18,7 +18,7 @@
 import { clamp, glowSprite, hash01, lerp, loopFrequency, scaleColor } from '../core/math.js';
 import { Flicker, Noise } from '../core/noise.js';
 import { CAMELO, CAO, OVELHA } from '../figures/animals.js';
-import { buildFigure, drawFigure, figureStyle } from '../figures/figure.js';
+import { buildFigure, drawFigure, figureStyle, makePose, resetPose } from '../figures/figure.js';
 import { VISITANTES } from '../figures/visitors.js';
 
 const DEFS = { ...VISITANTES, ovelha: OVELHA, camelo: CAMELO, cao: CAO };
@@ -74,7 +74,7 @@ export class Procession {
         wStep: loopFrequency(this.passoSeg * (STEP_K[kindOf(m.figura)] ?? 1), cycleSeconds),
         stepK: STEP_K[kindOf(m.figura)] ?? 1,
         tailWob: new Noise(salt + i * 17 + 13, 0.35, cycleSeconds, 2),
-        pose: makePose(m.figura),
+        pose: null, // (feita a seguir, a partir da figura)
         sheepIdx: 0,
         stepNoise: new Noise(salt + i * 17, this.passoSeg * 6, cycleSeconds),
         idleNoise: new Noise(salt + i * 17 + 5, 9 * (0.8 + 0.4 * hash01(salt + 1, i)), cycleSeconds, 2),
@@ -87,6 +87,7 @@ export class Procession {
         flip: false,
         visible: false,
       }));
+    for (const m of this.members) m.pose = makePose(m.fig);
     let s = 0;
     for (const m of this.members) if (m.name === 'ovelha') m.sheepIdx = s++;
     this.sheepCount = s;
@@ -259,6 +260,7 @@ export class Procession {
 
       // Corpo: sobe e desce a cada passo e inclina ligeiramente.
       const P = m.pose;
+      resetPose(P); // (as cenas somam desvios por cima)
       const body = P._corpo;
       body.sy = 1;
       if (walkOn) {
@@ -419,24 +421,4 @@ function insertionSort(a, cmp) {
     }
     a[j + 1] = x;
   }
-}
-
-function makePose(name) {
-  const r = () => ({ rot: 0, dx: 0, dy: 0, sy: 1 });
-  const kind = kindOf(name);
-  if (kind === 'ovelha') return { _corpo: r(), pata1: r(), pata2: r(), pata3: r(), pata4: r(), cabeca: r() };
-  if (kind === 'cao') return { _corpo: r(), pata1: r(), pata2: r(), pata3: r(), pata4: r(), cabeca: r(), cauda: r() };
-  if (kind === 'camelo') {
-    return { _corpo: r(), pata_t1: r(), pata_t2: r(), pata_f1: r(), pata_f2: r(), pescoco: r(), carga: r(), manta: r(), cauda: r() };
-  }
-  if (kind === 'pastor') {
-    const p = { _corpo: r(), perna_tras: r(), perna_frente: r(), braco: r(), capa: r(), cabeca: r() };
-    if (name === 'pastor3') {
-      p.cordeiro = r();
-      p.flauta = r();
-      p.flauta.dx = -1e5; // escondida até tocar
-    }
-    return p;
-  }
-  return { _corpo: r(), pe_tras: r(), pe_frente: r(), capa: r(), braco: r(), cabeca: r(), presente: r() };
 }

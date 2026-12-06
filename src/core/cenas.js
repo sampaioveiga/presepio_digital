@@ -199,6 +199,7 @@ export class SceneBook {
       steps: out,
       actors: [...actors],
       propIds: [...propIds],
+      group: c.grupo || 'casota',
       vapor,
       cfg: c,
       event: EVENT_PREFIX + id,
@@ -291,13 +292,18 @@ export class SceneDirector {
 
   // Soma as poses das cenas ativas às poses das figuras (`poses[ator]`) e
   // atualiza os objetos. Chamar DEPOIS das micro-animações.
-  apply(t, poses) {
-    for (let i = 0; i < this._propList.length; i++) this._propList[i].active = false;
-    for (let i = 0; i < this._actorKeys.length; i++) this.active[this._actorKeys[i]] = false;
-    for (let i = 0; i < this.steam.length; i++) this.steam[i].on = false;
-    this.glow = 0;
+  // `group` = 'casota' (Sagrada Família e animais) ou 'pastores': cada grupo é
+  // aplicado pelo seu renderizador (a ordem das camadas é diferente).
+  apply(t, poses, group = 'casota') {
+    if (group === 'casota') {
+      for (let i = 0; i < this._propList.length; i++) this._propList[i].active = false;
+      for (let i = 0; i < this._actorKeys.length; i++) this.active[this._actorKeys[i]] = false;
+      for (let i = 0; i < this.steam.length; i++) this.steam[i].on = false;
+      this.glow = 0;
+    }
     for (let n = 0; n < this.scenes.length; n++) {
       const s = this.scenes[n];
+      if (s.group !== group) continue;
       const p = s.track.at(t);
       if (p < 0) continue;
       const tau = p * s.total;
