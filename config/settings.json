@@ -13,7 +13,7 @@
     "contraste"
   ],
   "_temas": "Temas disponíveis (ficheiros em config/themes/), pela ordem da rotação. A tecla T passa ao seguinte.",
-  "rodarTemas": true,
+  "rodarTemas": false,
   "_rodarTemas": "true = muda de tema no fim de cada ciclo (1-2-3-4-1…), começando em 'tema'. false = fica sempre em 'tema'.",
   "transicaoTemaSeg": 60,
   "_transicaoTemaSeg": "Duração da transição entre temas, em segundos, centrada na emenda do ciclo (metade antes, metade depois).",
