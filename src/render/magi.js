@@ -158,8 +158,13 @@ export class MagiDirector {
     m.hp = lerp(m.hp, camelH * 0.62, mounted);
     m.depth = k.camel ? k.camel.depth : m.depth;
     m.sortY = mounted > 0.5 && k.camel ? k.camel.sortY + 0.001 : m.y + 0.02; // à frente do camelo
-    // Virado para a casota (esquerda) a ir; para a direita a voltar.
-    m.flip = !(t > T.back && t < T.mount + 3);
+    // Virado para a casota (esquerda), para o Menino: a ir, a ajoelhar e,
+    // depois de voltarem ao camelo, à espera da retirada (com o ciclo longo
+    // são minutos). Só viram costas enquanto caminham de volta ao camelo e
+    // quando montam para partir.
+    const walkingBack = t > T.back && t < T.back + 8;
+    const mounting = t >= T.mount && t < T.mount + 3;
+    m.flip = !(walkingBack || mounting);
     if (mounted > 0.5 && k.camel) m.flip = k.camel.flip;
     body.sy = lerp(1, 0.62, mounted); // sentado
 
