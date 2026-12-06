@@ -4,7 +4,7 @@
 
 | Tecla | Ação |
 |---|---|
-| `F` | alterna entre o modo acelerado (×`velocidadeRapida`, por omissão ×6: o ciclo de 15 min em 2,5 min) e a velocidade normal |
+| `F` | alterna entre o modo acelerado (×`velocidadeRapida`, por omissão ×6: o ciclo de 60 min em 10 min) e a velocidade normal |
 | `G` | saltar para um minuto: escrever `22` ou `22:30` e carregar em Enter (Esc cancela) |
 | `1`…`6` | saltar para o início de cada momento da narrativa (1 colinas, 2 anunciação, 3 caminhada, 4 fogueira, 5 Reis, 6 retirada) |
 | `0` | saltar para o minuto 0 |

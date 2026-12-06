@@ -26,7 +26,7 @@
   "minutoInicial": 0,
   "_minutoInicial": "Minuto do ciclo em que a animação começa ao arrancar (0 até à duração do ciclo).",
   "velocidadeRapida": 6,
-  "_velocidadeRapida": "Multiplicador do modo acelerado (tecla F). 6 = ciclo de 15 min em 2,5 minutos.",
+  "_velocidadeRapida": "Multiplicador do modo acelerado (tecla F). 6 = ciclo de 60 min em 10 minutos.",
   "semente": 2026,
   "_semente": "Número que define a disposição das estrelas e os momentos dos eventos aleatórios. Mudar para outra disposição.",
   "debugAoArrancar": false,

@@ -1,7 +1,7 @@
 {
-  "_nota": "Linha do tempo do ciclo de 15 minutos. Ver docs/CONFIG.md.",
+  "_nota": "Linha do tempo do ciclo de 60 minutos. Ver docs/CONFIG.md.",
   "_pistas": "Cada pista é uma lista de [minuto, valor]. Entre pontos o valor muda suavemente. O ciclo é circular: depois do último ponto, o valor volta suavemente ao do primeiro ponto até ao fim do ciclo, por isso a emenda nunca salta.",
-  "duracaoMinutos": 15,
+  "duracaoMinutos": 60,
   "fases": [
     {
       "inicio": 0,
@@ -11,39 +11,40 @@
   "pistas": {
     "estrelas": [
       [0, 0.0],
-      [0.4, 0.15],
-      [2.25, 1.0],
-      [14.2, 1.0]
+      [1.6, 0.15],
+      [9.0, 1.0],
+      [56.8, 1.0]
     ],
     "_estrelas": "Fração de estrelas visíveis (0 a 1). As camadas aparecem por ordem: frente (0-0.33), meio (0.33-0.66), fundo (0.66-1).",
     "estrelaBelem": [
       [0.0, 0.3],
-      [2.5, 0.3],
-      [4.5, 1.0],
-      [12.0, 1.0],
-      [14.5, 0.3]
+      [10.0, 0.3],
+      [13.5, 1.0],
+      [52.0, 1.0],
+      [58.0, 0.3]
     ],
     "_estrelaBelem": "Intensidade da Estrela de Belém (0 a 1).",
     "luzManjedoura": [
       [0.0, 0.6],
-      [3.75, 0.8],
-      [10.0, 1.0],
-      [13.75, 0.65]
+      [13.5, 0.8],
+      [39.0, 1.0],
+      [55.0, 0.65]
     ],
     "_luzManjedoura": "Intensidade do brilho da manjedoura (0 a 1).",
     "feixe": [
       [0, 0.15],
-      [2.5, 0.2],
-      [3.2, 0.6],
-      [3.6, 0.9],
-      [4.6, 0.45],
-      [9.4, 0.45],
-      [11.6, 1.0],
-      [12.3, 0.6],
-      [13.5, 0.3],
-      [14.5, 0.15]
+      [11.5, 0.2],
+      [12.2, 0.6],
+      [12.6, 0.9],
+      [13.6, 0.45],
+      [37.6, 0.45],
+      [40.1, 1.0],
+      [40.8, 0.6],
+      [43.0, 0.4],
+      [52.0, 0.3],
+      [58.0, 0.15]
     ],
-    "_feixe": "Força do feixe de luz da Estrela de Belém até ao telhado (0 a 1). Mais forte na anunciação (~4) e na chegada dos Reis (~10.5).",
+    "_feixe": "Força do feixe de luz da Estrela de Belém até ao telhado (0 a 1). Mais forte na anunciação (~12,5) e no clímax dos Reis (~40).",
     "_derivadas": "As pistas anjo, pastores, magos e reforcoEstrela são calculadas a partir dos momentos de narrativa.json (não se definem aqui)."
   },
   "_fases": "Os momentos da história estão em narrativa.json (teclas 1-6)."

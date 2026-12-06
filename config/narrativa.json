@@ -1,20 +1,20 @@
 {
-  "_nota": "Fase 3 — narrativa (eventos guiados) e regras da agenda de eventos aleatórios. Tempos de 'inicio' em minutos do ciclo (15); durações em segundos. Ver docs/CONFIG.md.",
+  "_nota": "Fase 3 — narrativa (eventos guiados) e regras da agenda de eventos aleatórios. Tempos de 'inicio' em minutos do ciclo (60); durações em segundos. Ver docs/CONFIG.md.",
   "momentos": [
     {
       "id": "colinas",
       "nome": "Pastores nas colinas",
-      "inicio": 1.0,
+      "inicio": 4.0,
       "entradaSeg": 30,
-      "acaoSeg": 90,
+      "acaoSeg": 450,
       "saidaSeg": 0,
       "contaComoAcontecimento": false,
-      "_nota": "Os pastores aparecem ao longe, nas colinas, a dormitar junto às ovelhas."
+      "_nota": "Os pastores aparecem ao longe, nas colinas, a dormitar junto às ovelhas, até à anunciação (acaoSeg tem de chegar ao início dela)."
     },
     {
       "id": "anunciacao",
       "nome": "Anunciação aos pastores",
-      "inicio": 3.0,
+      "inicio": 12.0,
       "entradaSeg": 20,
       "acaoSeg": 50,
       "saidaSeg": 20,
@@ -44,7 +44,7 @@
     {
       "id": "reis",
       "nome": "Chegada e adoração dos Reis",
-      "inicio": 9.5,
+      "inicio": 38.0,
       "entradaSeg": 66,
       "acaoSeg": 96,
       "saidaSeg": 18,
@@ -61,7 +61,7 @@
     {
       "id": "retirada",
       "nome": "Retirada",
-      "inicio": 12.5,
+      "inicio": 50.0,
       "entradaSeg": 0,
       "acaoSeg": 100,
       "saidaSeg": 20,

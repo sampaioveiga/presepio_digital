@@ -20,7 +20,7 @@ o programa ignora-as.
 | `brilhoGlobal` | 0–1, escurece tudo por igual |
 | `fpsMaximo` | limite de FPS (30 poupa o Pi; 0 = sem limite) |
 | `minutoInicial` | onde começa o ciclo ao arrancar |
-| `velocidadeRapida` | multiplicador da tecla F (6 = ciclo de 15 min em 2,5 min) |
+| `velocidadeRapida` | multiplicador da tecla F (6 = ciclo de 60 min em 10 min) |
 | `semente` | muda a disposição das estrelas e os momentos dos eventos aleatórios |
 | `debugAoArrancar` | mostra o overlay de debug logo ao arrancar |
 
@@ -33,8 +33,13 @@ o programa ignora-as.
 - **O ciclo é circular:** depois do último ponto, o valor volta suavemente ao
   do primeiro ponto até ao fim do ciclo. Por isso a emenda nunca salta, e não é
   preciso repetir o ponto do minuto 0 no fim.
-- `duracaoMinutos`: duração do ciclo (hoje 15). Ao mudá-la, ajustar também os
-  minutos das pistas, das fases e o `minutos` de `ovelhaPasta` em `eventos.json`.
+- `duracaoMinutos`: duração do ciclo (hoje 60). Ao mudá-la, ajustar também os
+  minutos das pistas e das fases, os `inicio` e `acaoSeg` de `colinas` em
+  `narrativa.json`, as `janelas` de `bandoAves` em `eventos.json` e, em
+  `ceu.json`, a lua (`inicioMin`/`fimMin`/`fadeMin`), a `chuva` e as
+  `voltasPorCiclo` (nuvens e raios da estrela: números inteiros, e
+  proporcionais ao ciclo para manterem a velocidade). As durações em segundos
+  (momentos, eventos) não mudam: o ciclo maior só acrescenta calma entre eles.
 
 | Pista | O que controla |
 |---|---|
@@ -140,18 +145,19 @@ Medir com a tecla **B** antes e depois.
 
 ## `narrativa.json`: a história do ciclo (fase 3)
 
-**Momentos guiados** (`momentos`), por ordem, com o ciclo de 15 minutos:
+**Momentos guiados** (`momentos`), por ordem, com o ciclo de 60 minutos:
 
 | # | id | Minutos | O que acontece |
 |---|---|---|---|
-| 1 | `colinas` | 1.0 – 3.0 | os pastores aparecem a dormitar nas colinas |
-| 2 | `anunciacao` | 3.0 – 4.5 | a estrela intensifica-se, o anjo aparece com uma explosão suave de luz, junta-se o coro, os pastores acordam e acalmam, os anjos desvanecem |
-| 3 | `caminhada` | 4.5 – 5.8 | os pastores descem das colinas até à casota |
-| 4 | `fogueira` | 5.9 – 9.2 | acendem a fogueira; um aquece-se, outro toca flauta; o fogo baixa e fica a fumegar |
-| 5 | `reis` | 9.5 – 12.5 | a caravana chega de longe, os Reis desmontam, ajoelham-se e pousam os presentes; clímax; levantam-se |
-| 6 | `retirada` | 12.5 – 14.5 | pastores e Reis afastam-se e desvanecem; fica só a Sagrada Família |
+| 1 | `colinas` | 4.0 – 12.0 | os pastores aparecem a dormitar nas colinas |
+| 2 | `anunciacao` | 12.0 – 13.5 | a estrela intensifica-se, o anjo aparece com uma explosão suave de luz, junta-se o coro, os pastores acordam e acalmam, os anjos desvanecem |
+| 3 | `caminhada` | 13.5 – 14.8 | os pastores descem das colinas até à casota |
+| 4 | `fogueira` | 14.9 – 18.2 | acendem a fogueira; um aquece-se, outro toca flauta; o fogo baixa e fica a fumegar |
+| 5 | `reis` | 38.0 – 41.0 | a caravana chega de longe, os Reis desmontam, ajoelham-se e pousam os presentes; clímax; levantam-se |
+| 6 | `retirada` | 50.0 – 52.0 | pastores e Reis afastam-se e desvanecem; fica só a Sagrada Família |
 
-Cada momento tem `inicio` (minuto) ou `depoisDe` + `atrasoSeg`, e as fases
+O `acaoSeg` de `colinas` tem de chegar até ao início da anunciação (os
+pastores dormem até lá). Cada momento tem `inicio` (minuto) ou `depoisDe` + `atrasoSeg`, e as fases
 `entradaSeg`, `acaoSeg`, `saidaSeg`. `pausaAmbiente: true` suspende os
 eventos aleatórios (anunciação e Reis); `contaComoAcontecimento: false` não
 conta para a regra dos 30–60 s. No `reis`: `climaxSeg` (quando a manjedoura e

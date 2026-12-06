@@ -2,7 +2,7 @@
 
 Um presépio tradicional português animado, projetado numa parede à volta de
 uma casota real. A animação corre num browser (Chromium), num Raspberry Pi 4
-ligado a um projetor, e repete-se num ciclo de **15 minutos** sem emendas
+ligado a um projetor, e repete-se num ciclo de **60 minutos** sem emendas
 visíveis.
 
 Tudo é local e offline: sem CDNs, sem bibliotecas externas, sem passo de
@@ -36,11 +36,11 @@ perderia ao reiniciar; nesse caso o browser descarrega o `calibration.json`.
    - `M` → arrastar os pontos laranja para a porta/janelas (por onde sai a
      luz da manjedoura);
    - `S` para gravar.
-2. **Ver o ciclo depressa**: `F` (15 minutos em 2,5) ou `1`…`6` para saltar
+2. **Ver o ciclo depressa**: `F` (60 minutos em 10) ou `1`…`6` para saltar
    para cada momento.
 3. **Verificar**: `K` mostra a composição, `L` a agenda do ciclo inteiro,
    `D` o painel de debug.
-4. **Medir o desempenho**: `B` (10 s), ou abrir `?minuto=11.9&medir` (o
+4. **Medir o desempenho**: `B` (10 s), ou abrir `?minuto=40.4&medir` (o
    momento mais carregado).
 
 Todas as teclas: [docs/TECLAS.md](docs/TECLAS.md).
@@ -49,24 +49,26 @@ Todas as teclas: [docs/TECLAS.md](docs/TECLAS.md).
 
 | Minutos | Momento |
 |---|---|
-| 0 – 1 | Noite calma: as estrelas aparecem por camadas, a lua nasce |
-| 1 – 3 | Os pastores aparecem ao longe, a dormir nas colinas |
-| 3 – 4,5 | **Anunciação**: a estrela intensifica-se, o anjo aparece com uma explosão suave de luz, junta-se o coro; os pastores acordam; as janelas da aldeia acendem-se |
-| 4,5 – 5,8 | Os pastores descem até à casota |
-| 5,9 – 9,2 | **Fogueira**: chamas, faúlhas, fumo, flauta; o fogo baixa e fica a fumegar |
-| 9,5 – 12,5 | **Reis**: a caravana chega pela ponte da aldeia; os Reis ajoelham-se e pousam ouro, incenso e mirra; clímax com a manjedoura e o feixe no máximo |
-| 12,5 – 14,5 | **Retirada**: todos se afastam e desvanecem |
-| 14,5 – 15 | Só a Sagrada Família, como no início |
+| 0 – 4 | Noite calma: as estrelas aparecem por camadas, a lua nasce |
+| 4 – 12 | Os pastores aparecem ao longe, a dormir nas colinas |
+| 12 – 13,5 | **Anunciação**: a estrela intensifica-se, o anjo aparece com uma explosão suave de luz, junta-se o coro; os pastores acordam; as janelas da aldeia acendem-se |
+| 13,5 – 14,8 | Os pastores descem até à casota |
+| 14,9 – 18,2 | **Fogueira**: chamas, faúlhas, fumo, flauta; o fogo baixa e fica a fumegar (os pastores ficam junto à casota até à retirada) |
+| 18,2 – 38 | Calma: só a agenda de eventos de ambiente |
+| 38 – 41 | **Reis**: a caravana chega pela ponte da aldeia; os Reis ajoelham-se e pousam ouro, incenso e mirra; clímax (~40,3) com a manjedoura e o feixe no máximo |
+| 41 – 50 | Calma: pastores e Reis junto à manjedoura |
+| 50 – 52 | **Retirada**: todos se afastam e desvanecem |
+| 52 – 60 | Só a Sagrada Família, como no início |
 
 Pelo meio, uma agenda de eventos de ambiente garante que há sempre algo a
 acontecer dentro de 30–60 s (estrelas cadentes, coruja, cordeiro fujão,
-pirilampos, padeira, lavadeira, viajante…), um de cada vez. O tema muda no
-fim de cada ciclo (noite → crepúsculo → madrugada → contraste), com
-transição suave.
+pirilampos, padeira, lavadeira, viajante…), um de cada vez. A rotação de
+temas (noite → crepúsculo → madrugada → contraste, no fim de cada ciclo) existe
+mas está desligada (`rodarTemas: false` em `settings.json`).
 
 ## Parâmetros no endereço
 
-Juntam-se com `&`: `?minuto=11.9&debug&medir`.
+Juntam-se com `&`: `?minuto=40.4&debug&medir`.
 
 | Parâmetro | Efeito |
 |---|---|

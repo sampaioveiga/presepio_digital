@@ -1,5 +1,5 @@
 {
-  "_nota": "Fase 2 — céu vivo. Cada bloco tem 'ativo' para o ligar/desligar em separado. Tempos em minutos do ciclo (hoje 15) ou em segundos quando o nome acaba em 'Seg'. Depois de editar, F5. Ver docs/CONFIG.md.",
+  "_nota": "Fase 2 — céu vivo. Cada bloco tem 'ativo' para o ligar/desligar em separado. Tempos em minutos do ciclo (hoje 60) ou em segundos quando o nome acaba em 'Seg'. Depois de editar, F5. Ver docs/CONFIG.md.",
   "estrelas": {
     "ativo": true,
     "margemCasota": 0.06,
@@ -91,9 +91,9 @@
       "comprimento": 5.5,
       "largura": 0.05,
       "brilho": 0.35,
-      "voltasPorCiclo": 1
+      "voltasPorCiclo": 4
     },
-    "_raiosRotativos": "Raios longos e finos que rodam devagar à volta do núcleo. comprimento/largura em tamanhos da estrela. voltasPorCiclo: 1 = rodam o espaço entre dois raios num ciclo (muito lento; 2 = o dobro).",
+    "_raiosRotativos": "Raios longos e finos que rodam devagar à volta do núcleo. comprimento/largura em tamanhos da estrela. voltasPorCiclo: 1 = rodam o espaço entre dois raios num ciclo; com o ciclo de 60 min, 4 mantém a velocidade que tinha com 15 min.",
     "cauda": {
       "ativo": true,
       "comprimento": 0.45,
@@ -125,10 +125,10 @@
     "_iluminada": "Para crescente/minguante: fração do disco iluminada (0.1 = fio fino, 0.5 = quarto).",
     "tamanho": 0.035,
     "_tamanho": "Raio da lua em frações da altura da imagem.",
-    "inicioMin": 0.4,
-    "fimMin": 14.4,
-    "fadeMin": 0.8,
-    "_tempos": "Nasce (em fade) no inicioMin à direita, faz o arco e põe-se no fimMin à esquerda (assim não se cruza com o anjo, que está à esquerda entre os minutos 3 e 8.5). Na emenda do ciclo está invisível.",
+    "inicioMin": 1.6,
+    "fimMin": 57.6,
+    "fadeMin": 3.2,
+    "_tempos": "Nasce (em fade) no inicioMin à direita, faz o arco e põe-se no fimMin à esquerda (assim não se cruza com o anjo, que está à esquerda entre os minutos 12 e 14). Na emenda do ciclo está invisível.",
     "arco": {
       "xInicio": 0.96,
       "xFim": 0.04,
@@ -146,7 +146,7 @@
     "camadas": [
       {
         "quantidade": 1,
-        "voltasPorCiclo": 1,
+        "voltasPorCiclo": 4,
         "escala": 0.9,
         "opacidade": 0.45,
         "altura": [
@@ -156,7 +156,7 @@
       },
       {
         "quantidade": 1,
-        "voltasPorCiclo": 2,
+        "voltasPorCiclo": 8,
         "escala": 1.1,
         "opacidade": 0.5,
         "altura": [
@@ -166,7 +166,7 @@
       },
       {
         "quantidade": 1,
-        "voltasPorCiclo": 3,
+        "voltasPorCiclo": 12,
         "escala": 1.3,
         "opacidade": 0.4,
         "altura": [
@@ -175,7 +175,7 @@
         ]
       }
     ],
-    "_camadas": "De trás para a frente. voltasPorCiclo = quantas vezes atravessa o ecrã por ciclo (inteiro: sem salto na emenda; mais = mais rápida). escala = largura relativa (1 = 28 % da largura da imagem). altura = faixa vertical, em frações da imagem (nunca desce abaixo do topo da casota).",
+    "_camadas": "De trás para a frente. voltasPorCiclo = quantas vezes atravessa o ecrã por ciclo (inteiro: sem salto na emenda; mais = mais rápida; com 60 min, 4/8/12 mantêm a velocidade dos 15 min). escala = largura relativa (1 = 28 % da largura da imagem). altura = faixa vertical, em frações da imagem (nunca desce abaixo do topo da casota).",
     "bordaIluminada": 0.7,
     "_bordaIluminada": "Força da borda iluminada quando a nuvem passa perto da lua ou da Estrela de Belém.",
     "alcanceLuz": 0.32,
@@ -203,7 +203,7 @@
   },
   "chuva": {
     "ativo": true,
-    "minuto": 13.2,
+    "minuto": 53.0,
     "duracaoSeg": 30,
     "quantidade": 12,
     "_nota": "Chuva de estrelas uma vez por ciclo: 'quantidade' estrelas cadentes ao longo de 'duracaoSeg', a partir do 'minuto', todas vindas da mesma zona do céu."

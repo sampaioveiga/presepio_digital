@@ -26,12 +26,12 @@
     "peso": "pequeno",
     "janelas": [
       [
-        8.6,
-        15
+        14.5,
+        60
       ],
       [
         0,
-        2.9
+        11.5
       ]
     ],
     "requer": "ceuVisivel",
