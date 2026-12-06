@@ -45,7 +45,8 @@ export class VillageFigures {
           pts: (paths[fc.percurso || id]?.pontos || []).map((p) => [Number(p[0]), Number(p[1])]),
           mode: fc.modo || (id === 'padeira' ? 'fixo' : id === 'aguadeiro' ? 'idaVolta' : 'ida'),
           plane: fc.plano || (id === 'viajante' ? 'fundo' : 'meio'),
-          h: Number(fc.altura ?? (id === 'viajante' ? 0.12 : 0.16)),
+          h: Number(fc.altura ?? (id === 'viajante' ? 0.12 : id === 'crianca' ? 0.1 : 0.16)),
+          run: id === 'crianca' || !!fc.corre, // corre (passo rápido e saltitado)
           pause: Number(fc.pausaSeg ?? 4),
           behind: id === 'viajante', // passa por trás da casota
           pose: {
@@ -172,13 +173,14 @@ export class VillageFigures {
     p.alpha = fade;
 
     // Passo.
-    const step = Math.sin(t * 6 + p.phase) * p.walking;
-    P._corpo.dy = -Math.abs(step) * 2;
-    P._corpo.rot = 0.02 * step;
+    const gait = p.run ? 1.9 : 1;
+    const step = Math.sin(t * 6 * gait + p.phase) * p.walking;
+    P._corpo.dy = -Math.abs(step) * 2 * (p.run ? 2.6 : 1);
+    P._corpo.rot = (p.run ? 0.07 : 0.02) * step;
     P.pe_tras.dx = 4 * step;
     P.pe_frente.dx = -4 * step;
-    P.perna_tras.rot = 0.3 * step;
-    P.perna_frente.rot = -0.3 * step;
+    P.perna_tras.rot = (p.run ? 0.55 : 0.3) * step;
+    P.perna_frente.rot = (p.run ? -0.55 : -0.3) * step;
     P.cabeca.rot = 0;
 
     if (p.id === 'padeira' && this.village) {

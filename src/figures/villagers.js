@@ -137,5 +137,8 @@ export const GALINHA = {
   ],
 };
 
-export const ALDEOES = { padeira: PADEIRA, lavadeira: LAVADEIRA, aguadeiro: AGUADEIRO, moleiro: MOLEIRO, viajante: VIAJANTE };
+// Criança: o mesmo desenho do homem (túnica e barrete), pequena (altura na config).
+export const CRIANCA = { name: 'crianca', height: 100, parts: homem(3, {}) };
+
+export const ALDEOES = { padeira: PADEIRA, lavadeira: LAVADEIRA, aguadeiro: AGUADEIRO, moleiro: MOLEIRO, viajante: VIAJANTE, crianca: CRIANCA };
 

@@ -14,8 +14,15 @@ let W_PAIRAR = 0;
 let W_BRACO = 0;
 
 export class Angel {
-  constructor(scene, vida, seed, cycleSeconds, narrative) {
+  constructor(scene, vida, seed, cycleSeconds, narrative, events = null) {
     this.nar = narrative;
+    this.roofCfg = scene.anjoTelhado || {};
+    this.evRoof = events && this.roofCfg.ativo !== false ? events.get('anjoTelhado') : null;
+    this.roofBuffer = new FadeBuffer();
+    this.roofPose = { _corpo: { rot: 0, dx: 0, dy: 0, sy: 1 }, asa_frente: { rot: 0, dx: 0, dy: 0, sy: 1 }, asa_tras: { rot: 0, dx: 0, dy: 0, sy: 1 }, braco: { rot: 0, dx: 0, dy: 0, sy: 1 }, cabeca: { rot: 0, dx: 0, dy: 0, sy: 1 } };
+    this.roofX = 0;
+    this.roofY = 0;
+    this.roofOn = false;
     W_ASAS = loopFrequency(4, cycleSeconds);
     W_PAIRAR = loopFrequency(7.5, cycleSeconds);
     W_BRACO = loopFrequency(10, cycleSeconds);
@@ -78,6 +85,45 @@ export class Angel {
       [0.6, 0.08],
       [1, 0],
     ]);
+  }
+
+  // Anjinho no telhado (evento 'anjoTelhado'): pousa na cumeeira, acena e
+  // volta a esvanecer. Pequeno e discreto (menos luz do que o anjo principal).
+  drawRoof(ctx, t, layout) {
+    this.roofOn = false;
+    if (!this.evRoof) return;
+    const k = this.evRoof.at(t);
+    if (k < 0) return;
+    const c = this.roofCfg;
+    const pres = Math.min(1, k / 0.18, (1 - k) / 0.18);
+    const e = pres * pres * (3 - 2 * pres);
+    if (e <= 0.002) return;
+    const h = layout.size(c.altura ?? 0.16);
+    const sg = this.evRoof.r1 < 0.5 ? -1 : 1; // de que lado da cumeeira
+    const x = layout.roofX + sg * layout.cw * Number(c.dx ?? 0.1);
+    const y = layout.roofY + layout.ch * Number(c.dy ?? 0.03) + (1 - e) * h * 0.2;
+    this.roofX = x;
+    this.roofY = y - h * 0.7;
+    this.roofOn = e > 0.3;
+    const P = this.roofPose;
+    const flap = Math.sin(t * 3.1);
+    P.asa_frente.rot = -0.12 * flap;
+    P.asa_tras.rot = -0.08 * Math.sin(t * 3.1 - 0.5);
+    // Acena (a meio do evento) e acena com a cabeça.
+    const wave = Math.sin(Math.PI * Math.min(1, Math.max(0, (k - 0.25) / 0.5)));
+    P.braco.rot = -0.8 * wave + 0.25 * wave * Math.sin(t * 5.5);
+    P.cabeca.rot = 0.06 * Math.sin(t * 1.3) + 0.05 * wave;
+    P._corpo.sy = 1;
+    const I = e * Number(this.glowCfg.brilho ?? 0.6) * Number(c.brilho ?? 0.45);
+    if (I > 0.002) {
+      const R = h * 0.9;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.min(1, I);
+      ctx.drawImage(this.glow, x - R, y - h * 0.5 - R, R * 2, R * 2);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    this.roofBuffer.draw(ctx, this.fig, this.style, x, y, h, sg > 0, P, e * Number(c.opacidade ?? 0.9), h * 1.3, h * 1.25);
   }
 
   draw(ctx, t, presence, layout) {

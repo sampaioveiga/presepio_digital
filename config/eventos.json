@@ -305,5 +305,30 @@
     "zona": "longe",
     "peso": "pequeno",
     "_nota": "Um viajante com lanterna atravessa a paisagem ao longe e passa por trás da casota."
+  },
+  "anjoTelhado": {
+    "ativo": true,
+    "mediaSeg": 700,
+    "intervaloMinSeg": 360,
+    "duracaoSeg": [
+      14,
+      18
+    ],
+    "zona": "telhado",
+    "peso": "pequeno",
+    "maxPorCiclo": 3,
+    "_nota": "Um anjinho pousa na cumeeira do telhado, acena e esvanece. Posição e aspeto em scene.json → anjoTelhado."
+  },
+  "crianca": {
+    "ativo": true,
+    "mediaSeg": 420,
+    "intervaloMinSeg": 200,
+    "duracaoSeg": [
+      11,
+      14
+    ],
+    "zona": "aldeia",
+    "peso": "pequeno",
+    "_nota": "Uma criança corre pela aldeia até à fonte e volta."
   }
 }

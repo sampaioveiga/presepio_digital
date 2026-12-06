@@ -114,7 +114,7 @@ async function start() {
   const star = new BethlehemStar(cfg.scene, vida, seed, cycleSeconds, cfg.ceu);
   const moon = new Moon(cfg.ceu, vida);
   const clouds = new Clouds(cfg.ceu, vida, seed, cycleSeconds);
-  const angel = new Angel(cfg.scene, vida, seed, cycleSeconds, narrative);
+  const angel = new Angel(cfg.scene, vida, seed, cycleSeconds, narrative, events);
   const hills = new Hills(cfg.scene, vida, seed);
   const village = new Village(cfg.aldeia, vida, seed, cycleSeconds, narrative);
   const villagers = new VillageFigures(cfg.aldeia, events, vida, seed, cycleSeconds, village, narrative);
@@ -123,6 +123,7 @@ async function start() {
   const firstCamel = magi.members.find((m) => m.kind === 'camelo') || null;
   const firstShepherd = shepherds.members.find((m) => m.kind === 'pastor') || null;
   const P_ESTRELA = attention.id('estrela'), P_CADENTE = attention.id('cadente'), P_ANJO = attention.id('anjo');
+  const P_ANJOTELHADO = attention.id('anjoTelhado');
   const P_CORUJA = attention.id('coruja'), P_CAMELO = attention.id('camelo'), P_PASTOR = attention.id('pastor');
   // Máscara da casota (calibração): recorta o que passa por trás dela.
   const casotaMask = { clipOutside: (c, l) => l.clipOutside(c) };
@@ -298,6 +299,7 @@ async function start() {
     attention.setPoint(P_ESTRELA, star.x, star.y, true);
     attention.setPoint(P_CADENTE, shooting.focusX || 0, shooting.focusY || 0, !!shooting.focusOn);
     attention.setPoint(P_ANJO, angel.focusX || 0, angel.focusY || 0, !!angel.focusOn);
+    attention.setPoint(P_ANJOTELHADO, angel.roofX || 0, angel.roofY || 0, !!angel.roofOn);
     attention.setPoint(P_CORUJA, birds.owlX || 0, birds.owlY || 0, !!birds.owlOn);
     attention.setPoint(P_CAMELO, firstCamel ? firstCamel.px : 0, firstCamel ? firstCamel.py - (firstCamel.hp || 0) * 0.7 : 0, !!firstCamel && !!firstCamel.visible && timeline.value('magos', minute) > 0.05);
     attention.setPoint(P_PASTOR, firstShepherd ? firstShepherd.px : 0, firstShepherd ? firstShepherd.py - (firstShepherd.hp || 0) * 0.85 : 0, !!firstShepherd && !!firstShepherd.visible && timeline.value('pastores', minute) > 0.05);
@@ -305,6 +307,7 @@ async function start() {
     family.drawSpill(ctx, layout, cfg.aldeia.luzDerrama);
     fireflies.draw(ctx, t, layout);
     birds.drawOwl(ctx, t, layout, casotaMask);
+    angel.drawRoof(ctx, t, layout);
 
     if (brightness < 1) {
       ctx.globalAlpha = 1 - brightness;

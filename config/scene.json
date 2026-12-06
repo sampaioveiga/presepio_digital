@@ -253,5 +253,14 @@
   "pirilampos": {
     "maximo": 6,
     "_nota": "Número máximo de pirilampos (evento 'pirilampos' em eventos.json)."
+  },
+  "anjoTelhado": {
+    "ativo": true,
+    "altura": 0.16,
+    "dx": 0.1,
+    "dy": 0.03,
+    "brilho": 0.45,
+    "opacidade": 0.9,
+    "_nota": "Anjinho no telhado (evento anjoTelhado): altura (fração da altura da casota), dx/dy = posição em relação ao ponto mais alto do telhado (em larguras/alturas da casota; o lado é sorteado), brilho do halo (fração do do anjo principal), opacidade."
   }
 }

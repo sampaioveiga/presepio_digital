@@ -244,6 +244,23 @@
           0.6
         ]
       ]
+    },
+    "crianca": {
+      "rotulo": "criança (corre até à fonte)",
+      "pontos": [
+        [
+          1.62,
+          0.58
+        ],
+        [
+          1.4,
+          0.66
+        ],
+        [
+          1.24,
+          0.72
+        ]
+      ]
     }
   },
   "_percursos": "Pontos de passagem [x, y] em unidades da casota. A profundidade de cada ponto vem do plano da zona por onde passa.",
@@ -297,6 +314,15 @@
         }
       ],
       "_nota": "Aldeões que saem à porta na anunciação (olham para o céu) e quando os Reis passam (seguem-nos com o olhar)."
+    },
+    "crianca": {
+      "ativo": true,
+      "percurso": "crianca",
+      "plano": "meio",
+      "altura": 0.1,
+      "modo": "idaVolta",
+      "pausaSeg": 1.5,
+      "corre": true
     }
   },
   "luzDerrama": {

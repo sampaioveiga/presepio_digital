@@ -249,6 +249,22 @@
         1.0
       ],
       "extraSeg": 0.8
+    },
+    {
+      "evento": "anjoTelhado",
+      "alvo": "anjoTelhado",
+      "quem": [
+        "maria",
+        "jose",
+        "boi",
+        "burro"
+      ],
+      "probabilidade": 0.7,
+      "atrasoSeg": [
+        0.6,
+        2.5
+      ],
+      "extraSeg": 1.0
     }
   ],
   "_reacoes": "Quando o evento da agenda acontece, cada personagem em 'quem' olha para 'alvo' com a 'probabilidade' dada, depois de um atraso sorteado em 'atrasoSeg' e até 'extraSeg' depois de acabar.",

@@ -325,6 +325,17 @@ Cenas dos Reis (`grupo: "reis"`, zona `direita`):
 `pausaAmbiente` (as da adoração); `requer: "reisAteRetirada"` = Reis em cena.
 Os Reis olham (`atencao.json`, `mago1-3`). Alvos novos: `mago1-3`, `camelo1-3`.
 
+Anjos e aldeia (eventos da agenda, não mini-cenas):
+
+- `anjoTelhado` (`eventos.json`, ~14–18 s, a cada ~12 min, máx. 3): um anjinho
+  pousa na cumeeira (do lado sorteado), acena e esvanece; Maria, José e os
+  animais olham (`atencao.json`). Posição, tamanho e luz em `scene.json` →
+  `anjoTelhado` (`dx`/`dy` em relação ao ponto mais alto do telhado: afinar
+  com a tua casota).
+- `crianca` (`eventos.json`, ~11–14 s, a cada ~7 min): uma criança corre até à
+  fonte e volta (passo rápido e saltitado). Percurso em `aldeia.json` →
+  `percursos.crianca`, tamanho/modo em `figuras.crianca`.
+
 Passos novos: `brilho` (0..1, realça a manjedoura) e `vapor` (`["boi","burro"]`,
 atores com pose no passo). O bloco `vapor` de `cenas.json` afina o bafo
 (`periodoSeg`, `vidaSeg`, `tamanho`, `alfa`) e a cor vem do tema (`vapor.cor`).
