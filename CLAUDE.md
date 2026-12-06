@@ -54,6 +54,13 @@ para configuração e teclas.
 - **Eventos**: os novos entram na agenda (`config/eventos.json`, lidos via
   `events.get(nome).at(t)`), com zona e peso; os momentos da história estão
   em `config/narrativa.json` e são lidos com `narrative.state(id, t)`.
+- **Mini-cenas e olhares (Fase 5)**: as cenas (`config/cenas.json` +
+  `poses.json`) são sequências de passos que somam **desvios de pose** por
+  cima das micro-animações (nunca estado); cada cena é um evento da agenda
+  `cena_<id>` (zona, peso, `atores`, `maxPorCiclo`, `janelas`, `requer`,
+  `ignoraPausa`). O olhar (`core/attention.js`, `atencao.json`) é função pura
+  do tempo: agenda por ciclo (semente + ciclo) e cabeça com limites.
+  Poses de procissão são repostas em cada frame (`resetPose`).
 - Não quebrar o modo de calibração nem a regra dos 30–60 s.
 
 ## Arquitetura (onde mexer)
@@ -66,8 +73,13 @@ para configuração e teclas.
   mistura), `vida` (flags da Fase 1 e câmara), `layout` (casota, máscara,
   telhado), `config` (carrega todos os JSON).
 - `src/figures/`: figuras como paths SVG por partes, com `pivot`, `group`
-  (rodam juntas) e `parent`; `drawFigure(ctx, fig, style, x, y, h, flip,
-  pose)` com `pose._corpo` (corpo inteiro) e `pose.<id>` (rot, dx, dy, sy).
+  (rodam juntas), `parent` (cadeia) e `anchors` (`figureAnchor`); `drawFigure(ctx, fig, style, x, y, h, flip,
+  pose)` com `pose._corpo` (corpo inteiro) e `pose.<id>` (rot, dx, dy, sy, sx, kx).
+- `src/core/cenas.js` (`SceneBook`/`SceneDirector`): poses, objetos
+  transportáveis (o Menino), olhares e vapor por passo; `grupo` da cena
+  (`casota` no `holy-family.js`, `pastores` em `shepherds.js`, `reis` em
+  `magi.js`) diz quem a aplica. `core/attention.js`: pontos de interesse
+  registados por frame (`setPoint`) e olhares por personagem.
 - `src/render/`: uma classe por camada com `setTheme(theme)` e `draw(...)`.
   `procession.js` é genérico (andar, profundidade, follow-through) e é
   conduzido por "realizadores" (`shepherds.js`, `magi.js`) ligados à

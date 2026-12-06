@@ -60,6 +60,25 @@ Todas as teclas: [docs/TECLAS.md](docs/TECLAS.md).
 | 50 – 52 | **Retirada**: todos se afastam e desvanecem |
 | 52 – 60 | Só a Sagrada Família, como no início |
 
+## Interações entre personagens (fase 5)
+
+As personagens já não se mexem cada uma no seu canto:
+
+- **Atenção**: Maria, José, o boi, o burro, os pastores e os Reis olham para o
+  que acontece (estrela cadente, coruja, anjo, Menino…) e uns para os outros,
+  com atrasos diferentes. `A` mostra as linhas de olhar.
+- **Mini-cenas** (`cenas.json` + `poses.json`): Maria embala o Menino, passa-o
+  a José, José vigia a porta, o Menino estende os bracinhos, o boi e o burro
+  aquecem-no com o bafo, o burro quer a palha; os pastores apontam o caminho,
+  um é tímido, outro oferece o cordeiro; os Reis olham o Menino, fazem
+  reverência e conversam; os camelos espreitam. `J` força a seguinte e
+  `?cena=<id>` arranca uma.
+- **Aldeia e telhado**: um anjinho pousa na cumeeira e acena; uma criança
+  corre até à fonte.
+
+Todas entram na agenda de eventos (zona, peso, frequência, janelas) e são
+função do tempo do ciclo, como o resto.
+
 Pelo meio, uma agenda de eventos de ambiente garante que há sempre algo a
 acontecer dentro de 30–60 s (estrelas cadentes, coruja, cordeiro fujão,
 pirilampos, padeira, lavadeira, viajante…), um de cada vez. A rotação de
@@ -117,7 +136,8 @@ docs/                  TECLAS.md, CONFIG.md
 server/serve.py        servidor local (só biblioteca standard do Python)
 src/main.js            arranque, teclas e ciclo de desenho (ordem das camadas)
 src/core/              relógio, linha do tempo, narrativa, agenda de eventos,
-                       ruído periódico, temas, "vida", layout, matemática
+                       atenção (olhares), mini-cenas, ruído periódico, temas,
+                       "vida", layout, matemática
 src/figures/           figuras em path SVG, por partes (família, animais,
                        visitantes, aldeões)
 src/render/            camadas: céu, lua, nuvens, Estrela de Belém, estrelas
